@@ -1,31 +1,32 @@
 // AFMBP-2273 — the sign-up offer: an ad link with ?signup=1 opens the demo card's frame with the
-// offer, instead of the demo. AFMBP-2714: the offer is the owner's email card of 2026-11-27 (Figma
-// 2955:2387 with the field empty, 2957:3273 typed; handoff contract v1 in AFMBP-2712). Drives the real
-// page in headless Chrome against a fake Bolt API and checks:
+// offer, instead of the demo. AFMBP-2714: the offer is the owner's email card (handoff contract v1 in
+// AFMBP-2712); AFMBP-2726: its layout of 2026-11-30 (Figma 2979:978 with the field empty, 3006:1089
+// typed). Drives the real page in headless Chrome against a fake Bolt API and checks:
 //   - content and art: the card's art (the paper with the headline drawn in it) covers the card; the
 //     headline's words are for screen readers only; the pitch, with the bolt wordmark drawn in the
 //     room the node leaves for it, and the trial line, both live text; "Secured" and its lock (the
-//     node's drawings); the email field, labelled "Email"; Continue; the terms line with its two
-//     links, which open in a new tab; the rating (one drawing, its words hidden text); the node's
-//     black cross. Nothing of the old card: no "Start your free trial" link, no FREE box;
+//     node's drawings); the email field, labelled "Email"; "Start now"; the terms line with its two
+//     links, which open in a new tab; the node's black cross. No rating any more (AFMBP-2726).
+//     Nothing of the old card: no "Start your free trial" link, no FREE box;
 //   - type: the pitch and the trial line in "Bolt Times" (an installed Times New Roman through
 //     local(), else Tinos; never the name "Times New Roman" first, which Android answers with its
-//     own serif), 19.032 and 20.03px, black, "FREE" bold; the field Inter 16; Continue Inter Bold 16.8;
+//     own serif), 19.032 and 20.03px, black, "FREE" bold; the field Inter 16; "Start now" Inter Bold 16.8;
 //     the terms line Inter 10.143 #787888 with #2b7ffd links;
 //   - geometry: every piece where the node puts it (card-relative), the pitch's and the trial line's
-//     baselines on the node's glyphs' (238/261/284/307 and 339/361), their line counts;
-//   - the field and Continue: Continue grey and disabled while the field is empty or holds only
+//     baselines on the node's glyphs' (248/271/294/317 and 349/371), their line counts, and the trial
+//     line broken after "your", where the node breaks it (AFMBP-2726);
+//   - the field and "Start now": the button grey and disabled while the field is empty or holds only
 //     spaces, blue once anything is typed; no autofocus (focus starts on the dialog);
 //     signup_offer_email_typed once per card open; the address in no event, cookie or storage;
-//   - leaving (contract v1): Continue logs trial_link_clicked {placement: signup_offer, form: email}
+//   - leaving (contract v1): "Start now" logs trial_link_clicked {placement: signup_offer, form: email}
 //     once, holds the page until that has gone out (at most about 0.3 s, AFMBP-2344), then goes to
 //     the app's sign-up page with entry=card_email, this visitor's id, the ad tags and the QA flag,
 //     and the trimmed address in the fragment (#email=…), never in the query. The keyboard's Go key
-//     (Enter) is Continue; a second tap does nothing more;
+//     (Enter) is "Start now"; a second tap does nothing more;
 //   - analytics: signup_offer_opened once (never demo_opened), a close as demo_closed {step: signup_offer};
 //   - closing and keyboard: the cross, Escape and the shade close it; Tab goes round the cross, the
-//     field, Continue (once enabled) and the two links;
-//   - the home page: /?signup=1 opens the same card (the Meta ads' landing) and Continue works there;
+//     field, "Start now" (once enabled) and the two links;
+//   - the home page: /?signup=1 opens the same card (the Meta ads' landing) and "Start now" works there;
 //   - regressions: ?talk=1 still opens the demo; a plain page opens nothing;
 //   - sizes: phones 280-430, tablet 768, desktop 1024-1920 (the same card everywhere, no desktop node
 //     yet): no horizontal overflow, every piece on screen and inside the card; where the card zooms
@@ -59,9 +60,9 @@ const MUTATE = {
   no_route: ['demo.js', (s) => cut(s, "var entry = /[?&]signup=1(&|$)/.test(q) ? 'signup' :", "var entry =")],
   // The offer is logged as a demo opened.
   demo_event: ['demo.js', (s) => cut(s, "entry === 'signup' && !s ? 'signup_offer_opened' : 'demo_opened'", "'demo_opened'")],
-  // Continue is not logged.
+  // Start now is not logged.
   no_track: ['demo.js', (s) => cut(s, "var sent = track('trial_link_clicked', { placement: 'signup_offer', form: 'email' });", 'var sent = null;')],
-  // Continue is logged without the form (the contract's form: 'email').
+  // Start now is logged without the form (the contract's form: 'email').
   no_form: ['demo.js', (s) => cut(s, "{ placement: 'signup_offer', form: 'email' }", "{ placement: 'signup_offer' }")],
   // The address goes in the query string (where Meta's pixel and the servers' logs would see it).
   query_email: ['demo.js', (s) => cut(s, "href += '#email=' + encodeURIComponent(v);", "href += '&email=' + encodeURIComponent(v);")],
@@ -75,13 +76,13 @@ const MUTATE = {
   typed_leak: ['demo.js', (s) => cut(s, "if (v && !typed) { typed = true; track('signup_offer_email_typed'); }", "if (v && !typed) { typed = true; track('signup_offer_email_typed', { value: v }); }")],
   // The typing event goes on every keystroke.
   typed_every: ['demo.js', (s) => cut(s, "if (v && !typed) { typed = true; track('signup_offer_email_typed'); }", "if (v) { typed = true; track('signup_offer_email_typed'); }")],
-  // Continue never turns off again (spaces enable it).
+  // Start now never turns off again (spaces enable it).
   always_on: ['demo.js', (s) => cut(s, '      go.disabled = !v;\n', '      go.disabled = false;\n')],
   // The keyboard's Go key does nothing.
   no_enter: ['demo.js', (s) => cut(s, "      if (e.key !== 'Enter' || e.isComposing) return;", '      return;')],
-  // AFMBP-2344: Continue leaves at once, before its event has gone out.
+  // AFMBP-2344: Start now leaves at once, before its event has gone out.
   no_hold: ['demo.js', (s) => cut(s, '      setTimeout(leave, 300);\n      if (sent && sent.then) sent.then(leave, leave);', '      leave();')],
-  // AFMBP-2344: Continue waits for its event however long the server takes.
+  // AFMBP-2344: Start now waits for its event however long the server takes.
   no_cap: ['demo.js', (s) => cut(s, '      setTimeout(leave, 300);\n', '')],
   // A second tap leaves (and logs) again.
   double_go: ['demo.js', (s) => cut(s, 'if (!v || soLeaving) return;', 'if (!v) return;')],
@@ -91,6 +92,8 @@ const MUTATE = {
   old_pitch: ['demo.js', (s) => cut(s, "'is your professional, 24/7 receptionist that '", "'is your 24/7 receptionist that '")],
   // AFMBP-2720: the pitch keeps a per-day figure the standard price no longer gives.
   old_figure: ['demo.js', (s) => cut(s, `text: '${PER_DAY_TEXT.card(DAY)}'`, `text: '${PER_DAY_TEXT.card(DAY + 1)}'`)],
+  // AFMBP-2726: the trial line keeps the old card's words.
+  old_trial: ['demo.js', (s) => cut(s, "'We will send a link to start your '", "'Create an account to start your '")],
   // The terms links open in this tab (what was typed would be lost).
   same_tab: ['demo.js', (s) => cut(s, "h('a', { href: '/privacy/', target: '_blank', rel: 'noopener' }, ['Privacy Policy'])", "h('a', { href: '/privacy/' }, ['Privacy Policy'])")],
   // The card's art (the paper and the headline) is not drawn.
@@ -106,30 +109,44 @@ const MUTATE = {
   // Every phone downloads Tinos, an iPhone included (its own Times New Roman never used).
   no_local: ['demo.css', (s) => cut(s, "src:local('Times New Roman'),local('TimesNewRomanPSMT'),url('/assets/fonts/tinos-400.woff2') format('woff2');", "src:url('/assets/fonts/tinos-400.woff2') format('woff2');")],
   // The pitch sits 1px off the node's baselines.
-  off_baseline: ['demo.css', (s) => cut(s, '.demo-backdrop[data-screen="signup"] .demo-cm__sub{top:220.4px}', '.demo-backdrop[data-screen="signup"] .demo-cm__sub{top:221.4px}')],
+  off_baseline: ['demo.css', (s) => cut(s, '.demo-backdrop[data-screen="signup"] .demo-cm__sub{top:230.4px}', '.demo-backdrop[data-screen="signup"] .demo-cm__sub{top:231.4px}')],
+  // AFMBP-2726: the pitch and the trial line keep the old card's column (2.3px left, 268px wide).
+  old_column: ['demo.css', (s) => cut(s, '  position:absolute;left:30.4px;width:273px;margin:0;font-family:\'Bolt Times\',serif;', '  position:absolute;left:28.1px;width:268px;margin:0;font-family:\'Bolt Times\',serif;')],
   // "FREE" drops back to regular.
   regular_free: ['demo.css', (s) => cut(s, '.demo-backdrop[data-screen="signup"] .demo-so__free b{font-weight:700}', '.demo-backdrop[data-screen="signup"] .demo-so__free b{font-weight:400}')],
+  // AFMBP-2726: the trial line breaks before "your" (a narrower box), still on 2 lines.
+  trial_wrap: ['demo.css', (s) => cut(s, '.demo-backdrop[data-screen="signup"] .demo-so__free{top:331.41px}', '.demo-backdrop[data-screen="signup"] .demo-so__free{top:331.41px;width:230px}')],
   // The field draws a focus ring the node does not have.
   field_ring: ['demo.css', (s) => cut(s, '  -webkit-appearance:none;appearance:none;outline:none;\n}', '  -webkit-appearance:none;appearance:none;\n}')],
   // The field loses the node's 82%.
-  field_opaque: ['demo.css', (s) => cut(s, '  border:0;border-radius:12.667px;background:#fdfdff;opacity:.82;', '  border:0;border-radius:12.667px;background:#fdfdff;')],
+  field_opaque: ['demo.css', (s) => cut(s, '  border:0;border-radius:12.667px;background:#fff;opacity:.82;', '  border:0;border-radius:12.667px;background:#fff;')],
+  // AFMBP-2726: the field keeps the old card's faint blue-white.
+  field_tint: ['demo.css', (s) => cut(s, '  border:0;border-radius:12.667px;background:#fff;opacity:.82;', '  border:0;border-radius:12.667px;background:#fdfdff;opacity:.82;')],
+  // AFMBP-2726: the field stays where the old card had it, 30px higher.
+  field_up: ['demo.css', (s) => cut(s, 'position:absolute;left:30.4px;top:417.4px;width:275px;height:48px;', 'position:absolute;left:30.4px;top:387.4px;width:275px;height:48px;')],
   // The field's .333px line drawn as a border, which Chrome draws a whole 1px wide.
   field_border: ['demo.css', (s) => cut(s, 'box-shadow:inset 0 0 0 .333px #e6e6ed,0 1px 2px rgba(12,12,13,.05);', 'border:.333px solid #e6e6ed;box-shadow:0 1px 2px rgba(12,12,13,.05);')],
-  // Continue stays grey once something is typed.
+  // Start now stays grey once something is typed.
   grey_typed: ['demo.css', (s) => cut(s, '  border:0;border-radius:12.667px;background:#2b7ffd;color:#fff;', '  border:0;border-radius:12.667px;background:#cbcbcb;color:#fff;')],
-  // Continue is blue while the field is empty.
+  // Start now is blue while the field is empty.
   blue_empty: ['demo.css', (s) => cut(s, '.demo-so__go:disabled{background:#cbcbcb;', '.demo-so__go:disabled{background:#2b7ffd;')],
-  // Continue moves off the node.
-  off_node: ['demo.css', (s) => cut(s, 'position:absolute;left:30.4px;top:446.4px;width:275px;height:48px;', 'position:absolute;left:30.4px;top:450.4px;width:275px;height:48px;')],
+  // Start now moves off the node.
+  off_node: ['demo.css', (s) => cut(s, 'position:absolute;left:30.4px;top:476.4px;width:275px;height:48px;', 'position:absolute;left:30.4px;top:480.4px;width:275px;height:48px;')],
+  // AFMBP-2726: the button keeps the old card's two shadows (the node draws it flat now).
+  go_shadow: ['demo.css', (s) => cut(s, '  border:0;border-radius:12.667px;background:#2b7ffd;color:#fff;\n  display:flex;', '  border:0;border-radius:12.667px;background:#2b7ffd;color:#fff;\n  box-shadow:0 1px 4px rgba(12,12,13,.1),0 1px 4px rgba(12,12,13,.05);\n  display:flex;')],
+  // AFMBP-2726: the button keeps the old label; the terms line keeps naming it.
+  old_label: ['demo.js', (s) => cut(s, "disabled: '' }, ['Start now']);", "disabled: '' }, ['Continue']);")],
+  old_terms: ['demo.js', (s) => cut(s, "'By tapping “Start now”, you agree to our'", "'By tapping “Continue”, you agree to our'")],
   // AFMBP-2724: the eyebrow back to the old "Security" drawing; the word where "Security" sat; the
   // word at the old drawing's size.
-  old_eyebrow: ['demo.css', (s) => cut(s, "url('assets/demo-so-secured.svg') 11.6px 1.645px/32.528px 6.466px", "url('assets/demo-so-security.svg') 10.85px 1.39px/38.524px 9.682px")],
-  eyebrow_off: ['demo.css', (s) => cut(s, "url('assets/demo-so-secured.svg') 11.6px 1.645px/", "url('assets/demo-so-secured.svg') 10.85px 1.39px/")],
-  eyebrow_size: ['demo.css', (s) => cut(s, "url('assets/demo-so-secured.svg') 11.6px 1.645px/32.528px 6.466px", "url('assets/demo-so-secured.svg') 11.6px 1.645px/38.524px 7.658px")],
+  // AFMBP-2726: the word where the old card put it (11.6/1.645 from the lock).
+  old_eyebrow: ['demo.css', (s) => cut(s, "url('assets/demo-so-secured.svg') 11px 2px/32.528px 6.466px", "url('assets/demo-so-security.svg') 10.85px 1.39px/38.524px 9.682px")],
+  eyebrow_off: ['demo.css', (s) => cut(s, "url('assets/demo-so-secured.svg') 11px 2px/", "url('assets/demo-so-secured.svg') 11.6px 1.645px/")],
+  eyebrow_size: ['demo.css', (s) => cut(s, "url('assets/demo-so-secured.svg') 11px 2px/32.528px 6.466px", "url('assets/demo-so-secured.svg') 11px 2px/38.524px 7.658px")],
   // "Secured" and its lock are not drawn.
   no_secure: ['demo.css', (s) => cut(s, '.demo-backdrop[data-screen="signup"] .demo-so__secure{\n  position:absolute;', '.demo-backdrop[data-screen="signup"] .demo-so__secure{\n  display:none;position:absolute;')],
-  // The rating is not drawn.
-  no_quote: ['demo.css', (s) => cut(s, "background:url('assets/demo-so-quote.svg') 0 0/100% 100% no-repeat;", 'background:none;')],
+  // AFMBP-2726: the rating comes back (its words, at least).
+  quote_back: ['demo.js', (s) => cut(s, "['Terms']), '.'\n      ])\n    ], 'signup');", "['Terms']), '.'\n      ]),\n      h('div', { class: 'demo-so__quote' }, [h('p', { class: 'demo-so__vh', text: 'Brent B., Indiana' })])\n    ], 'signup');")],
   // The cross goes back to the old navy one.
   navy_close: ['demo.css', (s) => cut(s, "background:url('assets/demo-so-close.svg') center/100% 100% no-repeat;", "background:url('assets/demo-m-close.svg') center/100% 100% no-repeat;")],
   // The close button is hidden.
@@ -198,25 +215,25 @@ const IOS_TSA = `function iosTsa(el){var hit=[];
   for(var s=0;s<document.styleSheets.length;s++){try{walk(document.styleSheets[s].cssRules,false);}catch(e){}}
   return hit;}`;
 
-// The node (2955:2387 / 2957:3273), card-relative CSS px: the node's own numbers plus the card's .6px
-// stroke, which the body sits inside. Card 629 tall, top 65 on the node's 753 screen.
+// The node (2979:978 / 3006:1089, AFMBP-2726), card-relative CSS px: the node's own numbers plus the
+// card's .6px stroke, which the body sits inside. Card 629 tall, top 65 on the node's 753 screen.
 const NODE = {
   card: { w: 337, h: 629, y: 65 },
   close: { x: 283.496, y: 9.497, w: 44, h: 44 },
-  // The wordmark (the node's four vectors), on the pitch's box: the same place as on the old card.
-  wordmark: { x: 31.4, y: 210.9, w: 73.5, h: 30.7 },
-  // The pitch's box, its words starting after the 17 spaces' room for the wordmark; the baselines of
-  // its 4 lines and of the trial line's 2, on the node's outlined glyphs.
-  pitch: { x: 28.7, y: 221, first: 109.586, lines: 4 },
-  baselines: [238, 261, 284, 307, 339, 361],
-  // The eyebrow's box: the lock (2955:3252) at its corner, "Secured" (2962:977) 11.6/1.645 in from it,
-  // 32.528 x 6.466 (AFMBP-2724).
-  secure: { x: 252, y: 374, w: 44.128, h: 10 },
-  secured: { pos: '0px 0px, 11.6px 1.645px', size: '8.571px 10px, 32.528px 6.466px' },
-  field: { x: 31, y: 388, w: 275, h: 48 },
-  go: { x: 31, y: 447, w: 275, h: 48 },
-  terms: { x: 46, y: 504, w: 245 },
-  quote: { x: 56, y: 540, w: 226, h: 74.146 },
+  // The wordmark (the node's four vectors, 2979:992–995), on the pitch's box: 10px lower than on the
+  // old card, at the same x.
+  wordmark: { x: 31.4, y: 220.9, w: 73.5, h: 30.7 },
+  // The pitch's box (the node's text layer 2979:996 at 31/231), its words starting after the 17
+  // spaces' room for the wordmark; the baselines of its 4 lines and of the trial line's 2.
+  pitch: { x: 31, y: 231, first: 111.886, lines: 4 },
+  baselines: [248, 271, 294, 317, 349, 371],
+  // The eyebrow's box: the lock (2979:1014) at its corner, "Secured" (2979:1019) 11/2 in from it,
+  // 32.528 x 6.466.
+  secure: { x: 252, y: 404, w: 43.528, h: 10 },
+  secured: { pos: '0px 0px, 11px 2px', size: '8.571px 10px, 32.528px 6.466px' },
+  field: { x: 31, y: 418, w: 275, h: 48 },
+  go: { x: 31, y: 477, w: 275, h: 48 },
+  terms: { x: 46, y: 534, w: 245 },
 };
 
 try {
@@ -277,6 +294,8 @@ try {
   const run = (sel) => ev(`(function(){var e=document.querySelector(${JSON.stringify(sel)}); if(!e) return null; var w=document.createTreeWalker(e,NodeFilter.SHOW_TEXT), n, rs=[]; while((n=w.nextNode())){ if(!n.textContent.trim() || (n.parentElement && n.parentElement.closest('.demo-so__vh'))) continue; var g=document.createRange(); g.selectNodeContents(n); [].slice.call(g.getClientRects()).forEach(function(r){ if(r.width>0) rs.push(r); }); } if(!rs.length) return null; var x0=Math.min.apply(0,rs.map(function(r){return r.left})),x1=Math.max.apply(0,rs.map(function(r){return r.right})),y0=Math.min.apply(0,rs.map(function(r){return r.top})),y1=Math.max.apply(0,rs.map(function(r){return r.bottom})); var tops=rs.map(function(r){return r.top}).sort(function(a,b){return a-b}), lines=1; for(var i=1;i<tops.length;i++) if(tops[i]-tops[i-1]>6) lines++; return {x:x0,y:y0,w:x1-x0,h:y1-y0,cx:(x0+x1)/2,cy:(y0+y1)/2,lines:lines};})()`);
   const visible = (sel) => ev(`(function(){var e=document.querySelector(${JSON.stringify(sel)}); if(!e) return false; var s=getComputedStyle(e); var r=e.getBoundingClientRect(); return s.display!=='none' && s.visibility!=='hidden' && r.width>0 && r.height>0;})()`);
   const text = (sel) => ev(`(function(){var e=document.querySelector(${JSON.stringify(sel)}); return e ? e.innerText.replace(/\\s+/g,' ').trim() : null;})()`);
+  // The words on each line a paragraph is drawn on (words whose tops are within 5px share a line).
+  const lineWords = (sel) => ev(`(function(){var p=document.querySelector(${JSON.stringify(sel)}); if(!p) return null; var w=document.createTreeWalker(p,NodeFilter.SHOW_TEXT), n, ws=[], lines=[]; while((n=w.nextNode())){ if(n.parentElement.closest('.demo-so__vh')) continue; var re=/\\S+/g, m; while((m=re.exec(n.textContent))){ var g=document.createRange(); g.setStart(n,m.index); g.setEnd(n,m.index+m[0].length); ws.push({t:m[0], y:g.getBoundingClientRect().top}); } } ws.forEach(function(x){ var l=lines[lines.length-1]; if(l && Math.abs(l.y-x.y)<5) l.t.push(x.t); else lines.push({y:x.y, t:[x.t]}); }); return lines.map(function(l){return l.t.join(' ');});})()`);
   let touch = false;
   const tapAt = async (x, y) => {
     if (touch) { await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] }); await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); }
@@ -318,12 +337,16 @@ try {
     return out;})()`);
   const isClose = (f) => /^button\.demo-close /.test(f.desc);
   const isField = (f) => /^input\.demo-so__email /.test(f.desc);
-  const isGo = (f) => /^button\.demo-so__go "Continue"/.test(f.desc);
+  const isGo = (f) => /^button\.demo-so__go "Start now"/.test(f.desc);
   const isLink = (name) => (f) => f.desc === `a ${JSON.stringify(name)}`;
   const HEAD = 'New jobs are calling';
   const PITCH = `Bolt is your professional, 24/7 receptionist that ${PER_DAY_TEXT.card(DAY)}`;
-  const TRIAL = 'Create an account to start your FREE 30-day trial now.';
-  const TERMS = 'By tapping “Continue”, you agree to our Privacy Policy and Terms.';
+  const TRIAL = 'We will send a link to start your FREE 30-day trial now.';
+  // AFMBP-2726: the trial line's two lines, broken where the node breaks it.
+  const TRIAL_LINES = ['We will send a link to start your', 'FREE 30-day trial now.'];
+  // AFMBP-2726: the pitch's four lines, broken where the node breaks them in its 273px column.
+  const PITCH_LINES = ['is your professional,', '24/7 receptionist that answers', 'calls, books customers and more', `for less than $${DAY} a day.`];
+  const TERMS = 'By tapping “Start now”, you agree to our Privacy Policy and Terms.';
   const near = (a, b, tol) => Math.abs(a - b) <= tol;
   // The address, in every form it could leak in.
   const leaks = (s) => [EMAIL, encodeURIComponent(EMAIL), EMAIL.replace('@', '%40'), 'qa-card'].filter((n) => String(s).includes(n));
@@ -358,6 +381,10 @@ try {
   const first = await ev("(function(){var p=document.querySelector('.demo-backdrop.open .demo-cm__sub'), k=document.querySelector('.demo-backdrop.open .demo-card').getBoundingClientRect(), w=document.createTreeWalker(p,NodeFilter.SHOW_TEXT), n; while((n=w.nextNode())){ if(n.parentElement.closest('.demo-so__vh')||!n.textContent.trim()) continue; var g=document.createRange(); g.setStart(n,0); g.setEnd(n,1); return g.getBoundingClientRect().left-k.left; } return null;})()");
   ok(pr && pg && near(pr.x, NODE.pitch.x, 0.05) && near(pr.y, NODE.pitch.y, 0.05) && pg.lines === NODE.pitch.lines && near(first, NODE.pitch.first, 0.1), `phone: the pitch at ${NODE.pitch.x},${NODE.pitch.y}, on ${NODE.pitch.lines} lines as the node wraps it, its words starting at ${NODE.pitch.first} after the wordmark (${pr && pg && [pr.x.toFixed(2), pr.y.toFixed(2), pg.lines, first && first.toFixed(2)]})`);
   ok(!!tg && tg.lines === 2, `phone: the trial line on 2 lines, as the node wraps it (${tg && tg.lines})`);
+  const pitchL = await lineWords('.demo-backdrop.open .demo-cm__sub');
+  ok(JSON.stringify(pitchL) === JSON.stringify(PITCH_LINES), `phone: the pitch broken where the node breaks it (${JSON.stringify(pitchL)})`);
+  const trialL = await lineWords('.demo-backdrop.open .demo-so__free');
+  ok(JSON.stringify(trialL) === JSON.stringify(TRIAL_LINES), `phone: the trial line broken after "your", as the node breaks it (${JSON.stringify(trialL)})`);
   // Type: "Bolt Times" (an installed Times New Roman, else Tinos), black; "FREE" bold.
   const type = (await ev("(function(){function f(sel){var e=document.querySelector('.demo-backdrop.open '+sel), s=getComputedStyle(e); return s.fontFamily+'|'+s.fontSize+'|'+s.fontWeight+'|'+s.color;} return {sub:f('.demo-cm__sub'), big:f('.demo-so__big'), free:f('.demo-so__free'), b:[].slice.call(document.querySelectorAll('.demo-backdrop.open .demo-so__free b')).map(function(b){return b.textContent+':'+getComputedStyle(b).fontWeight})};})()")) || {};
   ok(type.sub === '"Bolt Times", serif|19.032px|400|rgb(0, 0, 0)' && type.big === '"Bolt Times", serif|20.03px|400|rgb(0, 0, 0)' && type.free === '"Bolt Times", serif|19.032px|400|rgb(0, 0, 0)', `type: the pitch and the trial line in "Bolt Times", black, at the node's 19.032 and 20.03px (${JSON.stringify(type)})`);
@@ -374,26 +401,27 @@ try {
   ok(plat.length >= 1 && plat.every((n) => n === 'Times New Roman'), `type: the pitch is drawn in this machine's own Times New Roman (${JSON.stringify(plat)})`);
   const tinosLoaded = await ev("performance.getEntriesByType('resource').filter(function(e){return /tinos-/.test(e.name)}).length");
   ok(tinosLoaded === 0, `type: no Tinos downloaded where Times New Roman is installed (${tinosLoaded})`);
-  // "Secured", its lock and the rating: the node's drawings, hidden from screen readers.
+  // "Secured" and its lock: the node's drawings, hidden from screen readers.
   const sec = await ev("(function(){var e=document.querySelector('.demo-backdrop.open .demo-so__secure'); if(!e) return null; var s=getComputedStyle(e); return {img:s.backgroundImage, pos:s.backgroundPosition, size:s.backgroundSize, hidden:e.getAttribute('aria-hidden'), shown:s.display!=='none'&&s.visibility!=='hidden'};})()");
   ok(!!sec && sec.shown && /demo-so-lock\.svg.*demo-so-secured\.svg/.test(sec.img) && !/demo-so-security\.svg/.test(sec.img) && sec.hidden === 'true', `phone: "Secured" and its lock, the node's drawings, hidden from screen readers (${JSON.stringify(sec)})`);
   ok(!!sec && sec.pos === NODE.secured.pos && sec.size === NODE.secured.size, `phone: "Secured" where the node draws it beside the lock, at the node's size (${sec && sec.pos} / ${sec && sec.size})`);
-  const q = await ev("(function(){var e=document.querySelector('.demo-backdrop.open .demo-so__quote'); if(!e) return null; var s=getComputedStyle(e); return {img:s.backgroundImage, shown:s.display!=='none'&&s.visibility!=='hidden', words:[].slice.call(e.querySelectorAll('.demo-so__vh')).map(function(p){return p.textContent})};})()");
-  ok(!!q && q.shown && /demo-so-quote\.svg/.test(q.img) && JSON.stringify(q.words) === JSON.stringify(['Brent B., Indiana', '4.9/5', '“Bolt booked a job and paid for itself in a day.”']), `phone: the rating, the node's one drawing, its words for screen readers (${JSON.stringify(q)})`);
-  for (const f of ['demo-so-lock.svg', 'demo-so-secured.svg', 'demo-so-quote.svg', 'demo-so-close.svg']) {
+  // AFMBP-2726: no rating any more: no drawing, and none of its words, not even for screen readers.
+  const q = await ev("(function(){var k=document.querySelector('.demo-backdrop.open .demo-card'); return {el:!!document.querySelector('.demo-backdrop.open .demo-so__quote'), words:/Brent B|4\\.9\\/5|paid for itself/.test(k.textContent)};})()");
+  ok(!!q && q.el === false && q.words === false, `phone: no rating any more, neither the drawing nor its words (${JSON.stringify(q)})`);
+  for (const f of ['demo-so-lock.svg', 'demo-so-secured.svg', 'demo-so-close.svg']) {
     const sz = await ev(`new Promise(function(r){var i=new Image();i.onload=function(){r(i.naturalWidth>0)};i.onerror=function(){r(false)};i.src='assets/${f}';})`);
     ok(sz === true, `phone: assets/${f} loads`);
   }
   // The field: an email field labelled "Email", the node's look, no autofocus.
   const fd = (await ev("(function(){var e=document.querySelector('.demo-backdrop.open .demo-so__email'); if(!e) return null; var s=getComputedStyle(e); var a={}; ['type','name','inputmode','autocomplete','autocapitalize','spellcheck','enterkeyhint','maxlength','placeholder'].forEach(function(k){a[k]=e.getAttribute(k)}); return {a:a, label:e.labels&&e.labels.length===1?e.labels[0].textContent:null, autofocus:e.autofocus, font:s.fontFamily.split(',')[0].replace(/[\"']/g,'')+'|'+s.fontSize+'|'+s.fontWeight+'|'+s.color, ph:getComputedStyle(e,'::placeholder').color, bg:s.backgroundColor, radius:s.borderTopLeftRadius, pad:s.paddingLeft, opacity:s.opacity, shadow:s.boxShadow, value:e.value};})()")) || {};
   ok(JSON.stringify(fd.a) === JSON.stringify({ type: 'email', name: 'email', inputmode: 'email', autocomplete: 'email', autocapitalize: 'off', spellcheck: 'false', enterkeyhint: 'go', maxlength: '254', placeholder: 'Email' }) && fd.label === 'Email' && fd.autofocus === false && fd.value === '', `phone: the field is an email field, labelled "Email", empty, placeholder "Email", the keyboard's Go key (${JSON.stringify(fd)})`);
-  ok(fd.font === 'Inter|16px|400|rgb(0, 0, 0)' && fd.ph === 'rgb(120, 120, 136)' && fd.bg === 'rgb(253, 253, 255)' && fd.radius === '12.667px' && fd.pad === '11.67px' && fd.opacity === '0.82' && fd.shadow === 'rgb(230, 230, 237) 0px 0px 0px 0.333px inset, rgba(12, 12, 13, 0.05) 0px 1px 2px 0px', `phone: the field is the node's: Inter 16, #787888 placeholder, #fdfdff in a .333px #e6e6ed line, 12.667px corners, 82%, its 1px shadow, the words 11.67px in (${JSON.stringify(fd)})`);
-  // Continue: grey and disabled while the field is empty; Inter Bold 16.8, white.
+  ok(fd.font === 'Inter|16px|400|rgb(0, 0, 0)' && fd.ph === 'rgb(120, 120, 136)' && fd.bg === 'rgb(255, 255, 255)' && fd.radius === '12.667px' && fd.pad === '11.67px' && fd.opacity === '0.82' && fd.shadow === 'rgb(230, 230, 237) 0px 0px 0px 0.333px inset, rgba(12, 12, 13, 0.05) 0px 1px 2px 0px', `phone: the field is the node's: Inter 16, #787888 placeholder, white in a .333px #e6e6ed line, 12.667px corners, 82%, its 1px shadow, the words 11.67px in (${JSON.stringify(fd)})`);
+  // Start now: grey and disabled while the field is empty; Inter Bold 16.8, white.
   const g0 = await goState();
-  ok(!!g0 && g0.disabled === true && g0.bg === 'rgb(203, 203, 203)' && g0.color === 'rgb(255, 255, 255)', `phone: Continue is grey and disabled while the field is empty (${JSON.stringify(g0)})`);
-  ok((await text('.demo-so__go')) === 'Continue', `phone: the button reads "Continue" (${await text('.demo-so__go')})`);
+  ok(!!g0 && g0.disabled === true && g0.bg === 'rgb(203, 203, 203)' && g0.color === 'rgb(255, 255, 255)', `phone: Start now is grey and disabled while the field is empty (${JSON.stringify(g0)})`);
+  ok((await text('.demo-so__go')) === 'Start now', `phone: the button reads "Start now" (${await text('.demo-so__go')})`);
   const gf = (await ev("(function(){var s=getComputedStyle(document.querySelector('.demo-so__go')); return {font:s.fontFamily.split(',')[0].replace(/[\"']/g,'')+'|'+s.fontSize+'|'+s.fontWeight, radius:s.borderTopLeftRadius, shadow:s.boxShadow, bold:document.fonts.check('700 16.8px Inter')};})()")) || {};
-  ok(gf.font === 'Inter|16.8px|700' && gf.bold === true && gf.radius === '12.667px' && gf.shadow === 'rgba(12, 12, 13, 0.1) 0px 1px 4px 0px, rgba(12, 12, 13, 0.05) 0px 1px 4px 0px', `phone: Continue is Inter Bold 16.8, 12.667px corners, the node's two shadows (${JSON.stringify(gf)})`);
+  ok(gf.font === 'Inter|16.8px|700' && gf.bold === true && gf.radius === '12.667px' && gf.shadow === 'none', `phone: Start now is Inter Bold 16.8, 12.667px corners, flat as the node draws it (${JSON.stringify(gf)})`);
   // The terms line and its links.
   ok((await text('.demo-so__terms')) === TERMS && (await run('.demo-backdrop.open .demo-so__terms')).lines === 2, `phone: the terms line, on 2 lines, broken after "our" (${await text('.demo-so__terms')})`);
   const tl = (await ev("(function(){var p=document.querySelector('.demo-backdrop.open .demo-so__terms'), s=getComputedStyle(p); return {font:s.fontFamily.split(',')[0].replace(/[\"']/g,'')+'|'+s.fontSize+'|'+s.fontWeight+'|'+s.color+'|'+s.textAlign, links:[].slice.call(p.querySelectorAll('a')).map(function(a){var c=getComputedStyle(a); return [a.textContent, a.getAttribute('href'), a.getAttribute('target'), a.getAttribute('rel'), c.color, c.textDecorationLine].join('|')})};})()")) || {};
@@ -409,7 +437,7 @@ try {
   ok(!(await ev("!!document.querySelector('.demo-backdrop.open .demo-choice__call, .demo-backdrop.open .demo-choice__get, .demo-backdrop.open .demo-choice__when, .demo-backdrop.open .demo-c__live')")), 'phone: none of the demo\'s ways in, no "Available"');
   ok((await visible('.demo-close')) && /demo-so-close\.svg/.test(await ev("getComputedStyle(document.querySelector('.demo-close'),'::before').backgroundImage")), 'phone: the close button shows, drawn with the node\'s own (black) cross');
   // Geometry: every piece where the node puts it.
-  for (const [k, sel] of [['close', '.demo-close'], ['secure', '.demo-backdrop.open .demo-so__secure'], ['field', '.demo-backdrop.open .demo-so__email'], ['go', '.demo-backdrop.open .demo-so__go'], ['quote', '.demo-backdrop.open .demo-so__quote']]) {
+  for (const [k, sel] of [['close', '.demo-close'], ['secure', '.demo-backdrop.open .demo-so__secure'], ['field', '.demo-backdrop.open .demo-so__email'], ['go', '.demo-backdrop.open .demo-so__go']]) {
     const b = rel(await rect(sel)), n = NODE[k];
     ok(boxOk(b, n), `phone: ${k} where the node puts it (${JSON.stringify(b)} vs ${JSON.stringify(n)})`);
   }
@@ -437,11 +465,15 @@ try {
   ok(plat2.length >= 2 && plat2.every((n) => n === 'Tinos'), `no Times: the pitch and "FREE" are drawn in Tinos, never another serif (${JSON.stringify(plat2)})`);
   const lines2 = [await run('.demo-backdrop.open .demo-cm__sub'), await run('.demo-backdrop.open .demo-so__free')].map((g) => g && g.lines);
   ok(JSON.stringify(lines2) === '[4,2]', `no Times: the same lines, 4 and 2 (${JSON.stringify(lines2)})`);
+  const pitchL2 = await lineWords('.demo-backdrop.open .demo-cm__sub');
+  ok(JSON.stringify(pitchL2) === JSON.stringify(PITCH_LINES), `no Times: the pitch broken where the node breaks it (${JSON.stringify(pitchL2)})`);
+  const trialL2 = await lineWords('.demo-backdrop.open .demo-so__free');
+  ok(JSON.stringify(trialL2) === JSON.stringify(TRIAL_LINES), `no Times: the trial line broken after "your" (${JSON.stringify(trialL2)})`);
   const bl2 = await baselines();
   ok(Array.isArray(bl2) && bl2.every((v, i) => v !== null && near(v, NODE.baselines[i], 0.1)), `no Times: the same baselines (${JSON.stringify(bl2)})`);
   api.noTimes = false;
 
-  console.log('[phone] the field and Continue');
+  console.log('[phone] the field and Start now');
   reset();
   await load(AD);
   ok(await waitScreen('signup'), 'field: offer open');
@@ -449,16 +481,16 @@ try {
   ok(f0.on === 'dialog', `field: focus starts on the dialog, not the field (no autofocus) (${f0.on} ${f0.desc})`);
   await tap('.demo-backdrop.open .demo-so__go');
   await sleep(500);
-  ok(evs('trial_link_clicked').length === 0 && api.navs.length === 0, `field: a tap on the grey Continue does nothing (${evs('trial_link_clicked').length} events, ${api.navs.length} departures)`);
+  ok(evs('trial_link_clicked').length === 0 && api.navs.length === 0, `field: a tap on the grey Start now does nothing (${evs('trial_link_clicked').length} events, ${api.navs.length} departures)`);
   await typeIn(TYPED.slice(0, 2));
   await key('Enter', 'Enter', 13);
   await sleep(400);
   const gs = await goState();
-  ok(gs.disabled === true && gs.bg === 'rgb(203, 203, 203)' && api.navs.length === 0 && evs('trial_link_clicked').length === 0, `field: spaces alone keep Continue grey and disabled, and the Go key does nothing (${JSON.stringify(gs)})`);
+  ok(gs.disabled === true && gs.bg === 'rgb(203, 203, 203)' && api.navs.length === 0 && evs('trial_link_clicked').length === 0, `field: spaces alone keep Start now grey and disabled, and the Go key does nothing (${JSON.stringify(gs)})`);
   ok(evs('signup_offer_email_typed').length === 0, `field: spaces alone are not typing (${evs('signup_offer_email_typed').length})`);
   await typeIn(TYPED.slice(2, 8));
   const g1 = await goState();
-  ok(g1.disabled === false && g1.bg === 'rgb(43, 127, 253)' && g1.color === 'rgb(255, 255, 255)' && g1.cursor === 'pointer', `field: Continue turns blue and enabled once anything is typed (${JSON.stringify(g1)})`);
+  ok(g1.disabled === false && g1.bg === 'rgb(43, 127, 253)' && g1.color === 'rgb(255, 255, 255)' && g1.cursor === 'pointer', `field: Start now turns blue and enabled once anything is typed (${JSON.stringify(g1)})`);
   await typeIn(TYPED.slice(8));
   await sleep(300);
   ok(evs('signup_offer_email_typed').length === 1, `field: signup_offer_email_typed once for the whole address (${evs('signup_offer_email_typed').length})`);
@@ -474,7 +506,7 @@ try {
   await tap('.demo-backdrop.open .demo-so__go');
   await sleep(800);
   const tcs = evs('trial_link_clicked');
-  ok(tcs.length === 1 && tcs[0].data.placement === 'signup_offer' && tcs[0].data.form === 'email' && tcs[0].data.trade === 'handyman', `leaving: Continue logs trial_link_clicked {placement: signup_offer, form: email} once, a second tap nothing more (${JSON.stringify(tcs.map((e) => e.data))})`);
+  ok(tcs.length === 1 && tcs[0].data.placement === 'signup_offer' && tcs[0].data.form === 'email' && tcs[0].data.trade === 'handyman', `leaving: Start now logs trial_link_clicked {placement: signup_offer, form: email} once, a second tap nothing more (${JSON.stringify(tcs.map((e) => e.data))})`);
   ok(api.navs.length === 1, `leaving: one departure for two taps (${api.navs.length})`);
   let u = null; try { u = new URL(api.navs[0].url); } catch {}
   ok(!!u && u.origin + u.pathname === SIGNUP && u.searchParams.get('entry') === 'card_email' && u.searchParams.get('bvid') === vid && u.searchParams.get('utm_source') === 'qa_src' && u.searchParams.get('utm_campaign') === 'qa_camp' && u.searchParams.get('fbclid') === 'qa_click' && u.searchParams.get('bolt_qa') === '1', `leaving: to the app's sign-up page with entry=card_email, this visitor's id, the ad tags and the QA flag (${u && u.origin + u.pathname + u.search})`);
@@ -486,7 +518,7 @@ try {
   ok(evs('demo_opened').length === 0 && evs('signup_offer_opened').length === 1, `events: signup_offer_opened once, no demo_opened (${evs('signup_offer_opened').length}/${evs('demo_opened').length})`);
   ok(evs('signup_offer_opened', (d) => d.trigger === 'ad_link' && d.attr && d.attr.utm_source === 'qa_src' && d.attr.click_id === 'qa_click').length === 1, 'attribution: signup_offer_opened from the ad link, with the ad tags');
 
-  console.log('[phone] the keyboard\'s Go key is Continue');
+  console.log('[phone] the keyboard\'s Go key is Start now');
   reset();
   await load(AD);
   ok(await waitScreen('signup'), 'go key: offer open');
@@ -494,9 +526,9 @@ try {
   await key('Enter', 'Enter', 13);
   for (let i = 0; i < 30 && !api.navs.length; i++) await sleep(100);
   let u2 = null; try { u2 = new URL(api.navs[0].url); } catch {}
-  ok(evs('trial_link_clicked', (d) => d.placement === 'signup_offer' && d.form === 'email').length === 1 && !!u2 && u2.hash === '#email=' + encodeURIComponent(EMAIL) && u2.searchParams.get('entry') === 'card_email', `go key: Enter in the field leaves as Continue does, logged once (${api.navs[0] && api.navs[0].url})`);
+  ok(evs('trial_link_clicked', (d) => d.placement === 'signup_offer' && d.form === 'email').length === 1 && !!u2 && u2.hash === '#email=' + encodeURIComponent(EMAIL) && u2.searchParams.get('entry') === 'card_email', `go key: Enter in the field leaves as Start now does, logged once (${api.navs[0] && api.navs[0].url})`);
 
-  console.log('[phone] leaving: Continue waits for its event, never long (AFMBP-2344)');
+  console.log('[phone] leaving: Start now waits for its event, never long (AFMBP-2344)');
   const tapTimed = async (delay) => {
     reset(); await load(AD); await waitScreen('signup'); await sleep(300);
     await typeIn(EMAIL);
@@ -510,10 +542,10 @@ try {
   };
   const held = await tapTimed(150);
   ok(held.event !== null && held.leave !== null && held.leave >= held.event + 140 && /[?&]bvid=/.test(held.url) && held.url.indexOf(SIGNUP) === 0,
-    `Continue holds the page until its event has gone out (server answers in 150 ms), then leaves for the sign-up page (${JSON.stringify({ event: held.event, leave: held.leave })})`);
+    `Start now holds the page until its event has gone out (server answers in 150 ms), then leaves for the sign-up page (${JSON.stringify({ event: held.event, leave: held.leave })})`);
   const capped = await tapTimed(3000);
   ok(capped.event !== null && capped.leave !== null && capped.leave <= 450,
-    `Continue never waits past about 0.3 s when the server hangs (${JSON.stringify({ event: capped.event, leave: capped.leave })})`);
+    `Start now never waits past about 0.3 s when the server hangs (${JSON.stringify({ event: capped.event, leave: capped.leave })})`);
 
   console.log('[phone] a preloaded page builds the card only once it is seen (AFMBP-2010)');
   // An in-app browser preloads the ad page HIDDEN; the card is only built when someone looks.
@@ -544,7 +576,7 @@ try {
   if (sp) await tapAt(sp.x, sp.y);
   ok(!!sp && (await screen()) === null, 'close: a tap on the shade closes it');
 
-  console.log('[phone] keyboard: focus starts on the dialog; Tab goes round the cross, the field, Continue and the links');
+  console.log('[phone] keyboard: focus starts on the dialog; Tab goes round the cross, the field, Start now and the links');
   reset();
   await load(AD);
   ok(await waitScreen('signup'), 'keyboard: offer open');
@@ -552,18 +584,18 @@ try {
   // The card's hairline is a painted inset shadow, not a ring: the dialog's outline is what must stay off.
   ok(k0.on === 'dialog' && k0.outline === 'none', `keyboard: focus is on the dialog as it opens, and it draws no ring (${k0.on} ${k0.outline})`);
   const fwd = [await tab(), await tab(), await tab(), await tab(), await tab()];
-  ok(isClose(fwd[0]) && isField(fwd[1]) && isLink('Privacy Policy')(fwd[2]) && isLink('Terms')(fwd[3]) && isClose(fwd[4]), `keyboard: with the field empty, Tab goes the cross, the field, the two links, then round (Continue is off) (${fwd.map((f) => f.desc).join(' > ')})`);
+  ok(isClose(fwd[0]) && isField(fwd[1]) && isLink('Privacy Policy')(fwd[2]) && isLink('Terms')(fwd[3]) && isClose(fwd[4]), `keyboard: with the field empty, Tab goes the cross, the field, the two links, then round (Start now is off) (${fwd.map((f) => f.desc).join(' > ')})`);
   ok(fwd.every((f) => f.on === 'inside'), 'keyboard: Tab never leaves the dialog');
   await tab();
   await send('Input.insertText', { text: EMAIL });
   await sleep(150);
   const fwd2 = [await tab(), await tab(), await tab(), await tab()];
-  ok(isGo(fwd2[0]) && isLink('Privacy Policy')(fwd2[1]) && isLink('Terms')(fwd2[2]) && isClose(fwd2[3]), `keyboard: once something is typed, Tab stops on Continue after the field (${fwd2.map((f) => f.desc).join(' > ')})`);
+  ok(isGo(fwd2[0]) && isLink('Privacy Policy')(fwd2[1]) && isLink('Terms')(fwd2[2]) && isClose(fwd2[3]), `keyboard: once something is typed, Tab stops on Start now after the field (${fwd2.map((f) => f.desc).join(' > ')})`);
   const bwd = [await tab(true), await tab(true), await tab(true)];
   ok(isLink('Terms')(bwd[0]) && isLink('Privacy Policy')(bwd[1]) && isGo(bwd[2]) && bwd.every((f) => f.on === 'inside'), `keyboard: Shift+Tab goes back round (${bwd.map((f) => f.desc).join(' > ')})`);
   await key('Enter', 'Enter', 13);
   for (let i = 0; i < 30 && !api.navs.length; i++) await sleep(100);
-  ok(api.navs.length === 1 && evs('trial_link_clicked', (d) => d.form === 'email').length === 1, 'keyboard: Enter on Continue leaves, logged once');
+  ok(api.navs.length === 1 && evs('trial_link_clicked', (d) => d.form === 'email').length === 1, 'keyboard: Enter on Start now leaves, logged once');
   reset();
   await load(AD);
   ok(await waitScreen('signup'), 'keyboard: offer open, for the links');
@@ -581,16 +613,16 @@ try {
   reset();
   await load(HOME);
   ok(await waitScreen('signup'), 'home: /?signup=1 opens the sign-up offer');
-  ok((await text('.demo-cm__sub')) === PITCH && (await goState()).disabled === true, 'home: the same card, Continue grey');
+  ok((await text('.demo-cm__sub')) === PITCH && (await goState()).disabled === true, 'home: the same card, Start now grey');
   ok(evs('signup_offer_opened', (d) => d.page === '/' && d.trigger === 'ad_link').length === 1 && evs('demo_opened').length === 0, `home: signup_offer_opened once, on "/", from the ad link (${JSON.stringify(evs('signup_offer_opened').map((e) => e.data.page))})`);
   const hb = rel(await rect('.demo-backdrop.open .demo-so__go'));
-  ok(boxOk({ ...hb, x: hb.x, y: hb.y }, NODE.go), `home: Continue where the node puts it (${JSON.stringify(hb)})`);
+  ok(boxOk({ ...hb, x: hb.x, y: hb.y }, NODE.go), `home: Start now where the node puts it (${JSON.stringify(hb)})`);
   await typeIn(EMAIL);
   const hvid = await ev('window.boltAttr && window.boltAttr.visitorId()');
   await tap('.demo-backdrop.open .demo-so__go');
   for (let i = 0; i < 30 && !api.navs.length; i++) await sleep(100);
   let u3 = null; try { u3 = new URL(api.navs[0].url); } catch {}
-  ok(!!u3 && u3.origin + u3.pathname === SIGNUP && u3.searchParams.get('entry') === 'card_email' && u3.searchParams.get('bvid') === hvid && u3.searchParams.get('fbclid') === 'qa_click' && u3.hash === '#email=' + encodeURIComponent(EMAIL), `home: Continue leaves for the sign-up page, decorated, the address in the fragment (${api.navs[0] && api.navs[0].url})`);
+  ok(!!u3 && u3.origin + u3.pathname === SIGNUP && u3.searchParams.get('entry') === 'card_email' && u3.searchParams.get('bvid') === hvid && u3.searchParams.get('fbclid') === 'qa_click' && u3.hash === '#email=' + encodeURIComponent(EMAIL), `home: Start now leaves for the sign-up page, decorated, the address in the fragment (${api.navs[0] && api.navs[0].url})`);
   ok(evs('trial_link_clicked', (d) => d.placement === 'signup_offer' && d.form === 'email' && d.page === '/').length === 1 && leaks(api.raw.join('\n')).length === 0, 'home: trial_link_clicked {signup_offer, email} on "/", and no event carries the address');
 
   console.log('[phone] the demo and plain pages are unchanged');
@@ -623,8 +655,8 @@ try {
     const c = (await rect('.demo-backdrop.open .demo-card')) || { x: -1, y: 0, w: 0, h: 0 };
     ok(c.x >= 0 && c.x + c.w <= w, `${w}x${h}: the card inside the viewport (${c.x.toFixed(1)}..${(c.x + c.w).toFixed(1)})`);
     ok(w >= 337 ? Math.abs(c.w - 337) < 0.01 : c.w < w && c.w > w - 40, `${w}x${h}: the card is ${w >= 337 ? "the node's 337px" : 'scaled to fit'} (${c.w.toFixed(2)})`);
-    // The field and Continue: inside the card and on screen (the page scrolls the card if needed).
-    for (const [name, sel] of [['the field', '.demo-so__email'], ['Continue', '.demo-so__go'], ['"Secured"', '.demo-so__secure'], ['the terms line', '.demo-so__terms'], ['the rating', '.demo-so__quote']]) {
+    // The field and Start now: inside the card and on screen (the page scrolls the card if needed).
+    for (const [name, sel] of [['the field', '.demo-so__email'], ['Start now', '.demo-so__go'], ['"Secured"', '.demo-so__secure'], ['the terms line', '.demo-so__terms']]) {
       const pb = await rect(`.demo-backdrop.open ${sel}`);
       ok(!!pb && pb.x >= c.x && pb.x + pb.w <= c.x + c.w && pb.y >= c.y && pb.y + pb.h <= c.y + c.h + 0.5 && pb.w > 0, `${w}x${h}: ${name} inside the card (${pb && [pb.x.toFixed(1), (pb.x + pb.w).toFixed(1), pb.y.toFixed(1), (pb.y + pb.h).toFixed(1), (c.y + c.h).toFixed(1)]})`);
     }

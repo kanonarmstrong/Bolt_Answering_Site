@@ -2,13 +2,17 @@
 // For each page, in headless Chrome at the node's phone size (402 wide) with an Android in-app UA:
 //   - the card, the wordmark and the close sit where the node puts them;
 //   - AFMBP-2714, the email card (Figma 2955:2387 / 2957:3273, contract v1 in AFMBP-2712): the pitch,
-//     the trial line and the terms line say the node's words; the field and Continue sit where the
-//     node puts them; Continue is grey and disabled until something is typed, then blue; a tap logs
+//     the trial line and the terms line say the node's words; the field and the button sit where the
+//     node puts them; the button is grey and disabled until something is typed, then blue; a tap logs
 //     trial_link_clicked {placement: signup_offer, form: email} and goes to the app's sign-up page
 //     with entry=card_email, the visitor id and the ad tags attribution.js adds, and the address in
 //     the fragment, never the query; signup_offer_email_typed once; no event carries the address;
 //   - AFMBP-2724: the eyebrow over the field is the node's "Secured" drawing (2962:977) beside the
 //     lock (2955:3252), where and as big as the node draws them, hidden from screen readers;
+//   - AFMBP-2726, the card's layout of 2026-11-30 (Figma 2979:978 / 3006:1089): the trial line says
+//     the node's new words ("We will send a link…") and breaks after "your"; the pitch, the trial
+//     line, the eyebrow, the field, the button and the terms line sit where the node puts them; the
+//     field is white; the button reads "Start now", flat; the terms line names it; no rating;
 //   - the page logs what the trade pages' card logs, so the ad funnel reads it the same way:
 //     site_landed, signup_offer_opened (trigger quick_landing) once, trial_link_clicked as above, and
 //     Meta's StartTrialClick from that tap (the ad sets' optimization event, "Landing page: Start
@@ -49,7 +53,7 @@ const UA = 'Mozilla/5.0 (Linux; Android 14; SM-A146U; wv) AppleWebKit/537.36 (KH
 // Negative controls: break the served copy one way each; the run must then fail.
 const MUTATE = {
   placement: (p, s) => s.replace("{ placement: 'signup_offer', form: 'email', trade: TRADE }", "{ form: 'email', trade: TRADE }"),
-  // AFMBP-2714: the address in the query string, Continue on while the field is empty, the typing
+  // AFMBP-2714: the address in the query string, the button on while the field is empty, the typing
   // event on every keystroke, the app not told where the visitor came from.
   query_email: (p, s) => s.replace("href += '#email=' + encodeURIComponent(v);", "href += '&email=' + encodeURIComponent(v);"),
   empty_on: (p, s) => s.replace('go.disabled = !v;', 'go.disabled = false;'),
@@ -58,8 +62,19 @@ const MUTATE = {
   typed_every: (p, s) => s.replace('if (byHand && v && !typed) {', 'if (byHand && v) {'),
   entry: (p, s) => s.replace("href = 'https://app.boltanswering.com/signup?entry=card_email';", "href = 'https://app.boltanswering.com/signup';"),
   // AFMBP-2724: the eyebrow back to the old "Security" drawing; "Secured" where "Security" sat.
-  eyebrow_old: (p, s) => s.replace("url('/assets/demo-so-secured.svg') 11.6px 1.645px/32.528px 6.466px", "url('/assets/demo-so-security.svg') 10.85px 1.39px/38.524px 9.682px"),
-  eyebrow_off: (p, s) => s.replace("url('/assets/demo-so-secured.svg') 11.6px 1.645px/", "url('/assets/demo-so-secured.svg') 10.85px 1.39px/"),
+  eyebrow_old: (p, s) => s.replace("url('/assets/demo-so-secured.svg') 11px 2px/32.528px 6.466px", "url('/assets/demo-so-security.svg') 10.85px 1.39px/38.524px 9.682px"),
+  eyebrow_off: (p, s) => s.replace("url('/assets/demo-so-secured.svg') 11px 2px/", "url('/assets/demo-so-secured.svg') 11.6px 1.645px/"),
+  // AFMBP-2726: the trial line back to the old words; the trial line broken before "your".
+  trial_old: (p, s) => s.replace('<p class="ql-free">We will send a link to start your', '<p class="ql-free">Create an account to start your'),
+  trial_wrap: (p, s) => s.replace('.ql-free{top:331.41px}', '.ql-free{top:331.41px;width:230px}'),
+  // AFMBP-2726: the old card's layout (the field 30px higher, the old column), the old label, the
+  // rating back, the old faint blue-white field, the old shadows.
+  old_layout: (p, s) => s.replace('.ql-email{position:absolute;left:30.4px;top:417.4px;', '.ql-email{position:absolute;left:30.4px;top:387.4px;'),
+  old_column: (p, s) => s.replace('.ql-sub,.ql-free{position:absolute;left:30.4px;width:273px;', '.ql-sub,.ql-free{position:absolute;left:28.1px;width:268px;'),
+  old_label: (p, s) => s.replace('<button class="ql-go" type="button" disabled>Start now</button>', '<button class="ql-go" type="button" disabled>Continue</button>'),
+  quote_back: (p, s) => s.replace('<p class="ql-terms">', '<div class="ql-quote"><p class="ql-vh">Brent B., Indiana</p></div><p class="ql-terms">'),
+  field_tint: (p, s) => s.replace('border-radius:12.667px;background:#fff;opacity:.82;', 'border-radius:12.667px;background:#fdfdff;opacity:.82;'),
+  go_shadow: (p, s) => s.replace('border-radius:12.667px;background:var(--blue);color:#fff;display:flex;', 'border-radius:12.667px;background:var(--blue);color:#fff;box-shadow:0 1px 4px rgba(12,12,13,.1),0 1px 4px rgba(12,12,13,.05);display:flex;'),
   close: (p, s) => s.replace('<a class="ql-close" href="/"', '<a class="ql-close" href="/handyman.html"'),
   opened: (p, s) => s.replace("A.track(T ? 'demo_card_opened' : 'signup_offer_opened'", "A.track(T ? 'demo_card_opened' : 'signup_offer_seen'"),
   trade: (p, s) => s.replace("{ trigger: 'quick_landing', trade: TRADE }", "{ trigger: 'quick_landing' }"),
@@ -145,7 +160,7 @@ try {
   ws.onmessage = (m) => { const msg = JSON.parse(m.data); if (msg.id && pending.has(msg.id)) { const p = pending.get(msg.id); pending.delete(msg.id); msg.error ? p.rej(new Error(JSON.stringify(msg.error))) : p.res(msg.result); } };
   const send = (method, params = {}) => new Promise((res, rej) => { const i = ++id; pending.set(i, { res, rej }); ws.send(JSON.stringify({ id: i, method, params })); });
   const ev = async (e) => (await send('Runtime.evaluate', { expression: e, awaitPromise: true, returnByValue: true })).result.value;
-  // The app's sign-up page is not loaded (the tab stays on the card): Continue's departure is kept,
+  // The app's sign-up page is not loaded (the tab stays on the card): the button's departure is kept,
   // with its fragment (a browser sends none: the request carries it apart).
   const navs = [];
   ws.addEventListener('message', (m) => { const msg = JSON.parse(m.data); if (msg.method !== 'Fetch.requestPaused') return;
@@ -168,14 +183,21 @@ try {
     const g = await ev(`(() => { const r = (s) => { const e = document.querySelector(s); return e ? e.getBoundingClientRect().toJSON() : null; };
       const go = document.querySelector('.ql-go'), f = document.querySelector('.ql-email'), x = document.querySelector('.ql-close');
       const words = (s) => { const e = document.querySelector(s); return e ? e.innerText.replace(/\\s+/g, ' ').trim() : null; };
+      // The words on each line a paragraph is drawn on (words whose tops are within 5px share a line).
+      const lineWords = (s) => { const p = document.querySelector(s); if (!p) return null; const w = document.createTreeWalker(p, NodeFilter.SHOW_TEXT), ws = [], lines = []; let n;
+        while ((n = w.nextNode())) { if (n.parentElement.closest('.ql-vh')) continue; const re = /\\S+/g; let m; while ((m = re.exec(n.textContent))) { const g = document.createRange(); g.setStart(n, m.index); g.setEnd(n, m.index + m[0].length); ws.push({ t: m[0], y: g.getBoundingClientRect().top }); } }
+        for (const x of ws) { const l = lines[lines.length - 1]; if (l && Math.abs(l.y - x.y) < 5) l.t.push(x.t); else lines.push({ y: x.y, t: [x.t] }); }
+        return lines.map((l) => l.t.join(' ')); };
       const sec = document.querySelector('.ql-secure'), ss = sec && getComputedStyle(sec);
       return { card: r('.ql-card'), logo: r('.ql-logo'), close: r('.ql-close'), goBox: r('.ql-go'), fieldBox: r('.ql-email'),
+        subBox: r('.ql-sub'), freeBox: r('.ql-free'), termsBox: r('.ql-terms'), pitchLines: lineWords('.ql-sub'),
+        fieldBg: f && getComputedStyle(f).backgroundColor, goShadow: go && getComputedStyle(go).boxShadow,
         secure: r('.ql-secure'), sec: sec && { img: ss.backgroundImage, pos: ss.backgroundPosition, size: ss.backgroundSize, hidden: sec.getAttribute('aria-hidden') },
         goText: go && go.textContent.trim(), goOff: go && go.disabled, goBg: go && getComputedStyle(go).backgroundColor,
         field: f && [f.type, f.getAttribute('autocomplete'), f.getAttribute('enterkeyhint'), f.placeholder, f.labels.length && f.labels[0].textContent, f.value].join('|'),
-        pitch: words('.ql-sub'), trial: words('.ql-free'), terms: words('.ql-terms'),
+        pitch: words('.ql-sub'), trial: words('.ql-free'), trialLines: lineWords('.ql-free'), terms: words('.ql-terms'),
         links: [...document.querySelectorAll('.ql-terms a')].map((a) => [a.getAttribute('href'), a.target, a.rel].join('|')),
-        quote: [...document.querySelectorAll('.ql-quote .ql-vh')].map((p) => p.textContent),
+        quote: !!document.querySelector('.ql-card--c .ql-quote') || /Brent B|4\\.9\\/5|paid for itself/.test(document.querySelector('.ql-card--c').textContent),
         oldCta: !!document.querySelector('.ql-cta'), closeHref: x && x.getAttribute('href'),
         robots: (document.querySelector('meta[name=robots]') || {}).content || null,
         events: window.__events.map((e) => e.type) }; })()`);
@@ -183,19 +205,26 @@ try {
     check('wordmark at 26.3,10, 70.7x29.3 (node 2142:11451)', g.logo && near(g.logo.left, 26.33) && near(g.logo.top, 10) && near(g.logo.width, 70.67), g.logo);
     check('close: a 44px target centred on the node\'s cross (336.5, 101.5)', g.close && near(g.close.left + 22, 336.5) && near(g.close.top + 22, 101.5) && g.close.width === 44, g.close);
     // AFMBP-2714: the email card's pieces, where the node (2955:2387) puts them on the card.
-    check('the pitch, the trial line and the terms line: the node\'s words', g.pitch === `Bolt is your professional, 24/7 receptionist that ${PER_DAY_TEXT.card(DAY)}` && g.trial === 'Create an account to start your FREE 30-day trial now.' && g.terms === 'By tapping “Continue”, you agree to our Privacy Policy and Terms.', [g.pitch, g.trial, g.terms]);
+    check('the pitch, the trial line and the terms line: the node\'s words', g.pitch === `Bolt is your professional, 24/7 receptionist that ${PER_DAY_TEXT.card(DAY)}` && g.trial === 'We will send a link to start your FREE 30-day trial now.' && g.terms === 'By tapping “Start now”, you agree to our Privacy Policy and Terms.', [g.pitch, g.trial, g.terms]);
+    check('the trial line: broken after "your", where the node breaks it (AFMBP-2726)', JSON.stringify(g.trialLines) === JSON.stringify(['We will send a link to start your', 'FREE 30-day trial now.']), g.trialLines);
     check('the terms links: /privacy/ and /terms/, in a new tab', JSON.stringify(g.links) === JSON.stringify(['/privacy/|_blank|noopener', '/terms/|_blank|noopener']), g.links);
-    check('the rating: its words for screen readers', JSON.stringify(g.quote) === JSON.stringify(['Brent B., Indiana', '4.9/5', '“Bolt booked a job and paid for itself in a day.”']), g.quote);
+    check('no rating any more (AFMBP-2726): neither the drawing nor its words', g.quote === false, g.quote);
+    // AFMBP-2726: the pitch and the trial line in the node's 273px column at the card's 31/231, the
+    // pitch on the node's 4 lines; the terms line's box.
+    check('the pitch at 62,301 and the trial line at 62,402.01, 273 wide (node 2979:996)', g.subBox && near(g.subBox.left, 62, 0.05) && near(g.subBox.top, 301, 0.05) && near(g.subBox.width, 273, 0.05) && g.freeBox && near(g.freeBox.left, 62, 0.05) && near(g.freeBox.top, 402.01, 0.05), [g.subBox, g.freeBox]);
+    check('the pitch on the node\'s 4 lines', JSON.stringify(g.pitchLines) === JSON.stringify(['is your professional,', '24/7 receptionist that answers', 'calls, books customers and more', `for less than $${DAY} a day.`]), g.pitchLines);
+    check('the terms line at 77,604, 245 wide (node 2979:1018)', g.termsBox && near(g.termsBox.left, 77, 0.05) && near(g.termsBox.top, 604, 0.05) && near(g.termsBox.width, 245, 0.05), g.termsBox);
     check('the old card is gone (no "Start your free trial" link)', g.oldCta === false);
-    check('field at 62,458, 275x48 (node 2955:3249)', g.fieldBox && near(g.fieldBox.left, 62, 0.05) && near(g.fieldBox.top, 458, 0.05) && near(g.fieldBox.width, 275, 0.05) && near(g.fieldBox.height, 48, 0.05), g.fieldBox);
+    check('field at 62,488, 275x48 (node 2979:1011)', g.fieldBox && near(g.fieldBox.left, 62, 0.05) && near(g.fieldBox.top, 488, 0.05) && near(g.fieldBox.width, 275, 0.05) && near(g.fieldBox.height, 48, 0.05), g.fieldBox);
+    check('the field is white (AFMBP-2726; it was #fdfdff)', g.fieldBg === 'rgb(255, 255, 255)', g.fieldBg);
     check('the field: an email field labelled "Email", empty, the Go key', g.field === 'email|email|go|Email|Email|', g.field);
-    // AFMBP-2724: the eyebrow, "Secured" (2962:977) beside its lock (2955:3252).
+    // AFMBP-2724: the eyebrow, "Secured" (2979:1019) beside its lock (2979:1014); AFMBP-2726: 30px lower.
     const secArt = g.sec ? (g.sec.img.match(/demo-so-[a-z]+\.svg/g) || []).join(',') : null;
-    check('the eyebrow at 283,444, 44.128x10: the lock and "Secured", hidden from screen readers (nodes 2955:3252, 2962:977)', g.secure && near(g.secure.left, 283, 0.05) && near(g.secure.top, 444, 0.05) && near(g.secure.width, 44.128, 0.05) && near(g.secure.height, 10, 0.05) && secArt === 'demo-so-lock.svg,demo-so-secured.svg' && g.sec.hidden === 'true', [g.secure, g.sec]);
-    check('"Secured" 11.6/1.645 in from the lock, 32.528x6.466, as the node draws it', g.sec && g.sec.pos === '0px 0px, 11.6px 1.645px' && g.sec.size === '8.571px 10px, 32.528px 6.466px', g.sec);
+    check('the eyebrow at 283,474, 43.528x10: the lock and "Secured", hidden from screen readers (nodes 2979:1014, 2979:1019)', g.secure && near(g.secure.left, 283, 0.05) && near(g.secure.top, 474, 0.05) && near(g.secure.width, 43.528, 0.05) && near(g.secure.height, 10, 0.05) && secArt === 'demo-so-lock.svg,demo-so-secured.svg' && g.sec.hidden === 'true', [g.secure, g.sec]);
+    check('"Secured" 11/2 in from the lock, 32.528x6.466, as the node draws it', g.sec && g.sec.pos === '0px 0px, 11px 2px' && g.sec.size === '8.571px 10px, 32.528px 6.466px', g.sec);
     check('the "Secured" drawing loads', (await ev(`new Promise((r) => { const i = new Image(); i.onload = () => r(i.naturalWidth > 0); i.onerror = () => r(false); i.src = '/assets/demo-so-secured.svg'; })`)) === true);
-    check('Continue at 62,517, 275x48 (node 2956:3261)', g.goBox && near(g.goBox.left, 62, 0.05) && near(g.goBox.top, 517, 0.05) && near(g.goBox.width, 275, 0.05) && near(g.goBox.height, 48, 0.05), g.goBox);
-    check('Continue reads "Continue", grey and disabled while the field is empty', g.goText === 'Continue' && g.goOff === true && g.goBg === 'rgb(203, 203, 203)', [g.goText, g.goOff, g.goBg]);
+    check('"Start now" at 62,547, 275x48 (node 3006:1121), flat', g.goBox && near(g.goBox.left, 62, 0.05) && near(g.goBox.top, 547, 0.05) && near(g.goBox.width, 275, 0.05) && near(g.goBox.height, 48, 0.05) && g.goShadow === 'none', [g.goBox, g.goShadow]);
+    check('the button reads "Start now", grey and disabled while the field is empty', g.goText === 'Start now' && g.goOff === true && g.goBg === 'rgb(203, 203, 203)', [g.goText, g.goOff, g.goBg]);
     check('close goes to the home page', g.closeHref === '/', g.closeHref);
     check('noindex', g.robots === 'noindex', g.robots);
     check('not in the sitemap', !sitemap.includes(`/${page}`));
@@ -208,7 +237,7 @@ try {
     check('signup_offer_opened: trigger quick_landing, on this page', opened && opened.trigger === 'quick_landing' && opened.page === `/${page}`, opened);
     check(`signup_offer_opened carries the card's trade (${TRADE[page]})`, opened && opened.trade === TRADE[page], opened && opened.trade);
 
-    // AFMBP-2714: an address typed, then Continue: trial_link_clicked with the card's placement and the
+    // AFMBP-2714: an address typed, then "Start now": trial_link_clicked with the card's placement and the
     // form, Meta's StartTrialClick from it, and the app's sign-up page with the address in the fragment.
     navs.length = 0;
     await ev(`document.querySelector('.ql-email').focus(), 1`);
@@ -216,17 +245,17 @@ try {
     await send('Input.insertText', { text: 'ing@example.com ' });
     await sleep(200);
     const on = await ev(`(() => { const b = document.querySelector('.ql-go'); return [b.disabled, getComputedStyle(b).backgroundColor]; })()`);
-    check('typed: Continue turns blue and enabled', on[0] === false && on[1] === 'rgb(43, 127, 253)', on);
+    check('typed: "Start now" turns blue and enabled', on[0] === false && on[1] === 'rgb(43, 127, 253)', on);
     const typedEv = await ev(`window.__events.filter((e) => e.type === 'signup_offer_email_typed').map((e) => e.data)`);
     check(`typed: signup_offer_email_typed once, with the card's trade (${TRADE[page]})`, typedEv.length === 1 && typedEv[0].trade === TRADE[page], typedEv);
     const vid = await ev(`window.boltAttr.visitorId()`);
     await ev(`document.querySelector('.ql-go').click(), 1`);
     for (let i = 0; i < 20 && !navs.length; i++) await sleep(100);
     const tap = await ev(`({ e: window.__events.filter((e) => e.type === 'trial_link_clicked').map((e) => e.data), f: window.__fbq.filter((c) => c[1] === 'StartTrialClick') })`);
-    check('Continue: one trial_link_clicked, placement "signup_offer", form "email", the card\'s trade', tap.e.length === 1 && tap.e[0].placement === 'signup_offer' && tap.e[0].form === 'email' && tap.e[0].trade === TRADE[page], tap.e);
-    check('Continue: Meta StartTrialClick from "signup_offer"', tap.f.length === 1 && tap.f[0][2] && tap.f[0][2].from === 'signup_offer', tap.f);
+    check('"Start now": one trial_link_clicked, placement "signup_offer", form "email", the card\'s trade', tap.e.length === 1 && tap.e[0].placement === 'signup_offer' && tap.e[0].form === 'email' && tap.e[0].trade === TRADE[page], tap.e);
+    check('"Start now": Meta StartTrialClick from "signup_offer"', tap.f.length === 1 && tap.f[0][2] && tap.f[0][2].from === 'signup_offer', tap.f);
     let nav = null; try { nav = new URL(navs[0]); } catch {}
-    check('Continue goes to the app\'s sign-up page: entry=card_email, the visitor id and the ad tags, the trimmed address in the fragment', !!nav && nav.origin + nav.pathname === 'https://app.boltanswering.com/signup' && nav.searchParams.get('entry') === 'card_email' && nav.searchParams.get('bvid') === vid && nav.searchParams.get('utm_campaign') === 'signup_offer' && nav.searchParams.get('fbclid') === 'QLCHECK1' && nav.hash === '#email=qa-landing%40example.com', navs);
+    check('"Start now" goes to the app\'s sign-up page: entry=card_email, the visitor id and the ad tags, the trimmed address in the fragment', !!nav && nav.origin + nav.pathname === 'https://app.boltanswering.com/signup' && nav.searchParams.get('entry') === 'card_email' && nav.searchParams.get('bvid') === vid && nav.searchParams.get('utm_campaign') === 'signup_offer' && nav.searchParams.get('fbclid') === 'QLCHECK1' && nav.hash === '#email=qa-landing%40example.com', navs);
     check('privacy: the address is not in the query string', !!nav && !/qa-landing/.test(nav.search) && !nav.searchParams.has('email'), nav && nav.search);
     const sent = await ev(`JSON.stringify(window.__events)`);
     check('privacy: no event carries the address', !/qa-landing/.test(sent));

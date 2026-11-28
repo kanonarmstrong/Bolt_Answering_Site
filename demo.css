@@ -652,7 +652,8 @@ body.demo-lock{overflow:hidden}
   font-family:'Bolt Times';font-style:normal;font-weight:700;font-display:block;
   src:local('Times New Roman Bold'),local('TimesNewRomanPS-BoldMT'),url('/assets/fonts/tinos-700.woff2') format('woff2');
 }
-/* The card centred, then moved as the node moves it: 1.5px left and 3px down (2955:2387). */
+/* The card centred, then moved as the node moves it: 1.5px left and 3px down (2955:2387; the same in
+   2979:978 / 3006:1089, AFMBP-2726). */
 .demo-backdrop[data-screen="signup"]{
   --demo-w:337px;--demo-h:629px;--demo-dx:-1.5px;--demo-dy:3px;--demo-bw:.6px;
   background:rgba(0,0,0,.3);padding:16px clamp(0px,calc((100vw - var(--demo-w)) / 2),16px);
@@ -688,78 +689,71 @@ body.demo-lock{overflow:hidden}
   content:"";width:12.992px;height:12.993px;pointer-events:none;
   background:url('assets/demo-so-close.svg') center/100% 100% no-repeat;
 }
-/* The headline is in the art, and the rating is a drawing: their words (and the field's
-   label) are for screen readers only. */
+/* The headline is in the art: its words (and the field's label) are for screen readers only. */
 .demo-backdrop[data-screen="signup"] :is(.demo-cm__h,.demo-so__vh){
   position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;
   overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;
 }
-/* The pitch (2957:3271): Times New Roman, black, left in a 268px column. Its first words are
-   19.032px; from "answers" on 20.03px, as the node sets them. Its lines sit 23px apart, on the
-   node's baselines 237.4, 260.4, 283.4 and 306.4 (the first line 22px tall, every line holding the
-   20.03px run 23px). The node leaves 17 spaces at the start of the first line for the bolt
-   wordmark (the four vectors 2955:2401–2404: the same wordmark as before, at the same place); the
-   spacer is those 17 spaces' width, and the wordmark is placed on the paragraph's box where the
-   node puts it. */
+/* The pitch and the trial line: one text layer in the node (2979:996 / 3006:1107; AFMBP-2726), its
+   box 273px wide at the card's 31/231. Times New Roman, black. The pitch's first words are 19.032px;
+   from "answers" on 20.03px, as the node sets them. Its lines sit 23px apart, on the node's baselines
+   247.4, 270.4, 293.4 and 316.4 (the first line 22px tall, every line holding the 20.03px run 23px).
+   The node leaves 17 spaces at the start of the first line for the bolt wordmark (the four vectors
+   2979:992–995, at 31.4/221 on the card); the spacer is those 17 spaces' width, and the wordmark is
+   placed on the paragraph's box where the node puts it. */
 .demo-backdrop[data-screen="signup"] :is(.demo-cm__sub,.demo-so__free){
-  position:absolute;left:28.1px;width:268px;margin:0;font-family:'Bolt Times',serif;font-size:19.032px;font-weight:400;
+  position:absolute;left:30.4px;width:273px;margin:0;font-family:'Bolt Times',serif;font-size:19.032px;font-weight:400;
   line-height:22px;color:#000;text-align:left;
 }
-.demo-backdrop[data-screen="signup"] .demo-cm__sub{top:220.4px}
+.demo-backdrop[data-screen="signup"] .demo-cm__sub{top:230.4px}
 .demo-backdrop[data-screen="signup"] .demo-so__big{font-size:20.03px;line-height:23px}
 .demo-backdrop[data-screen="signup"] .demo-so__bolt{display:inline-block;width:80.886px;height:0;vertical-align:baseline}
 .demo-backdrop[data-screen="signup"] .demo-cm__sub::before{
-  content:"";position:absolute;left:2.7px;top:-10.1px;width:73.5px;height:30.7px;pointer-events:none;
+  content:"";position:absolute;left:.4px;top:-10.1px;width:73.5px;height:30.7px;pointer-events:none;
   background:url('assets/demo-so-bolt.svg') 0 0/100% 100% no-repeat;
 }
-/* The trial line: the same type on 22px lines (baselines 338.4, 360.4), "FREE" bold. */
-.demo-backdrop[data-screen="signup"] .demo-so__free{top:321.41px}
+/* The trial line: the same type on 22px lines (baselines 348.4, 370.4), "FREE" bold. */
+.demo-backdrop[data-screen="signup"] .demo-so__free{top:331.41px}
 .demo-backdrop[data-screen="signup"] .demo-so__free b{font-weight:700}
-/* The eyebrow over the field, "Secured" (2962:977; AFMBP-2724, was "Security"), and its lock
-   (2955:3252): the node's two grey drawings, the lock at 251.4/373.4 and the word at 263/375.045,
-   in one box. */
+/* The eyebrow over the field, "Secured" (2979:1019; AFMBP-2724, was "Security"), and its lock
+   (2979:1014): the node's two grey drawings, the lock at 251.4/403.4 and the word 11px right of it
+   and 2px down (262.4/405.4; AFMBP-2726), in one box. */
 .demo-backdrop[data-screen="signup"] .demo-so__secure{
-  position:absolute;left:251.4px;top:373.4px;width:44.128px;height:10px;pointer-events:none;
-  background:url('assets/demo-so-lock.svg') 0 0/8.571px 10px no-repeat,url('assets/demo-so-secured.svg') 11.6px 1.645px/32.528px 6.466px no-repeat;
+  position:absolute;left:251.4px;top:403.4px;width:43.528px;height:10px;pointer-events:none;
+  background:url('assets/demo-so-lock.svg') 0 0/8.571px 10px no-repeat,url('assets/demo-so-secured.svg') 11px 2px/32.528px 6.466px no-repeat;
 }
-/* The field (2955:3249): 275x48, #fdfdff in a .333px #e6e6ed line (an inset shadow: Chrome draws
+/* The field (2979:1011): 275x48, white (AFMBP-2726; it was #fdfdff) in a .333px #e6e6ed line (an inset shadow: Chrome draws
    a border thinner than 1px as a whole 1px), 12.667px corners, the node's 1px shadow, and the whole
    field at 82% (the node's group opacity: the paper shows through a little, and the typed words
    are 82% black). Inter 16, 11.67px in from its left edge, the
    placeholder #787888, its line 1px above the field's middle as the node sets it (the bottom
    padding). No ring while typing: the node draws none (the caret shows where). */
 .demo-backdrop[data-screen="signup"] .demo-so__email{
-  position:absolute;left:30.4px;top:387.4px;width:275px;height:48px;margin:0;padding:0 11.67px 1.9px;box-sizing:border-box;
-  border:0;border-radius:12.667px;background:#fdfdff;opacity:.82;
+  position:absolute;left:30.4px;top:417.4px;width:275px;height:48px;margin:0;padding:0 11.67px 1.9px;box-sizing:border-box;
+  border:0;border-radius:12.667px;background:#fff;opacity:.82;
   box-shadow:inset 0 0 0 .333px #e6e6ed,0 1px 2px rgba(12,12,13,.05);
   font-family:'Inter',sans-serif;font-size:16px;font-weight:400;line-height:normal;color:#000;
   -webkit-appearance:none;appearance:none;outline:none;
 }
 .demo-backdrop[data-screen="signup"] .demo-so__email::placeholder{color:#787888;opacity:1}
-/* Continue (2956:3261 / 2957:3311): 275x48, 12.667px corners, the node's two 1px shadows; grey
-   #cbcbcb and disabled while the field is empty, blue #2b7ffd once anything is typed. The label
-   is Inter Bold 16.8, white, where the node draws it: 2.46px left of the button's centre and its
-   baseline 31px down (the padding sets it there). */
+/* "Start now" (3006:1121 empty / 3006:1120 typed; AFMBP-2726, it was "Continue"): 275x48, 12.667px
+   corners, no shadow (the node draws the button flat now); grey #cbcbcb and disabled while the field
+   is empty, blue #2b7ffd once anything is typed. The label is Inter Bold 16.8, white, where the node
+   draws it: centred, its baseline 31px down (the padding sets it there). */
 .demo-backdrop[data-screen="signup"] .demo-so__go{
-  position:absolute;left:30.4px;top:446.4px;width:275px;height:48px;margin:0;padding:1.794px 4.92px 0 0;box-sizing:border-box;
+  position:absolute;left:30.4px;top:476.4px;width:275px;height:48px;margin:0;padding:1.794px 0 0 0;box-sizing:border-box;
   border:0;border-radius:12.667px;background:#2b7ffd;color:#fff;
-  box-shadow:0 1px 4px rgba(12,12,13,.1),0 1px 4px rgba(12,12,13,.05);
   display:flex;align-items:center;justify-content:center;
   font-family:'Inter',sans-serif;font-size:16.8px;font-weight:700;line-height:20px;
   cursor:pointer;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent;
 }
 .demo-backdrop[data-screen="signup"] .demo-so__go:disabled{background:#cbcbcb;color:#fff;cursor:not-allowed}
 .demo-backdrop[data-screen="signup"] .demo-so__go:focus-visible{outline:2px solid #2b7ffd;outline-offset:2px}
-/* The terms line (2957:3265): Inter 10.143, #787888, centred in 245px, on the node's "auto"
+/* The terms line (2979:1018): Inter 10.143, #787888, centred in 245px, on the node's "auto"
    lines, broken after "our"; the two links #2b7ffd, not underlined, as drawn. */
 .demo-backdrop[data-screen="signup"] .demo-so__terms{
-  position:absolute;left:45.4px;top:503.4px;width:245px;margin:0;
+  position:absolute;left:45.4px;top:533.4px;width:245px;margin:0;
   font-family:'Inter',sans-serif;font-size:10.143px;font-weight:400;line-height:12.283px;color:#787888;text-align:center;
 }
 .demo-backdrop[data-screen="signup"] .demo-so__terms a{color:#2b7ffd;text-decoration:none}
 .demo-backdrop[data-screen="signup"] .demo-so__terms a:focus-visible{outline:2px solid #2b7ffd;outline-offset:1px;border-radius:2px}
-/* The rating (2955:3236): the node's one drawing, 226x74.146, centred at 55.4/539.4. */
-.demo-backdrop[data-screen="signup"] .demo-so__quote{
-  position:absolute;left:55.4px;top:539.4px;width:226px;height:74.146px;pointer-events:none;
-  background:url('assets/demo-so-quote.svg') 0 0/100% 100% no-repeat;
-}
