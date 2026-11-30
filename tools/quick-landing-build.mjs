@@ -212,56 +212,51 @@ ${GTAG}
       position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;
       overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;
     }
-    /* AFMBP-2714 — the sign-up card is the owner's email card of 2026-11-27 (Figma 2955:2387 empty,
-       2957:3273 typed), every number as in demo.css: the pitch (live text, 19.032px then 20.03px
-       from "answers", on the node's baselines 237.4–306.4) with the wordmark in its first line's
-       room; the trial line, "FREE" bold; "Secured" (AFMBP-2724) and its lock; the field; Continue, grey and
-       disabled while the field is empty, blue once anything is typed; the terms line; the rating,
-       one drawing. */
+    /* AFMBP-2714 — the sign-up card is the owner's email card; AFMBP-2726, its layout of 2026-11-30
+       (Figma 2979:978 empty, 3006:1089 typed), every number as in demo.css: the pitch (live text,
+       19.032px then 20.03px from "answers", on the node's baselines 247.4–316.4) with the wordmark
+       in its first line's room; the trial line, "FREE" bold; "Secured" (AFMBP-2724) and its lock;
+       the field, white; "Start now", grey and disabled while the field is empty, blue once anything
+       is typed; the terms line. No rating any more. */
     .ql-sub,.ql-free{
-      position:absolute;left:28.1px;width:268px;margin:0;font-family:'Bolt Times',serif;font-size:19.032px;font-weight:400;
+      position:absolute;left:30.4px;width:273px;margin:0;font-family:'Bolt Times',serif;font-size:19.032px;font-weight:400;
       line-height:22px;color:#000;text-align:left;
     }
-    .ql-sub{top:220.4px}
+    .ql-sub{top:230.4px}
     .ql-big{font-size:20.03px;line-height:23px}
     .ql-bolt{display:inline-block;width:80.886px;height:0;vertical-align:baseline}
     .ql-sub::before{
-      content:"";position:absolute;left:2.7px;top:-10.1px;width:73.5px;height:30.7px;pointer-events:none;
+      content:"";position:absolute;left:.4px;top:-10.1px;width:73.5px;height:30.7px;pointer-events:none;
       background:url('/assets/demo-so-bolt.svg') 0 0/100% 100% no-repeat;
     }
-    .ql-free{top:321.41px}
+    .ql-free{top:331.41px}
     .ql-free b{font-weight:700}
     .ql-secure{
-      position:absolute;left:251.4px;top:373.4px;width:44.128px;height:10px;pointer-events:none;
-      background:url('/assets/demo-so-lock.svg') 0 0/8.571px 10px no-repeat,url('/assets/demo-so-secured.svg') 11.6px 1.645px/32.528px 6.466px no-repeat;
+      position:absolute;left:251.4px;top:403.4px;width:43.528px;height:10px;pointer-events:none;
+      background:url('/assets/demo-so-lock.svg') 0 0/8.571px 10px no-repeat,url('/assets/demo-so-secured.svg') 11px 2px/32.528px 6.466px no-repeat;
     }
     .ql-email{
-      position:absolute;left:30.4px;top:387.4px;width:275px;height:48px;margin:0;padding:0 11.67px 1.9px;box-sizing:border-box;
-      border:0;border-radius:12.667px;background:#fdfdff;opacity:.82;
+      position:absolute;left:30.4px;top:417.4px;width:275px;height:48px;margin:0;padding:0 11.67px 1.9px;box-sizing:border-box;
+      border:0;border-radius:12.667px;background:#fff;opacity:.82;
       box-shadow:inset 0 0 0 .333px #e6e6ed,0 1px 2px rgba(12,12,13,.05);
       font-family:inherit;font-size:16px;font-weight:400;line-height:normal;color:#000;
       -webkit-appearance:none;appearance:none;outline:none;
     }
     .ql-email::placeholder{color:#787888;opacity:1}
     .ql-go{
-      position:absolute;left:30.4px;top:446.4px;width:275px;height:48px;margin:0;padding:1.794px 4.92px 0 0;box-sizing:border-box;
+      position:absolute;left:30.4px;top:476.4px;width:275px;height:48px;margin:0;padding:1.794px 0 0 0;box-sizing:border-box;
       border:0;border-radius:12.667px;background:var(--blue);color:#fff;
-      box-shadow:0 1px 4px rgba(12,12,13,.1),0 1px 4px rgba(12,12,13,.05);
       display:flex;align-items:center;justify-content:center;
       font-family:inherit;font-size:16.8px;font-weight:700;line-height:20px;
       cursor:pointer;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent;
     }
     .ql-go:disabled{background:#cbcbcb;cursor:not-allowed}
     .ql-terms{
-      position:absolute;left:45.4px;top:503.4px;width:245px;margin:0;
+      position:absolute;left:45.4px;top:533.4px;width:245px;margin:0;
       font-size:10.143px;font-weight:400;line-height:12.283px;color:#787888;text-align:center;
     }
     .ql-terms a{color:var(--blue);text-decoration:none}
     .ql-terms a:focus-visible{outline:2px solid var(--blue);outline-offset:1px;border-radius:2px}
-    .ql-quote{
-      position:absolute;left:55.4px;top:539.4px;width:226px;height:74.146px;pointer-events:none;
-      background:url('/assets/demo-so-quote.svg') 0 0/100% 100% no-repeat;
-    }
     /* AFMBP-2612 — the treatment card: Figma 2169:14533 (in frame 2169:14513, "Quick landing page,
        demo"), shown in place of the sign-up card when the decide step picks "treatment" (html.xp-t).
        AFMBP-2685 (owner, 11-21): the node's redesign for phones. The card is 375x702.151 now (was
@@ -365,7 +360,7 @@ ${GTAG}
 </head>
 <body>
   <!-- The section's first class names the card ("signup_offer", as the card on the trade pages is
-       logged). AFMBP-2714: Continue logs its own tap with that placement (the script below). -->
+       logged). AFMBP-2714: "Start now" logs its own tap with that placement (the script below). -->
   <main class="ql">
     <img class="ql-logo" src="/assets/bolt-logo-small.svg" width="71" height="29" alt="Bolt Answering" />
     <section class="signup_offer ql-card ql-card--c" aria-labelledby="ql-h">
@@ -374,14 +369,13 @@ ${GTAG}
         <div class="ql-cm">
           <h1 class="ql-vh" id="ql-h">New jobs are calling</h1>
           <p class="ql-sub"><span class="ql-bolt"><span class="ql-vh">Bolt </span></span>is your professional, 24/7 receptionist that <span class="ql-big">answers calls, books customers and more for less than $3 a day.</span></p>
-          <p class="ql-free">Create an account to start your <b>FREE</b> 30-day trial now.</p>
+          <p class="ql-free">We will send a link to start your <b>FREE</b> 30-day trial now.</p>
         </div>
         <span class="ql-secure" aria-hidden="true"></span>
         <label class="ql-vh" for="ql-email">Email</label>
         <input class="ql-email" id="ql-email" type="email" name="email" inputmode="email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="254" placeholder="Email" />
-        <button class="ql-go" type="button" disabled>Continue</button>
-        <p class="ql-terms">By tapping “Continue”, you agree to our<br /><a href="/privacy/" target="_blank" rel="noopener">Privacy Policy</a> and <a href="/terms/" target="_blank" rel="noopener">Terms</a>.</p>
-        <div class="ql-quote"><p class="ql-vh">Brent B., Indiana</p><p class="ql-vh">4.9/5</p><p class="ql-vh">“Bolt booked a job and paid for itself in a day.”</p></div>
+        <button class="ql-go" type="button" disabled>Start now</button>
+        <p class="ql-terms">By tapping “Start now”, you agree to our<br /><a href="/privacy/" target="_blank" rel="noopener">Privacy Policy</a> and <a href="/terms/" target="_blank" rel="noopener">Terms</a>.</p>
       </div>
     </section>
     <!-- AFMBP-2612: the landing A/B's treatment card (Figma 2169:14513), the owner's words verbatim:
@@ -406,7 +400,7 @@ ${GTAG}
   <script>
     // AFMBP-2567: the card's own events, as the trade pages' card logs them (demo.js), so the
     // ad funnel reads this page like the card: seen once the page is looked at, closed by the x.
-    // AFMBP-2714: Continue is wired below (the email card, as demo.js runs it on the trade pages).
+    // AFMBP-2714: "Start now" is wired below (the email card, as demo.js runs it on the trade pages).
     // meta-pixel.js turns its trial_link_clicked into StartTrialClick. attribution.js is deferred,
     // so it is ready at DOMContentLoaded.
     // AFMBP-2612: the landing A/B. Once the page is seen, attribution.js reports the exposure (to
@@ -433,15 +427,15 @@ ${GTAG}
           if (window.boltAttr) window.boltAttr.track('demo_closed', { step: T ? 'demo_card' : 'signup_offer', trade: TRADE });
         });
       });
-      // AFMBP-2714: the email field and Continue (handoff contract v1, AFMBP-2712), as demo.js runs
-      // them on the trade pages' card. Continue follows the field: disabled while it is empty,
+      // AFMBP-2714: the email field and "Start now" (handoff contract v1, AFMBP-2712; "Continue" until
+      // AFMBP-2726), as demo.js runs them on the trade pages' card. The button follows the field: disabled while it is empty,
       // enabled once anything is typed (no address check: the app's screen shows an invalid one).
       // It logs trial_link_clicked {placement: signup_offer, form: email}, holds the page until that
       // has gone out (at most 0.3 s, AFMBP-2344), then goes to the app's email sign-up screen with
       // the address in the URL's fragment, after the visitor id, ad tags and QA flag
       // attribution.js adds. The address never goes in the query string, a cookie, storage or an
       // event. signup_offer_email_typed goes once, on the first character typed. The keyboard's Go
-      // key is Continue. Back from the app (the page restored as it was), Continue works again.
+      // key is "Start now". Back from the app (the page restored as it was), it works again.
       var field = document.getElementById('ql-email'), go = document.querySelector('.ql-go');
       if (field && go) {
         var typed = false, leaving = false;

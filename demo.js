@@ -497,20 +497,20 @@
     ], 'choice');
     ensureInbound().then(function (s) { if (s) call.setAttribute('href', s.telUri); });
   }
-  // AFMBP-2273 — the sign-up offer. AFMBP-2714: the owner's email card of 2026-11-27, Figma
-  // 2955:2387 (field empty) / 2957:3273 (typed), handoff contract v1 in AFMBP-2712. On the card: its
-  // art (paper, with the headline drawn in it), the close, the pitch with the bolt wordmark set into
-  // its first line, the trial line, "Security" with its lock, the email field, Continue, the terms
-  // line and the rating (one drawing). Continue is grey and disabled while the field is empty and
-  // blue once anything is typed. The card does not check the address: the app's screen shows an
-  // invalid one. The same card at every width (no desktop node yet).
-  // Continue takes the address to the app's email sign-up screen, which sends the link on arrival.
+  // AFMBP-2273 — the sign-up offer. AFMBP-2714: the owner's email card, handoff contract v1 in
+  // AFMBP-2712; AFMBP-2726: its layout of 2026-11-30, Figma 2979:978 (field empty) / 3006:1089
+  // (typed). On the card: its art (paper, with the headline drawn in it), the close, the pitch with
+  // the bolt wordmark set into its first line, the trial line, "Secured" with its lock, the email
+  // field, "Start now" and the terms line (no rating any more). "Start now" is grey and disabled
+  // while the field is empty and blue once anything is typed. The card does not check the address:
+  // the app's screen shows an invalid one. The same card at every width (no desktop node yet).
+  // "Start now" takes the address to the app's email sign-up screen, which sends the link on arrival.
   // The address rides in the URL's fragment (#email=…), which a browser never sends to any server;
   // the app reads it and takes it out of its address before its pixel starts. The address never
   // goes in the query string, a cookie, storage or an event.
   var SO_SIGNUP = 'https://app.boltanswering.com/signup?entry=card_email';
   var soLeaving = false;
-  // Back from the app (this page restored from the back/forward cache): Continue works again.
+  // Back from the app (this page restored from the back/forward cache): "Start now" works again.
   window.addEventListener('pageshow', function (e) { if (e.persisted) soLeaving = false; });
   function renderSignupOffer() {
     clearResend();
@@ -522,8 +522,8 @@
     var typed = false;
     var field = h('input', { class: 'demo-so__email', id: 'demo-so-email', type: 'email', name: 'email', inputmode: 'email',
       autocomplete: 'email', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', enterkeyhint: 'go', maxlength: '254', placeholder: 'Email' });
-    var go = h('button', { class: 'demo-so__go', type: 'button', disabled: '' }, ['Continue']);
-    // Continue follows the field. signup_offer_email_typed goes once per card open, on the first
+    var go = h('button', { class: 'demo-so__go', type: 'button', disabled: '' }, ['Start now']);
+    // "Start now" follows the field. signup_offer_email_typed goes once per card open, on the first
     // character typed; it carries nothing typed.
     function sync() {
       var v = field.value.trim();
@@ -532,7 +532,7 @@
     }
     // AFMBP-2344: the tap's event must leave before the page does. When the next page starts
     // loading at once, some browsers drop it (live: 3 of 6 sign-up arrivals since 10-17 had no
-    // logged tap). So Continue holds the page until the event has gone out, at most 0.3 s, then
+    // logged tap). So "Start now" holds the page until the event has gone out, at most 0.3 s, then
     // goes to the app. attribution.js decorates the address as before (visitor id, ad tags, QA
     // flag); the email goes on after it, in the fragment. One departure: a second tap does
     // nothing more (until the page comes back from the app, below).
@@ -551,7 +551,7 @@
     }
     field.addEventListener('input', sync);
     field.addEventListener('change', sync);
-    // The keyboard's Go key (Enter) is Continue, while Continue is enabled.
+    // The keyboard's Go key (Enter) is "Start now", while it is enabled.
     field.addEventListener('keydown', function (e) {
       if (e.key !== 'Enter' || e.isComposing) return;
       e.preventDefault();
@@ -572,26 +572,21 @@
           'is your professional, 24/7 receptionist that ',
           h('span', { class: 'demo-so__big', text: 'answers calls, books customers and more for less than $3 a day.' })
         ]),
-        h('p', { class: 'demo-so__free' }, ['Create an account to start your ', h('b', { text: 'FREE' }), ' 30-day trial now.'])
+        // The trial line: the second paragraph of the node's text (2979:996), broken after "your" as
+        // drawn (AFMBP-2726: "We will send a link…", was "Create an account…").
+        h('p', { class: 'demo-so__free' }, ['We will send a link to start your ', h('b', { text: 'FREE' }), ' 30-day trial now.'])
       ]),
-      // "Security" and its lock: the node's two drawings, above the field's right end.
+      // "Secured" and its lock: the node's two drawings, above the field's right end.
       h('span', { class: 'demo-so__secure', 'aria-hidden': 'true' }),
       h('label', { class: 'demo-so__vh', for: 'demo-so-email', text: 'Email' }),
       field,
       go,
-      // The terms line (2957:3265), its break after "our" as drawn. The pages open in a new tab, so
+      // The terms line (2979:1018), its break after "our" as drawn. The pages open in a new tab, so
       // the card and what was typed stay.
       h('p', { class: 'demo-so__terms' }, [
-        'By tapping “Continue”, you agree to our', h('br'),
+        'By tapping “Start now”, you agree to our', h('br'),
         h('a', { href: '/privacy/', target: '_blank', rel: 'noopener' }, ['Privacy Policy']), ' and ',
         h('a', { href: '/terms/', target: '_blank', rel: 'noopener' }, ['Terms']), '.'
-      ]),
-      // The rating (2955:3236): bubble, reviewer, stars, "4.9/5" and the quote, one drawing. Its
-      // words are hidden text.
-      h('div', { class: 'demo-so__quote' }, [
-        h('p', { class: 'demo-so__vh', text: 'Brent B., Indiana' }),
-        h('p', { class: 'demo-so__vh', text: '4.9/5' }),
-        h('p', { class: 'demo-so__vh', text: '“Bolt booked a job and paid for itself in a day.”' })
       ])
     ], 'signup');
   }
