@@ -129,8 +129,8 @@ function pagination(current, total, base) {
   return `<nav class="pagenavi" aria-label="Pages">${parts.join(' ')}</nav>`;
 }
 
-/** The right column. side = { heading: 'Top 5' | 'Recent posts', items } (build.mjs picks;
- *  AFMBP-2691): the same list markup either way, so "Top 5" looks like Recent posts did. */
+/** The right column. side = { heading: 'Top 5 posts' | 'Recent posts', items } (build.mjs picks;
+ *  AFMBP-2691): the same list markup either way, so "Top 5 posts" looks like Recent posts did. */
 function sidebar({ side, categories }) {
   return `            <aside class="columns_sidebar sidebar">
               <div class="sidebar_widget">

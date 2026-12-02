@@ -11,7 +11,7 @@
    - Only the ORDER is saved: post slugs in blog/.top-posts.json. The site repo is public, so
      reader counts never reach a file, a commit or a log.
    - With no saved order (no key yet), or when nobody has read any post, the column stays
-     "Recent posts". It never says "Top 5" over a list that isn't ranked.
+     "Recent posts". It never says "Top 5 posts" over a list that isn't ranked.
    - Ties go to the newer post. When fewer than five posts have readers, the newest of the
      rest fill the list (they are tied at none). */
 import { createSign } from 'node:crypto';

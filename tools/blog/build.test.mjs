@@ -554,7 +554,7 @@ test('every site footer links "Hey AI, learn about us!" to /llms.txt', () => {
     assert.match(readFileSync(join(root, f), 'utf8'), /<a href="\/llms\.txt">Hey AI, learn about us!<\/a>/, f);
 });
 
-/* ---------- AFMBP-2691 (owner 11-23): the right column becomes "Top 5", the most-read posts by
+/* ---------- AFMBP-2691 (owner 11-23): the right column becomes "Top 5" (AFMBP-2731: headed "Top 5 posts"), the most-read posts by
    all-time Google Analytics readers (owner: Google over WordPress's view counts, fewer pipelines).
    Defaults the owner approved: refreshed once a day; ties go to the newer post; the same five on
    every page, the post being read included; no saved order (no key yet) = "Recent posts".
@@ -633,10 +633,10 @@ test('AFMBP-2691: the daily refresh ranks posts by all-time Google Analytics rea
   const want = ['answer-every-call', 'extra-3', 'why-pe-buys-shops', 'extra-5', 'extra-1'];
   for (const rel of ['blog/index.html', 'blog/category/missed-calls-booking/index.html', 'blog/search/index.html',
     'blog/answer-every-call/index.html', 'blog/extra-1/index.html', 'blog/no-image-post/index.html']) {
-    assert.deepEqual(column(read(root, rel)), { heading: 'Top 5', slugs: want }, rel);
+    assert.deepEqual(column(read(root, rel)), { heading: 'Top 5 posts', slugs: want }, rel);
   }
   // Same look as Recent posts: picture (when the post has one), date stamp, title.
-  assert.match(read(root, 'blog/index.html'), /<h3>Top 5<\/h3>\s*<div class="stories">\s*<div class="stories_item">\s*<div class="stories_item_img"><a href="\/blog\/answer-every-call\/" tabindex="-1" aria-hidden="true"><span class="bimg">[\s\S]*?<div class="stories_item_infoline infoline">\s*<div class="infoline_date"><time/);
+  assert.match(read(root, 'blog/index.html'), /<h3>Top 5 posts<\/h3>\s*<div class="stories">\s*<div class="stories_item">\s*<div class="stories_item_img"><a href="\/blog\/answer-every-call\/" tabindex="-1" aria-hidden="true"><span class="bimg">[\s\S]*?<div class="stories_item_infoline infoline">\s*<div class="infoline_date"><time/);
 
   // Two requests: a read-only Google sign-in, then the GA4 report with that token.
   assert.equal(google.calls.length, 2);
@@ -666,7 +666,7 @@ test('AFMBP-2691: the daily refresh ranks posts by all-time Google Analytics rea
     for (const s of SECRETS) assert.ok(!text.includes(s), 'no key part or token');
   }
   assert.ok(lines.includes('Top 5: order refreshed from Google Analytics.'));
-  assert.ok(lines.some((l) => l.endsWith('Right column: Top 5.')));
+  assert.ok(lines.some((l) => l.endsWith('Right column: Top 5 posts.')));
 });
 
 test('AFMBP-2691: builds that do not refresh keep the saved order; an unpublished post drops out and the newest unread post fills in', async () => {
@@ -682,13 +682,13 @@ test('AFMBP-2691: builds that do not refresh keep the saved order; an unpublishe
   assert.deepEqual(column(read(root, 'blog/index.html')).slugs, ['answer-every-call', 'extra-3', 'why-pe-buys-shops', 'extra-5', 'extra-1']);
 
   await build({ repoRoot: root, fixturesDir: rankingFixture({ drop: ['extra-3'] }), log: quiet });
-  assert.deepEqual(column(read(root, 'blog/index.html')), { heading: 'Top 5', slugs: ['answer-every-call', 'why-pe-buys-shops', 'extra-5', 'extra-1', 'no-image-post'] });
+  assert.deepEqual(column(read(root, 'blog/index.html')), { heading: 'Top 5 posts', slugs: ['answer-every-call', 'why-pe-buys-shops', 'extra-5', 'extra-1', 'no-image-post'] });
 });
 
 test('AFMBP-2691: fewer than five posts read: the newest of the rest fill in; nobody has read anything: "Recent posts"', async () => {
   const root = tempRepo();
   await build({ repoRoot: root, fixturesDir: rankingFixture(), log: quiet, topPosts: refresh(fakeGoogle({ '/blog/why-pe-buys-shops/': R.mid })) });
-  assert.deepEqual(column(read(root, 'blog/index.html')), { heading: 'Top 5', slugs: ['why-pe-buys-shops', 'answer-every-call', 'no-image-post', 'extra-5', 'extra-4'] });
+  assert.deepEqual(column(read(root, 'blog/index.html')), { heading: 'Top 5 posts', slugs: ['why-pe-buys-shops', 'answer-every-call', 'no-image-post', 'extra-5', 'extra-4'] });
 
   await build({ repoRoot: root, fixturesDir: rankingFixture(), log: quiet, topPosts: refresh(fakeGoogle({})) });
   assert.deepEqual(JSON.parse(read(root, TOP_POSTS_FILE)).order, [], 'GA4 sends no rows when nobody has read anything');
