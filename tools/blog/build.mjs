@@ -96,7 +96,7 @@ export async function build({ repoRoot = resolve(HERE, '..', '..'), wpBaseUrl, f
 
   for (const c of categories) c.count = posts.filter((p) => p.categories.some((pc) => pc.slug === c.slug)).length;
   const recent = posts.slice(0, 5);
-  // The right column: "Top 5" once Google Analytics has ranked the posts, else "Recent posts"
+  // The right column: "Top 5 posts" once Google Analytics has ranked the posts, else "Recent posts"
   // (a post's own page then leaves itself out). The Top 5 is the same on every page, the post
   // being read included (owner 11-23). Counts are never logged: the repo and its logs are public.
   let topPostsError = null;
@@ -114,8 +114,10 @@ export async function build({ repoRoot = resolve(HERE, '..', '..'), wpBaseUrl, f
     }
   }
   const top = topFive(posts, readSavedOrder(repoRoot));
+  // The heading, exactly as the owner typed it (AFMBP-2731; it read "Top 5" before).
+  const topHeading = 'Top 5 posts';
   const side = (p) => (top
-    ? { heading: 'Top 5', items: top }
+    ? { heading: topHeading, items: top }
     : { heading: 'Recent posts', items: p ? recent.filter((r) => r.slug !== p.slug).slice(0, 4) : recent });
   // Every blog page wears the marketing site's own header and footer; Benchy only styles the content.
   const site = readSiteChrome(repoRoot);
@@ -222,7 +224,7 @@ export async function build({ repoRoot = resolve(HERE, '..', '..'), wpBaseUrl, f
   mkdirSync(dirname(manifestPath), { recursive: true });
   writeFileSync(manifestPath, JSON.stringify({ files: [...written].sort(), imageDirs: imageDirs.sort() }, null, 2) + '\n');
 
-  log(`Built ${posts.length} post(s), ${categories.length} categor(y/ies), ${pages} list page(s). Removed ${removed.length} stale file(s). Right column: ${top ? 'Top 5' : 'Recent posts'}.`);
+  log(`Built ${posts.length} post(s), ${categories.length} categor(y/ies), ${pages} list page(s). Removed ${removed.length} stale file(s). Right column: ${top ? topHeading : 'Recent posts'}.`);
   for (const w of warnings) log(`WARNING ${w}`);
   return { posts, categories, warnings, removed, written, topPostsError };
 }
