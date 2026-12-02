@@ -1,7 +1,8 @@
 /* Blog build tests. Run: cd tools/blog && npm test */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cpSync, existsSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import sharp from 'sharp';
 import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -783,4 +784,102 @@ test('AFMBP-2691: the key setup helper refuses a file that is not a key, without
   assert.equal(r.status, 1);
   assert.match(r.stderr, /Stopped: GA4_SA_KEY is not a Google service-account key/);
   assert.ok(!`${r.stdout}${r.stderr}`.includes('SECRET-MATERIAL-2691'), 'the file is never echoed');
+});
+
+/* ---------- AFMBP-2732 (owner: "1/ yes 2/ hero only 3/ go"): an animated GIF as a post's featured image plays on that
+   post's hero, as animated WebP. Visitors who ask for reduced motion, the cards, the right column and social cards get
+   the still first frame; a GIF inside the post text stays still; over the size limit the hero stays still. */
+const GIF = { width: 640, frames: 6 }; // fixtures/wp/media/anim.gif
+
+/** The fixture posts with an animated GIF as one post's featured image and another GIF inside a post's text. */
+function gifFixture() {
+  const fix = mkdtempSync(join(tmpdir(), 'bolt-fix-'));
+  cpSync(FIX, fix, { recursive: true });
+  const posts = JSON.parse(readFileSync(join(fix, 'posts.json'), 'utf8'));
+  const hero = posts.find((p) => p.slug === 'why-pe-buys-shops');
+  hero._embedded['wp:featuredmedia'][0] = { source_url: 'media/anim.gif', alt_text: 'An animated test image', media_details: { width: 640, height: 350 } };
+  posts.find((p) => p.slug === 'answer-every-call').content.rendered += '<p><img src="media/anim.gif" alt="A GIF in the text"/></p>';
+  writeFileSync(join(fix, 'posts.json'), JSON.stringify(posts));
+  return fix;
+}
+const frameCount = async (root, url) => (await sharp(join(root, url), { animated: true }).metadata()).pages || 1;
+const srcsetUrls = (srcset) => srcset.split(', ').map((s) => s.split(' ')[0]);
+// The post's hero (every blog page also has the masthead's own <picture>).
+const cover = (html) => (html.match(/<div class="article_cover">[\s\S]*?<\/div>/) || [''])[0];
+function blogHtml(root, dir = 'blog') {
+  return readdirSync(join(root, dir), { withFileTypes: true }).flatMap((e) => (e.isDirectory()
+    ? blogHtml(root, `${dir}/${e.name}`) : e.name.endsWith('.html') ? [`${dir}/${e.name}`] : []));
+}
+const HERO = () => new RegExp('<div class="article_cover"><span class="bimg"><span class="bimg__in"><picture>'
+  + '<source media="\\(prefers-reduced-motion: reduce\\)" srcset="([^"]+)" sizes="\\(max-width: 1023px\\) 100vw, 850px" />'
+  + '<img src="([^"]+)" srcset="([^"]+)" sizes="\\(max-width: 1023px\\) 100vw, 850px" width="\\d+" height="\\d+" alt="An animated test image" fetchpriority="high" decoding="async" />'
+  + '</picture></span></span>');
+
+test('AFMBP-2732: an animated GIF featured image plays on its post hero; reduced motion, cards, the right column and social cards get the still first frame', async () => {
+  const root = tempRepo();
+  await build({ repoRoot: root, fixturesDir: gifFixture(), log: quiet });
+  const art = read(root, 'blog/why-pe-buys-shops/index.html');
+  const m = art.match(HERO());
+  assert.ok(m, 'the hero: the animated image, with the still first frame for reduced motion');
+  const [, stillSet, src, animSet] = m;
+  const still = srcsetUrls(stillSet);
+  const anim = srcsetUrls(animSet);
+  assert.ok(anim.length >= 1 && anim.every((u) => /^\/blog\/img\/why-pe-buys-shops\/[0-9a-f]{10}-\d+-anim\.webp$/.test(u)), animSet);
+  assert.ok(still.every((u) => /^\/blog\/img\/why-pe-buys-shops\/[0-9a-f]{10}-\d+\.webp$/.test(u)), stillSet);
+  assert.equal(src, anim.at(-1), 'the animated img falls back to its largest size');
+  assert.deepEqual(anim.map((u) => u.replace('-anim', '')), still, 'the same sizes, animated and still');
+  for (const u of anim) assert.equal(await frameCount(root, u), GIF.frames, `${u} keeps every frame`);
+  for (const u of still) assert.equal(await frameCount(root, u), 1, `${u} is the still first frame`);
+  assert.match(art, /<meta property="og:image" content="[^"]*\/blog\/img\/why-pe-buys-shops\/[0-9a-f]{10}-og\.jpg" \/>/, 'social cards: the first frame as a JPEG');
+  assert.equal(await frameCount(root, art.match(/(\/blog\/img\/why-pe-buys-shops\/[0-9a-f]{10}-og\.jpg)/)[1]), 1);
+  // Only the post's own hero names the animated files: not its card on the blog home, page 2 or its category, not the
+  // right column on any page, not search.
+  for (const rel of blogHtml(root)) {
+    const n = (read(root, rel).match(/-anim\.webp/g) || []).length;
+    assert.equal(n, rel === 'blog/why-pe-buys-shops/index.html' ? anim.length + 1 : 0, `${rel}: animated files only on the post's own hero`);
+  }
+  assert.ok(read(root, 'blog/index.html').includes(`srcset="${stillSet}"`), 'the blog home card shows the still');
+  // A still featured image is unchanged: no <picture>, no animated files.
+  const other = read(root, 'blog/answer-every-call/index.html');
+  assert.match(other, /<div class="article_cover"><span class="bimg"><span class="bimg__in"><img src="\/blog\/img\/answer-every-call\/[0-9a-f]{10}-\d+\.webp"/);
+});
+
+test('AFMBP-2732: a GIF inside the post text stays a still (the hero only animates)', async () => {
+  const root = tempRepo();
+  await build({ repoRoot: root, fixturesDir: gifFixture(), log: quiet });
+  const art = read(root, 'blog/answer-every-call/index.html');
+  const tag = art.match(/<img src="([^"]+)" srcset="([^"]+)"[^>]*alt="A GIF in the text"[^>]*>/);
+  assert.ok(tag, 'the GIF in the text is there');
+  assert.doesNotMatch(tag[0], /-anim\.webp/);
+  assert.equal(await frameCount(root, tag[1]), 1, 'a still');
+  assert.doesNotMatch(art.split('<div class="article_txt">')[1], /<picture>/);
+  assert.ok(!readdirSync(join(root, 'blog/img/answer-every-call')).some((f) => f.includes('-anim')), 'no animated files for images in post text');
+});
+
+test('AFMBP-2732: over the size limit the hero keeps its first frame, the build log says so, and later builds skip the encode', async () => {
+  const root = tempRepo();
+  const fix = gifFixture();
+  const first = logSink();
+  await build({ repoRoot: root, fixturesDir: fix, log: first.log, heroAnimMaxBytes: 100 });
+  const art = read(root, 'blog/why-pe-buys-shops/index.html');
+  assert.match(art, /<div class="article_cover"><span class="bimg"><span class="bimg__in"><img src="\/blog\/img\/why-pe-buys-shops\/[0-9a-f]{10}-\d+\.webp"/, 'the hero is the still');
+  assert.doesNotMatch(cover(art), /<picture>/);
+  assert.doesNotMatch(art, /-anim\.webp/);
+  const dir = join(root, 'blog/img/why-pe-buys-shops');
+  assert.ok(!readdirSync(dir).some((f) => f.endsWith('-anim.webp')), 'no animated files kept');
+  const note = readdirSync(dir).find((f) => f.endsWith('-anim-too-big.txt'));
+  assert.ok(note, 'a note that the animated version was too big');
+  assert.ok(first.lines.some((l) => /^WARNING "[^"]+": the animated featured image is [\d.]+ MB, over the [\d.]+ MB limit, so the hero shows its first frame\. A shorter or smaller GIF will play\.$/.test(l)), first.lines.join('\n'));
+  // The next build reads the note instead of encoding again: same still hero, same warning, the note untouched.
+  const before = statSync(join(dir, note)).mtimeMs;
+  const again = logSink();
+  await build({ repoRoot: root, fixturesDir: fix, log: again.log, heroAnimMaxBytes: 100 });
+  assert.ok(again.lines.some((l) => l.includes('so the hero shows its first frame')), again.lines.join('\n'));
+  assert.equal(statSync(join(dir, note)).mtimeMs, before, 'the note was read, not rewritten');
+  assert.ok(!readdirSync(dir).some((f) => f.endsWith('-anim.webp')));
+  assert.doesNotMatch(cover(read(root, 'blog/why-pe-buys-shops/index.html')), /<picture>/);
+  // Under the limit (the default), the same GIF plays.
+  const roomy = tempRepo();
+  await build({ repoRoot: roomy, fixturesDir: fix, log: quiet });
+  assert.match(read(roomy, 'blog/why-pe-buys-shops/index.html'), HERO());
 });

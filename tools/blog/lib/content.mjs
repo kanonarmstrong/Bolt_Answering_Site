@@ -2,7 +2,7 @@
    sanitize, demote stray <h1>s, localize + resize images, rewrite internal links,
    and find an FAQ section for FAQPage structured data. */
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join, basename } from 'node:path';
 import sanitizeHtml from 'sanitize-html';
 import sharp from 'sharp';
@@ -11,6 +11,9 @@ import { brandImage } from './templates.mjs';
 
 export const IMAGE_WIDTHS = [480, 960, 1600];
 const OG_WIDTH = 1200;
+// AFMBP-2732 (owner: "1/ yes 2/ hero only 3/ go"): an animated featured image (a GIF) plays on its post's hero as
+// animated WebP. Above this size the hero keeps the first frame: it is the post page's first big image.
+export const HERO_ANIM_MAX_BYTES = 3 * 1024 * 1024;
 
 // AFMBP-2569: the site's blue "Talk to your new assistant" button (styles.css .btn.btn--blue; blog.css sizes it
 // inside posts). A WordPress Buttons block becomes a paragraph of these buttons; no other class survives.
@@ -82,8 +85,10 @@ export function isAllowedImageHost(host, wpHost) {
  * Download (or read, for fixtures) one image, write responsive WebP sizes plus a JPEG for
  * social cards under blog/img/<slug>/, and return what the templates need. Files are named
  * by content hash, so re-running a build doesn't rewrite unchanged images.
+ * AFMBP-2732: every still size and the social card are the first frame of an animated source. With `animate`
+ * (featured images only), an animated source also gets animated WebP sizes (`anim`) for its post's hero.
  */
-export async function processImage(src, { slug, repoRoot, wpHost, fixtureDir }) {
+export async function processImage(src, { slug, repoRoot, wpHost, fixtureDir, animate = false, animMaxBytes = HERO_ANIM_MAX_BYTES }) {
   let buf;
   if (fixtureDir && !/^https?:/i.test(src)) {
     buf = readFileSync(join(fixtureDir, src));
@@ -113,15 +118,46 @@ export async function processImage(src, { slug, repoRoot, wpHost, fixtureDir }) 
   if (!existsSync(ogPath)) await sharp(buf).resize({ width: OG_WIDTH, withoutEnlargement: true }).jpeg({ quality: 82, mozjpeg: true }).toFile(ogPath);
   const largest = files.at(-1);
   const height = Math.round((meta.height / meta.width) * largest.w);
-  return {
+  const keep = [...files.map((f) => basename(f.url)), ogName];
+  const out = {
     src: largest.url,
     srcset: files.map((f) => `${f.url} ${f.w}w`).join(', '),
     width: largest.w,
     height,
     og: `/blog/img/${slug}/${ogName}`,
-    files: [...files.map((f) => basename(f.url)), ogName],
+    files: keep,
   };
+  if (animate && (meta.pages || 1) > 1) {
+    // Over the limit, a small note remembers it, so the builds every 15 minutes don't encode the GIF again.
+    const note = `${hash}-anim-too-big.txt`;
+    const notePath = join(dir, note);
+    if (existsSync(notePath)) {
+      out.animSkipped = readFileSync(notePath, 'utf8').trim();
+      keep.push(note);
+    } else {
+      const anim = [];
+      for (const w of uniq) {
+        const name = `${hash}-${w}-anim.webp`;
+        const path = join(dir, name);
+        if (!existsSync(path)) await sharp(buf, { animated: true }).resize({ width: w, withoutEnlargement: true }).webp({ quality: 78 }).toFile(path);
+        anim.push({ w, name, path, url: `/blog/img/${slug}/${name}` });
+      }
+      const size = statSync(anim.at(-1).path).size;
+      if (size > animMaxBytes) {
+        anim.forEach((a) => rmSync(a.path, { force: true }));
+        out.animSkipped = `the animated featured image is ${mb(size)}, over the ${mb(animMaxBytes)} limit, so the hero shows its first frame. A shorter or smaller GIF will play`;
+        writeFileSync(notePath, `${out.animSkipped}\n`);
+        keep.push(note);
+      } else {
+        out.anim = { src: anim.at(-1).url, srcset: anim.map((a) => `${a.url} ${a.w}w`).join(', ') };
+        keep.push(...anim.map((a) => a.name));
+      }
+    }
+  }
+  return out;
 }
+
+const mb = (bytes) => `${(bytes / 1048576).toFixed(1)} MB`;
 
 export const AVATAR_PX = 80; // drawn at the author name's font size (~20px): 4x covers retina
 

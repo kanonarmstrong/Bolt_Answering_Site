@@ -19,7 +19,7 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileS
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { fetchFromWordPress, loadFixtures, normalize } from './lib/wp.mjs';
-import { processContent, processImage, processAvatar } from './lib/content.mjs';
+import { processContent, processImage, processAvatar, HERO_ANIM_MAX_BYTES } from './lib/content.mjs';
 import { layout as renderLayout, listPage, articlePage, searchPage } from './lib/templates.mjs';
 import { readSiteChrome } from './lib/chrome.mjs';
 import { articleJsonLd, breadcrumbJsonLd, faqJsonLd, blogJsonLd, staticPages, sitemapXml, rssXml, robotsTxt, llmsTxt, readSoloPricing } from './lib/seo.mjs';
@@ -38,7 +38,8 @@ function redactKey(message, keyJson) {
 /** topPosts: { refresh, gaKey, property, fetchImpl } — refresh the "Top 5" order from Google
  *  Analytics before building (the Blog workflow asks once a day). gaKey = the service-account
  *  key JSON; property defaults to the site's GA4 property. */
-export async function build({ repoRoot = resolve(HERE, '..', '..'), wpBaseUrl, fixturesDir, log = console.log, topPosts = {} } = {}) {
+// heroAnimMaxBytes (AFMBP-2732): the largest animated hero the build keeps; over it, the hero shows the first frame.
+export async function build({ repoRoot = resolve(HERE, '..', '..'), wpBaseUrl, fixturesDir, log = console.log, topPosts = {}, heroAnimMaxBytes = HERO_ANIM_MAX_BYTES } = {}) {
   const raw = fixturesDir ? loadFixtures(resolve(fixturesDir)) : await fetchFromWordPress(wpBaseUrl);
   const { posts, categories } = normalize(raw);
   const ctx = { repoRoot, wpHost: raw.wpHost, fixtureDir: raw.fixtureDir, linkMap: new Map() };
@@ -68,8 +69,10 @@ export async function build({ repoRoot = resolve(HERE, '..', '..'), wpBaseUrl, f
     if (p.image) {
       try {
         const alt = p.image.alt;
-        const img = await processImage(p.image.src, { slug: p.slug, ...ctx });
+        // AFMBP-2732: an animated featured image (a GIF) also gets the animated sizes its post's hero plays.
+        const img = await processImage(p.image.src, { slug: p.slug, ...ctx, animate: true, animMaxBytes: heroAnimMaxBytes });
         p.image = { ...img, alt: alt || p.title };
+        if (img.animSkipped) warnings.push(`"${p.title}": ${img.animSkipped}.`);
         img.files.forEach((f) => keepImages.get(p.slug).add(f));
         if (!alt) warnings.push(`"${p.title}": featured image has no alt text. Add it in the WordPress Media Library.`);
       } catch (e) {
