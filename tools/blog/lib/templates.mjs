@@ -92,9 +92,15 @@ ${body}
  *  gradient and the white logo on .bimg > .bimg__in. */
 export const brandImage = (imgTag, maxWidth) => `<span class="bimg"${maxWidth ? ` style="max-width:${maxWidth}px"` : ''}><span class="bimg__in">${imgTag}</span></span>`;
 
-function picture(img, { sizes, eager = false } = {}) {
+function picture(img, { sizes, eager = false, animate = false } = {}) {
   if (!img) return '';
-  return brandImage(`<img src="${img.src}" srcset="${img.srcset}" sizes="${sizes}" width="${img.width}" height="${img.height}" alt="${esc(img.alt)}"${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async" />`);
+  const rest = `sizes="${sizes}" width="${img.width}" height="${img.height}" alt="${esc(img.alt)}"${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async"`;
+  // AFMBP-2732: an animated featured image plays on its post's hero only (animate). Visitors who ask for reduced
+  // motion get the still first frame, as do the cards, the right column and social cards.
+  if (animate && img.anim) {
+    return brandImage(`<picture><source media="(prefers-reduced-motion: reduce)" srcset="${img.srcset}" sizes="${sizes}" /><img src="${img.anim.src}" srcset="${img.anim.srcset}" ${rest} /></picture>`);
+  }
+  return brandImage(`<img src="${img.src}" srcset="${img.srcset}" ${rest} />`);
 }
 
 /** "Nov 6, 2026 | 2 min read" stamp on post cards, posts and Recent posts. The author is only in the post's
@@ -233,7 +239,7 @@ export function articlePage({ post, html, side, categories, related }) {
   const cat = post.categories[0];
   const inner = `            <div class="columns_center">
               <article class="article">
-                ${post.image ? `<div class="article_cover">${picture(post.image, { sizes: '(max-width: 1023px) 100vw, 850px', eager: true })}${cat ? `<a href="${categoryPath(cat.slug)}" class="cats_item">${esc(cat.name)}</a>` : ''}</div>` : ''}
+                ${post.image ? `<div class="article_cover">${picture(post.image, { sizes: '(max-width: 1023px) 100vw, 850px', eager: true, animate: true })}${cat ? `<a href="${categoryPath(cat.slug)}" class="cats_item">${esc(cat.name)}</a>` : ''}</div>` : ''}
                 ${infoline(post)}
                 <div class="article_txt">
                   <h1>${esc(post.title)}</h1>
