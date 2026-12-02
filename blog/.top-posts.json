@@ -1,0 +1,9 @@
+{
+  "about": "Blog \"Top 5\" order (AFMBP-2691): post slugs, most-read first by all-time Google Analytics readers. Written by tools/blog/build.mjs. Holds no reader counts.",
+  "order": [
+    "why-pay-per-lead-sites-cost-more-than-they-look",
+    "the-5-most-profitable-handyman-jobs-you-can-start-offering-today",
+    "own-your-lead-flow-control-vs-renting-your-customers",
+    "from-jack-of-all-trades-to-go-to-guy-a-growth-plan-for-handymen"
+  ]
+}
