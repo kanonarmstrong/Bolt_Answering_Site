@@ -53,6 +53,8 @@ jobs:
         working-directory: tools/blog
       - name: PHP syntax check (WordPress plugin)
         run: php -l tools/blog/wordpress/bolt-blog-connector.php
+      - name: WordPress plugin behaviour (where visitors are forwarded, with their tracking tags)
+        run: php tools/blog/wordpress/connector-test.php
 
   build:
     if: github.event_name != 'pull_request'

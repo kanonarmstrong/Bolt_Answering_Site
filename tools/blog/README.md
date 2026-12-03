@@ -16,8 +16,10 @@ and an IndexNow ping to Bing on every change.
 
 ## One-time setup
 
-This runs on **WordPress.com Personal**, which can't install custom plugins. No plugin and no
-GitHub token are needed: GitHub checks WordPress for published posts every 15 minutes.
+GitHub checks WordPress for published posts every 15 minutes, so no GitHub token is needed. The
+site's WordPress.com plan takes plugins (it runs on WordPress.com's plugin hosting), so install
+the Bolt Blog Connector (step 6). Without it, a WordPress post link, which is what sharing plugins
+such as Blog2Social post, opens the WordPress copy instead of boltanswering.com/blog.
 
 1. **WordPress.com site** at `cms.boltanswering.com` (CNAME at Namecheap → the value WordPress.com
    gives you; then make it the primary domain).
@@ -29,14 +31,20 @@ GitHub token are needed: GitHub checks WordPress for published posts every 15 mi
    `WP_BASE_URL` = `https://cms.boltanswering.com`. The build finds the WordPress.com API itself.
 5. **Google Search Console and Bing Webmaster Tools:** add the site and submit
    `https://www.boltanswering.com/sitemap.xml`.
+6. **Bolt Blog Connector** (AFMBP-2734): WordPress → Plugins → Add New Plugin → Upload Plugin →
+   `bolt-blog-connector.zip` (a `bolt-blog-connector` folder holding
+   `tools/blog/wordpress/bolt-blog-connector.php`) → Install Now → Activate. Settings → Bolt Blog:
+   leave **Redirect visitors** on. Every WordPress link then forwards (301) to the same page on
+   boltanswering.com/blog, keeping tracking tags such as `utm_source` and Facebook's `fbclid`;
+   feeds go to the public feed. Logged-in users and previews are never forwarded. If a logged-out
+   visit still shows the WordPress copy a few minutes later, clear the site's cache in WordPress.com.
 
 **Publishing:** a post appears about 15 minutes after you click Publish (GitHub sometimes runs
 schedules a few minutes late). For an immediate rebuild: GitHub → Actions → "Blog" → Run workflow.
 
-**If you ever move to a plan or host that allows plugins** (WordPress.com Business, WP Engine, …),
-install `tools/blog/wordpress/bolt-blog-connector.php` for near-instant rebuilds, its own search
-fields, and redirecting the WordPress copy to boltanswering.com. Setup: Settings → Bolt Blog →
-paste a GitHub fine-grained token for this repo only with "Contents: Read and write".
+**Optional, instant rebuilds:** Settings → Bolt Blog → paste a GitHub fine-grained token for this
+repo only with "Contents: Read and write". Each publish then rebuilds the blog at once instead
+of within 15 minutes.
 
 ## Writing a post that does well in search and AI answers
 

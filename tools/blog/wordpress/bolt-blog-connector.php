@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: Bolt Blog Connector
- * Description: Publishes this WordPress site's posts to boltanswering.com/blog. Adds search title/description fields, triggers a site rebuild on publish, and keeps this copy of the blog out of search engines.
- * Version: 1.0.0
+ * Description: Publishes this WordPress site's posts to boltanswering.com/blog. Adds search title/description fields, triggers a site rebuild on publish, keeps this copy of the blog out of search engines, and forwards its visitors (with their tracking tags) to the same page on boltanswering.com/blog.
+ * Version: 1.0.1
  * Author: Bolt
  * License: Proprietary
  *
@@ -179,19 +179,44 @@ add_action('send_headers', function () {
     }
 });
 
+/** AFMBP-2734: the visitor's own query string travels with the forward, so tracking tags survive (utm_*,
+ *  Facebook's fbclid, Google's gclid): sharing plugins such as Blog2Social post this WordPress copy's links.
+ *  WordPress's routing vars (?p=, ?cat=, ?feed=, ...) are dropped: they mean nothing on the public site.
+ *  Returns '' or '?a=1&b=2', each pair exactly as the request sent it. */
+function bolt_blog_forward_query($raw, $routing) {
+    $keep = array();
+    foreach (explode('&', (string) $raw) as $pair) {
+        if ($pair === '') {
+            continue;
+        }
+        $parts = explode('=', $pair, 2);
+        $key = urldecode($parts[0]);
+        if ($key === '' || in_array($key, $routing, true)) {
+            continue;
+        }
+        $keep[] = $pair;
+    }
+    return $keep ? '?' . implode('&', $keep) : '';
+}
+
 add_action('template_redirect', function () {
     $s = bolt_blog_settings();
     if ($s['redirect'] !== '1' || is_user_logged_in() || is_preview() || is_admin() || wp_doing_ajax() || wp_doing_cron()) {
         return;
     }
     $base = untrailingslashit($s['site_url']) . '/blog/';
-    if (is_singular('post')) {
+    if (is_feed()) {
+        $target = $base . 'feed.xml';
+    } elseif (is_singular('post')) {
         $target = $base . get_post_field('post_name', get_queried_object_id()) . '/';
     } elseif (is_category()) {
         $target = $base . 'category/' . get_queried_object()->slug . '/';
     } else {
         $target = $base;
     }
-    wp_redirect($target, 301, 'Bolt Blog');
+    global $wp;
+    $routing = (isset($wp) && is_array($wp->public_query_vars)) ? $wp->public_query_vars : array();
+    $query = isset($_SERVER['QUERY_STRING']) ? $_SERVER['QUERY_STRING'] : '';
+    wp_redirect($target . bolt_blog_forward_query($query, $routing), 301, 'Bolt Blog');
     exit;
 });
