@@ -883,3 +883,112 @@ test('AFMBP-2732: over the size limit the hero keeps its first frame, the build 
   await build({ repoRoot: roomy, fixturesDir: fix, log: quiet });
   assert.match(read(roomy, 'blog/why-pe-buys-shops/index.html'), HERO());
 });
+
+/* ---------- AFMBP-2735 (owner: "2/ yes", then "1/ blog2social 2/ default 3/ yes, go"): a post whose featured image is an
+   animated GIF also gets a Reel-ready video at /blog/<slug>/reel.mp4, for Instagram (no GIFs there) and Facebook. The
+   GIF's own shape, H.264 + silent AAC, 30 fps, 720 to 1080 px wide, moov first, whole loops lasting at least 6 s. */
+const probe = (file) => {
+  const r = spawnSync('ffprobe', ['-v', 'error', '-show_entries', 'stream=codec_type,codec_name,pix_fmt,width,height,r_frame_rate,sample_rate:format=duration', '-of', 'json', file], { encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr);
+  const j = JSON.parse(r.stdout);
+  return { v: j.streams.find((s) => s.codec_type === 'video'), a: j.streams.find((s) => s.codec_type === 'audio'), duration: Number(j.format.duration) };
+};
+/** The MP4's top-level boxes in order (faststart = moov before mdat). */
+function topBoxes(file) {
+  const b = readFileSync(file);
+  const out = [];
+  for (let i = 0; i + 8 <= b.length;) {
+    let n = b.readUInt32BE(i);
+    out.push(b.toString('latin1', i + 4, i + 8));
+    if (n === 1) n = Number(b.readBigUInt64BE(i + 8));
+    if (n < 8) break;
+    i += n;
+  }
+  return out;
+}
+const REEL = 'blog/why-pe-buys-shops/reel.mp4';
+const reelNotes = (root) => readdirSync(join(root, 'blog/img/why-pe-buys-shops')).filter((f) => f.endsWith('-reel.txt'));
+
+test('AFMBP-2735: a GIF featured image also gets a Reel-ready video at /blog/<slug>/reel.mp4', async () => {
+  const root = tempRepo();
+  const res = await build({ repoRoot: root, fixturesDir: gifFixture(), log: quiet });
+  assert.ok(existsSync(join(root, REEL)), 'the video');
+  const { v, a, duration } = probe(join(root, REEL));
+  assert.equal(v.codec_name, 'h264');
+  assert.equal(v.pix_fmt, 'yuv420p');
+  assert.equal(v.r_frame_rate, '30/1');
+  assert.equal(v.width, 720, 'the 640 px GIF is brought up to 720 px');
+  assert.equal(v.height, 394, "the GIF's own shape (350 x 720/640, even)");
+  assert.equal(a && a.codec_name, 'aac', 'a silent sound track');
+  assert.equal(a.sample_rate, '48000');
+  // 6 frames x 120 ms = 0.72 s a loop; 9 whole loops = 6.48 s, the shortest at or over 6 s.
+  assert.ok(Math.abs(duration - 6.48) < 0.05, `duration ${duration}`);
+  const boxes = topBoxes(join(root, REEL));
+  assert.ok(boxes.includes('moov') && boxes.indexOf('moov') < boxes.indexOf('mdat'), `moov before mdat: ${boxes}`);
+  // Only the GIF post: a still featured image gets none, nor does a GIF inside the post text.
+  assert.ok(!existsSync(join(root, 'blog/answer-every-call/reel.mp4')));
+  assert.ok(!existsSync(join(root, 'blog/no-image-post/reel.mp4')));
+  // The build tracks it like its pages, and notes which GIF it came from.
+  assert.ok(res.written.has(REEL));
+  assert.ok(JSON.parse(read(root, 'blog/.manifest.json')).files.includes(REEL));
+  assert.equal(reelNotes(root).length, 1);
+  assert.equal(res.reelNeedsFfmpeg, false);
+});
+
+test('AFMBP-2735: later builds keep the video without ffmpeg', async () => {
+  const root = tempRepo();
+  const fix = gifFixture();
+  await build({ repoRoot: root, fixturesDir: fix, log: quiet });
+  const before = readFileSync(join(root, REEL));
+  const sink = logSink();
+  const res = await build({ repoRoot: root, fixturesDir: fix, log: sink.log, ffmpeg: '/nonexistent/ffmpeg' });
+  assert.ok(readFileSync(join(root, REEL)).equals(before), 'the same video, kept');
+  assert.equal(res.reelNeedsFfmpeg, false);
+  assert.ok(!sink.lines.some((l) => /Reel/.test(l)), sink.lines.join('\n'));
+});
+
+test('AFMBP-2735: with no ffmpeg a new GIF gets no video yet, a warning, and the flag the workflow installs ffmpeg on', async () => {
+  const root = tempRepo();
+  const sink = logSink();
+  const res = await build({ repoRoot: root, fixturesDir: gifFixture(), log: sink.log, ffmpeg: '/nonexistent/ffmpeg' });
+  assert.equal(res.reelNeedsFfmpeg, true);
+  assert.ok(!existsSync(join(root, REEL)));
+  assert.ok(sink.lines.some((l) => /^WARNING "[^"]+": no Reel video yet: ffmpeg isn't installed here/.test(l)), sink.lines.join('\n'));
+  assert.ok(read(root, 'blog/why-pe-buys-shops/index.html').includes('<picture>'), 'the post itself still builds, hero and all');
+  // The workflow: build, then (only when asked) install ffmpeg and build again, then commit.
+  const yml = readFileSync(join(HERE, '..', '..', '.github', 'workflows', 'blog.yml'), 'utf8');
+  const steps = yml.split('\n      - ');
+  const first = steps.findIndex((s) => s.startsWith('name: Build blog from WordPress'));
+  const again = steps.findIndex((s) => s.startsWith("name: Install ffmpeg and build again for a GIF's Reel video"));
+  const commit = steps.findIndex((s) => s.startsWith('name: Commit if anything changed'));
+  assert.ok(first > -1 && again === first + 1 && commit === again + 1, 'build, then ffmpeg + build again, then commit');
+  assert.match(steps[again], /\n {8}if: steps\.gate\.outputs\.skip != '1' && steps\.build\.outputs\.reel_needs_ffmpeg == '1'\n/);
+  assert.match(steps[again], /\n {10}TOP_POSTS_REFRESH: '0'\n/, 'no second call to Google');
+  assert.match(steps[again], /sudo apt-get install -y -qq ffmpeg\n {10}node tools\/blog\/build\.mjs/);
+  assert.ok(readFileSync(join(HERE, 'build.mjs'), 'utf8').includes("appendFileSync(process.env.GITHUB_OUTPUT, 'reel_needs_ffmpeg=1\\n')"));
+});
+
+test('AFMBP-2735: a different GIF replaces the video; a still featured image removes it', async () => {
+  const root = tempRepo();
+  const fix = gifFixture();
+  await build({ repoRoot: root, fixturesDir: fix, log: quiet });
+  const first = readFileSync(join(root, REEL));
+  const [oldNote] = reelNotes(root);
+  // Another GIF (the same frames, mirrored) as the featured image.
+  await sharp(join(fix, 'media', 'anim.gif'), { animated: true }).flop().gif().toFile(join(fix, 'media', 'anim2.gif'));
+  const posts = JSON.parse(readFileSync(join(fix, 'posts.json'), 'utf8'));
+  const hero = posts.find((p) => p.slug === 'why-pe-buys-shops')._embedded['wp:featuredmedia'][0];
+  hero.source_url = 'media/anim2.gif';
+  writeFileSync(join(fix, 'posts.json'), JSON.stringify(posts));
+  await build({ repoRoot: root, fixturesDir: fix, log: quiet });
+  assert.ok(!readFileSync(join(root, REEL)).equals(first), 'a new video');
+  const notes = reelNotes(root);
+  assert.equal(notes.length, 1);
+  assert.notEqual(notes[0], oldNote, 'the old note is gone, the new GIF has its own');
+  // Back to a still image: no video, no note.
+  hero.source_url = 'media/cover-2.jpg';
+  writeFileSync(join(fix, 'posts.json'), JSON.stringify(posts));
+  await build({ repoRoot: root, fixturesDir: fix, log: quiet });
+  assert.ok(!existsSync(join(root, REEL)), 'the video is removed');
+  assert.equal(reelNotes(root).length, 0);
+});
