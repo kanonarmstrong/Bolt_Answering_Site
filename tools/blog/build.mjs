@@ -20,6 +20,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { fetchFromWordPress, loadFixtures, normalize } from './lib/wp.mjs';
 import { processContent, processImage, processAvatar, HERO_ANIM_MAX_BYTES } from './lib/content.mjs';
+import { makeReel } from './lib/reel.mjs';
 import { layout as renderLayout, listPage, articlePage, searchPage } from './lib/templates.mjs';
 import { readSiteChrome } from './lib/chrome.mjs';
 import { articleJsonLd, breadcrumbJsonLd, faqJsonLd, blogJsonLd, staticPages, sitemapXml, rssXml, robotsTxt, llmsTxt, readSoloPricing } from './lib/seo.mjs';
@@ -39,7 +40,8 @@ function redactKey(message, keyJson) {
  *  Analytics before building (the Blog workflow asks once a day). gaKey = the service-account
  *  key JSON; property defaults to the site's GA4 property. */
 // heroAnimMaxBytes (AFMBP-2732): the largest animated hero the build keeps; over it, the hero shows the first frame.
-export async function build({ repoRoot = resolve(HERE, '..', '..'), wpBaseUrl, fixturesDir, log = console.log, topPosts = {}, heroAnimMaxBytes = HERO_ANIM_MAX_BYTES } = {}) {
+// ffmpeg (AFMBP-2735): the program that makes a GIF post's Reel video.
+export async function build({ repoRoot = resolve(HERE, '..', '..'), wpBaseUrl, fixturesDir, log = console.log, topPosts = {}, heroAnimMaxBytes = HERO_ANIM_MAX_BYTES, ffmpeg = process.env.FFMPEG || 'ffmpeg' } = {}) {
   const raw = fixturesDir ? loadFixtures(resolve(fixturesDir)) : await fetchFromWordPress(wpBaseUrl);
   const { posts, categories } = normalize(raw);
   const ctx = { repoRoot, wpHost: raw.wpHost, fixtureDir: raw.fixtureDir, linkMap: new Map() };
@@ -50,6 +52,7 @@ export async function build({ repoRoot = resolve(HERE, '..', '..'), wpBaseUrl, f
 
   const warnings = [];
   const written = new Set();
+  let reelNeedsFfmpeg = false;
   const keepImages = new Map();
   const avatarCache = new Map();
   const write = (rel, content) => {
@@ -70,10 +73,23 @@ export async function build({ repoRoot = resolve(HERE, '..', '..'), wpBaseUrl, f
       try {
         const alt = p.image.alt;
         // AFMBP-2732: an animated featured image (a GIF) also gets the animated sizes its post's hero plays.
-        const img = await processImage(p.image.src, { slug: p.slug, ...ctx, animate: true, animMaxBytes: heroAnimMaxBytes });
+        const { source, ...img } = await processImage(p.image.src, { slug: p.slug, ...ctx, animate: true, animMaxBytes: heroAnimMaxBytes });
         p.image = { ...img, alt: alt || p.title };
         if (img.animSkipped) warnings.push(`"${p.title}": ${img.animSkipped}.`);
         img.files.forEach((f) => keepImages.get(p.slug).add(f));
+        // AFMBP-2735: a GIF featured image also gets a Reel-ready video at /blog/<slug>/reel.mp4.
+        if (source && img.format === 'gif') {
+          const reel = await makeReel({ buf: source, hash: img.hash, slug: p.slug, repoRoot, ffmpeg });
+          if (reel.status === 'made' || reel.status === 'kept') {
+            written.add(reel.rel);
+            keepImages.get(p.slug).add(reel.note);
+          } else if (reel.status === 'no-ffmpeg') {
+            reelNeedsFfmpeg = true;
+            warnings.push(`"${p.title}": no Reel video yet: ffmpeg isn't installed here (the Blog workflow installs it and builds again).`);
+          } else {
+            warnings.push(`"${p.title}": the Reel video failed (${reel.error}).`);
+          }
+        }
         if (!alt) warnings.push(`"${p.title}": featured image has no alt text. Add it in the WordPress Media Library.`);
       } catch (e) {
         warnings.push(`"${p.title}": featured image skipped (${e.message})`);
@@ -229,7 +245,7 @@ export async function build({ repoRoot = resolve(HERE, '..', '..'), wpBaseUrl, f
 
   log(`Built ${posts.length} post(s), ${categories.length} categor(y/ies), ${pages} list page(s). Removed ${removed.length} stale file(s). Right column: ${top ? topHeading : 'Recent posts'}.`);
   for (const w of warnings) log(`WARNING ${w}`);
-  return { posts, categories, warnings, removed, written, topPostsError };
+  return { posts, categories, warnings, removed, written, topPostsError, reelNeedsFfmpeg };
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
@@ -241,7 +257,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     process.exit(2);
   }
   const topPosts = { refresh: process.env.TOP_POSTS_REFRESH === '1', gaKey: process.env.GA4_SA_KEY || '', property: process.env.GA4_PROPERTY_ID || undefined };
-  build({ fixturesDir, wpBaseUrl, topPosts }).then(({ topPostsError }) => {
+  build({ fixturesDir, wpBaseUrl, topPosts }).then(({ topPostsError, reelNeedsFfmpeg }) => {
+    // AFMBP-2735: the workflow then installs ffmpeg and builds again, so the new GIF's Reel video is published.
+    if (reelNeedsFfmpeg && process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, 'reel_needs_ffmpeg=1\n');
     // The blog still builds and publishes; the workflow fails the run after publishing, so a
     // revoked key or a changed Google API can't freeze the Top 5 unnoticed.
     if (!topPostsError) return;

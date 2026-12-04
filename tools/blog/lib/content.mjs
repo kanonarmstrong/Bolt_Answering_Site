@@ -128,6 +128,8 @@ export async function processImage(src, { slug, repoRoot, wpHost, fixtureDir, an
     files: keep,
   };
   if (animate && (meta.pages || 1) > 1) {
+    // AFMBP-2735: what the Reel video needs: the source (a GIF), its bytes and the hash that names its note.
+    Object.assign(out, { hash, format: meta.format, source: buf });
     // Over the limit, a small note remembers it, so the builds every 15 minutes don't encode the GIF again.
     const note = `${hash}-anim-too-big.txt`;
     const notePath = join(dir, note);

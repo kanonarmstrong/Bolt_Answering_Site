@@ -47,6 +47,8 @@ jobs:
           node-version: 24
           cache: npm
           cache-dependency-path: tools/blog/package-lock.json
+      - name: Install ffmpeg (the GIF Reel tests make real videos, AFMBP-2735)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - run: npm ci
         working-directory: tools/blog
       - run: npm test
@@ -89,6 +91,17 @@ jobs:
           TOP_POSTS_REFRESH: ${{ (github.event.schedule == '40 13 * * *' || github.event_name == 'workflow_dispatch') && '1' || '0' }}
           GA4_SA_KEY: ${{ (github.event.schedule == '40 13 * * *' || github.event_name == 'workflow_dispatch') && secrets.GA4_SA_KEY || '' }}
         run: node tools/blog/build.mjs
+      # AFMBP-2735: a new GIF featured image needs ffmpeg for its Reel video, and GitHub's runner has none. Install it
+      # only when the build asks, then build again (the saved Top 5 order: no second call to Google).
+      - name: Install ffmpeg and build again for a GIF's Reel video
+        if: steps.gate.outputs.skip != '1' && steps.build.outputs.reel_needs_ffmpeg == '1'
+        env:
+          WP_BASE_URL: ${{ vars.WP_BASE_URL }}
+          TOP_POSTS_REFRESH: '0'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          node tools/blog/build.mjs
       - name: Commit if anything changed
         id: commit
         if: steps.gate.outputs.skip != '1'
