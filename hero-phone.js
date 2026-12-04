@@ -20,8 +20,9 @@
    AFMBP-2113: the <img> IS this phone's own frame, rendered by
    tools/hero-first-frame.mjs in the same box: the loop's first frame (t=0),
    or for reduced motion (a <picture> source) the finished Home still. The
-   fade-in therefore swaps identical pixels. Change a screen, the pose or the
-   loop's start and the picture must be re-rendered:
+   fade-in therefore swaps identical pixels. Change a screen, the pose, the
+   phone's look (its frame included) or the loop's start and the picture must
+   be re-rendered:
    `node tools/hero-first-frame.mjs render`, then `... check`. */
 
 import { THREE, clamp, buildPhone, createRenderer, PHONE_LOOK, faceAspectForScreen } from "./three-phone.js?v=3"
@@ -40,9 +41,18 @@ import { THREE, clamp, buildPhone, createRenderer, PHONE_LOOK, faceAspectForScre
     var CFG = Object.assign({}, PHONE_LOOK, {
         screenAspect: SCREEN_H / SCREEN_W,
         fov: 26,
+        // AFMBP-2741: the frame around the screen is half as thick as the shared
+        // look's (the How It Works phone keeps the full one). The frame is the
+        // metal edge (the bevel) plus the black border (the bezel); both are
+        // halved, so it is half as wide on every side. The display grows into
+        // the freed space, and the screen DOM is laid onto the display's own
+        // corners (placeScreen), so the screens still meet the frame with no
+        // gap. tools/hero-phone-frame-check.mjs measures both.
+        bevelPercent: PHONE_LOOK.bevelPercent / 2,
+        bezelPercent: PHONE_LOOK.bezelPercent / 2,
     })
     // Body sized so the display is exactly 874:402 with an even bezel.
-    CFG.faceAspect = faceAspectForScreen(PHONE_LOOK, CFG.screenAspect)
+    CFG.faceAspect = faceAspectForScreen(CFG, CFG.screenAspect)
 
     // Pose in the hero image's box: rx/ry/rz in degrees on the upright phone,
     // dist = camera distance, tx/ty = offset in body units (the upright body
