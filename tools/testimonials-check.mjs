@@ -18,6 +18,12 @@
 //     (gold, Young's white as drawn); the name in Inter 28.67 on y 418.5, the trade in weight 200; the
 //     Instagram icon 26x26 at (352, 452), a link (at least a 24px target) to the pro's own page; the place
 //     on (522, 465.5) in Inter 18.88; the logo where each card's Figma copy has it;
+//   - on phones (up to 630px, where the cards take the phone frame's proportions) Figma's mobile card
+//     instead (3033:2722, AFMBP-2743; its text is outlined, so sizes come from its glyphs): the quote in
+//     Inter 51.64/64.78 centered on y 219.9; stars 219.85x43.97 at (380.07, 353.97); the name in Inter
+//     31.72 on y 446.76, clear of the icon and the logo; the Instagram icon 72x72 at (74.8, 416.6); no
+//     place line; each logo where the mobile card has it; Jamie's quote ends with a period there (the
+//     mobile card has one, the computer card not);
 //   - copy word for word (Jamie's "lets", the owner's fix), the trust heading 48-57px under the cards
 //     (Figma's 57 at 1920);
 //   - the loop: a hidden copy of the three cards (aria-hidden, inert, never focusable) after them.
@@ -31,7 +37,8 @@
 // Run: node tools/testimonials-check.mjs [siteRoot]     SHOTS=<dir> saves the band per size.
 //      SIZES=1920x1080,390x844 runs only those.
 //      NC=figmagap | tabletgap | under | nofade | graybg | narrow | figmastars | goldyoungs | lets |
-//      quoteweight | iglink | trustgap | noloop | autostart | nohover | slidemotion
+//      quoteweight | iglink | trustgap | noloop | autostart | nohover | slidemotion | phonequote |
+//      phoneplace | phoneig | phonebreak | period | noperiod
 //      — negative controls on the SERVED copy; each must FAIL.
 // Nothing leaves the machine: Chrome resolves no host but 127.0.0.1; every other request is answered locally.
 import { spawn } from 'node:child_process';
@@ -44,7 +51,7 @@ import { inflateSync } from 'node:zlib';
 const ROOT = process.argv[2] ?? new URL('..', import.meta.url).pathname;
 const NC = process.env.NC || '';
 const SHOTS = process.env.SHOTS || '';
-const SIZES = (process.env.SIZES || '1920x1080,1600x900,1440x900,1366x768,1280x800,1100x800,1025x768,1024x768,900x1000,768x1024,600x900,430x932,390x844,360x740')
+const SIZES = (process.env.SIZES || '1920x1080,1600x900,1440x900,1366x768,1280x800,1100x800,1025x768,1024x768,900x1000,768x1024,631x900,630x900,600x900,430x932,390x844,360x740')
   .split(',').map((s) => s.split('x').map(Number));
 const FULL = new Set(['1440x900', '390x844']);
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.json': 'application/json', '.woff2': 'font/woff2', '.glb': 'model/gltf-binary' };
@@ -82,24 +89,42 @@ const MUTATE = {
   nohover: ['testimonials.css', '.testimonials.is-on:hover .testimonials__track,\n', ''],
   // Reduce Motion slides like everyone else.
   slidemotion: ['testimonials.css', '  .testimonials__track { animation-name: testimonials-fade;', '  .testimonials__track { animation-name: testimonials-slide;'],
+  // Phones: the quote at the computer card's size.
+  phonequote: ['testimonials.css', '  .tcard__quote { top: calc(219.9 * var(--u)); font-size: calc(51.64 * var(--u));', '  .tcard__quote { top: calc(219.9 * var(--u)); font-size: calc(46.667 * var(--u));'],
+  // Phones: the place line back.
+  phoneplace: ['testimonials.css', '  .tcard__place { display: none; }', ''],
+  // Phones: the Instagram icon at its computer place, next to the place line.
+  phoneig: ['testimonials.css', '  .tcard__ig { left: calc(74.8 * var(--u));', '  .tcard__nothing { left: calc(74.8 * var(--u));'],
+  // The phone card on tablets too.
+  phonebreak: ['testimonials.css', '@media (max-width: 630px) {', '@media (max-width: 1024px) {'],
+  // Jamie's period on computers too (only the mobile card has it).
+  period: ['testimonials.css', '.tcard__phone { display: none; }', '.tcard__phone { display: inline; }'],
+  // Jamie's period missing on phones.
+  noperiod: ['index.html', '<span class="tcard__phone">.</span>', ''],
 };
 if (NC) {
   if (!MUTATE[NC]) throw new Error(`unknown NC "${NC}"; one of ${Object.keys(MUTATE).join(', ')}`);
   if (!readFileSync(join(ROOT, MUTATE[NC][0]), 'utf8').includes(MUTATE[NC][1])) throw new Error(`NC ${NC}: its text is no longer in ${MUTATE[NC][0]}`);
 }
 
-// What each card says (Figma's master cards, line by line), and where each card's Figma copy puts its logo.
+// What each card says (Figma's master cards, line by line), and where each card's Figma copy puts its logo
+// (logo: the computer card; phoneLogo: the mobile card 3033:2722; phoneLines: where the mobile card's words differ).
 const CARDS = [
   { id: 'obie', lines: ['Bolt answered 10 calls last week', 'while I was on jobs. One turned', 'into a project worth $5,600.'],
     bold: [['project worth $5,600', '600']], name: 'Obie & Sons', trade: 'General Contracting', stars: 'assets/reviews/stars-5.svg',
-    ig: 'https://www.instagram.com/obieandsons/', label: 'Obie & Sons General Contracting on Instagram', logo: [818.5, 402, 96.58] },
+    ig: 'https://www.instagram.com/obieandsons/', label: 'Obie & Sons General Contracting on Instagram', logo: [818.5, 402, 96.58], phoneLogo: [807.62, 391.73, 107.44] },
   { id: 'youngs', lines: ['It’s like a receptionist in my pocket.', 'It sorts real leads from spam and', 'helps me focus.'],
     bold: [['real leads', '600'], ['focus', '700']], name: 'Young’s', trade: 'Plumbing & Services', stars: 'assets/testimonials/stars-5-white.svg',
-    ig: 'https://www.instagram.com/youngs_plumbingservices/', label: 'Young’s Plumbing & Services on Instagram', logo: [822.1, 398.4, 95.37] },
+    ig: 'https://www.instagram.com/youngs_plumbingservices/', label: 'Young’s Plumbing & Services on Instagram', logo: [822.1, 398.4, 95.37], phoneLogo: [812.43, 388.11, 105.04] },
   { id: 'jamie', lines: ['I’m not locked into a contract and', 'Bolt lets me pause my account for', '30 days if work slows down'],
+    phoneLines: ['I’m not locked into a contract and', 'Bolt lets me pause my account for', '30 days if work slows down.'],
     bold: [['not locked into a contract', '700']], name: 'Jamie Santiago', trade: 'Electric', stars: 'assets/reviews/stars-5.svg',
-    ig: 'https://www.instagram.com/papi_the_electrician/', label: 'Jamie Santiago Electric on Instagram', logo: [836.75, 403.2, 96.58] },
+    ig: 'https://www.instagram.com/papi_the_electrician/', label: 'Jamie Santiago Electric on Instagram', logo: [836.75, 403.2, 96.58], phoneLogo: [826.48, 392.94, 106.84] },
 ];
+// Where the rest sits, in Figma pixels of the card: the computer card (master cards) and the phone card (3033:2722,
+// measured from its outlined glyphs; up to 630px, where the cards take the phone frame's proportions).
+const DESK = { quote: { fs: 46.667, lh: 58.333, cy: 252.5, maxW: 776.7 }, stars: [437.5, 359, 105, 21], name: { fs: 28.67, cy: 418.5 }, ig: [352, 452, 26, 26] };
+const PHONE = { quote: { fs: 51.64, lh: 64.78, cy: 219.9, maxW: 880 }, stars: [380.07, 353.97, 219.85, 43.97], name: { fs: 31.72, cy: 446.76 }, ig: [74.8, 416.6, 72, 72] };
 const HOLD = 6000, SLIDE = 1000, TURN = HOLD + SLIDE, LOOP = 3 * TURN;
 
 const PORT = 20000 + Math.floor(Math.random() * 10000), DBG = 30000 + Math.floor(Math.random() * 10000);
@@ -224,14 +249,14 @@ try {
         return {
           card: cr, u, radius: parseFloat(cs.borderTopLeftRadius) / u, overlay: getComputedStyle(c, '::after').backgroundColor, hidden: li.getAttribute('aria-hidden'), inert: li.inert,
           photo: { fit: getComputedStyle(photo).objectFit, rect: rel(photo), nat: photo.naturalWidth / photo.naturalHeight, ok: photo.complete && photo.naturalWidth > 0, alt: photo.alt },
-          quote: { text: lines.map((ns) => ns.map((n) => n.textContent).join('')), bold: [...p.querySelectorAll('strong')].map((s) => [s.textContent, getComputedStyle(s).fontWeight]),
+          quote: { text: lines.map((ns) => ns.map((n) => (n.nodeType === 1 && getComputedStyle(n).display === 'none' ? '' : n.textContent)).join('')), bold: [...p.querySelectorAll('strong')].map((s) => [s.textContent, getComputedStyle(s).fontWeight]),
             fs: parseFloat(qs.fontSize) / u, lh: parseFloat(qs.lineHeight) / u, color: qs.color, weight: qs.fontWeight, family: qs.fontFamily, lines: lineRuns },
           stars: { rect: rel(stars), src: stars.getAttribute('src'), alt: stars.alt, ok: stars.complete && stars.naturalWidth > 0 },
           name: { text: name.firstChild.textContent.trim(), trade: name.querySelector('.tcard__light').textContent, run: run(name), fs: parseFloat(getComputedStyle(name).fontSize) / u,
             weight: getComputedStyle(name).fontWeight, tradeWeight: getComputedStyle(name.querySelector('.tcard__light')).fontWeight, color: getComputedStyle(name).color },
           ig: { rect: rel(ig), href: ig.getAttribute('href'), label: ig.getAttribute('aria-label'), target: ig.getAttribute('target'), tap: [parseFloat(before.width), parseFloat(before.height)],
             icon: ig.querySelector('img').getAttribute('src'), iconOk: ig.querySelector('img').naturalWidth > 0, hit: (() => { const q = ig.getBoundingClientRect(); const e = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2); const cx = q.left + q.width / 2, cy = q.top + q.height / 2; return cx < 0 || cx > innerWidth || cy < 0 || cy > innerHeight ? 'off screen' : !!(e && ig.contains(e)); })() },
-          place: { text: place.textContent, run: run(place), fs: parseFloat(getComputedStyle(place).fontSize) / u, stateWeight: getComputedStyle(place.querySelector('.tcard__light')).fontWeight },
+          place: { text: place.textContent, shown: getComputedStyle(place).display !== 'none', run: getComputedStyle(place).display === 'none' ? null : run(place), fs: parseFloat(getComputedStyle(place).fontSize) / u, stateWeight: getComputedStyle(place.querySelector('.tcard__light')).fontWeight },
           logo: { rect: rel(logo), ok: logo.complete && logo.naturalWidth > 0, src: logo.getAttribute('src') },
         };
       });
@@ -254,26 +279,35 @@ try {
     const want = Math.min(57, Math.max(48, 0.0297 * W));
     ok(near(g.headTop - (c0.y + c0.h), want, 1.5), `${key}: trust heading ${f1(g.headTop - (c0.y + c0.h))}px under the cards, want ${f1(want)}`);
 
+    const phone = W <= 630; // the cards take the phone frame's proportions: Figma's mobile card (3033:2722)
+    const P = phone ? PHONE : DESK;
     g.real.forEach((c, k) => {
-      const e = CARDS[k], n = `${key} ${e.id}`, tolY = Math.max(2.5, 1.2 / c.u); // text centers: 1.2px at tiny sizes (glyph metrics round to whole pixels)
+      const e = CARDS[k], n = `${key} ${e.id}${phone ? ' (phone card)' : ''}`, tolY = Math.max(2.5, 1.2 / c.u); // text centers: 1.2px at tiny sizes (glyph metrics round to whole pixels)
       const r4 = (a, b, tol = 0.6) => a.every((v, i) => near(v, b[i], tol));
+      const lines = phone && e.phoneLines ? e.phoneLines : e.lines, logo = phone ? e.phoneLogo : e.logo;
       ok(near(c.radius, 50, 0.6) && c.overlay === 'rgba(0, 0, 0, 0.49)' && !c.hidden && !c.inert, `${n}: radius ${f1(c.radius)}u (50), overlay ${c.overlay} (49% black), not hidden`);
       ok(c.photo.ok && c.photo.fit === 'cover' && r4(c.photo.rect, [0, 0, 980, 536]) && near(c.photo.nat, 980 / 536, 0.01) && c.photo.alt === '', `${n}: photo fills the card at Figma's crop (${JSON.stringify(c.photo)})`);
-      ok(JSON.stringify(c.quote.text) === JSON.stringify(e.lines), `${n}: quote lines ${JSON.stringify(c.quote.text)}, want ${JSON.stringify(e.lines)}`);
+      ok(JSON.stringify(c.quote.text) === JSON.stringify(lines), `${n}: quote lines ${JSON.stringify(c.quote.text)}, want ${JSON.stringify(lines)}`);
       ok(JSON.stringify(c.quote.bold) === JSON.stringify(e.bold), `${n}: bold words ${JSON.stringify(c.quote.bold)}, want ${JSON.stringify(e.bold)}`);
-      ok(near(c.quote.fs, 46.667, 0.05) && near(c.quote.lh, 58.333, 0.05) && c.quote.color === 'rgba(255, 255, 255, 0.83)' && c.quote.weight === '400' && /^Inter\b/.test(c.quote.family),
-        `${n}: quote type ${f1(c.quote.fs)}/${f1(c.quote.lh)}u ${c.quote.weight} ${c.quote.color} ${c.quote.family.split(',')[0]}, want Inter 46.667/58.333 400 at 83% white`);
+      ok(near(c.quote.fs, P.quote.fs, 0.05) && near(c.quote.lh, P.quote.lh, 0.05) && c.quote.color === 'rgba(255, 255, 255, 0.83)' && c.quote.weight === '400' && /^Inter\b/.test(c.quote.family),
+        `${n}: quote type ${f1(c.quote.fs)}/${f1(c.quote.lh)}u ${c.quote.weight} ${c.quote.color} ${c.quote.family.split(',')[0]}, want Inter ${P.quote.fs}/${P.quote.lh} 400 at 83% white`);
       const ql = c.quote.lines;
-      ok(ql.length === 3 && ql.every((l) => near(l.cx, 490.32, 2)) && ql.every((l, i) => i === 0 || near(l.top - ql[i - 1].top, 58.333, 0.8)) && near((ql[0].top + ql[2].bottom) / 2, 252.5, 3) && ql.every((l) => l.w < 776.7),
-        `${n}: quote lines centered on (490.32, 252.5) at 58.333 apart, each inside Figma's 776.634 (lines ${ql.map((l) => `cx ${f1(l.cx)} top ${f1(l.top)} w ${f1(l.w)}`).join('; ')})`);
-      ok(c.stars.ok && r4(c.stars.rect, [437.5, 359, 105, 21]) && c.stars.src === e.stars && c.stars.alt === 'Rated 5 out of 5', `${n}: stars ${c.stars.src} at [${c.stars.rect.map(f1)}]u, want ${e.stars} centered at [437.5, 359, 105, 21]`);
-      ok(c.name.text === e.name && c.name.trade === e.trade && near(c.name.run.cx, 490, 2) && near(c.name.run.cy, 418.5, tolY) && near(c.name.fs, 28.67, 0.05) && c.name.weight === '400' && c.name.tradeWeight === '200' && c.name.color === 'rgb(255, 255, 255)',
-        `${n}: name "${c.name.text}" + "${c.name.trade}" at (${f1(c.name.run.cx)}, ${f1(c.name.run.cy)})u ${f1(c.name.fs)}u ${c.name.weight}/${c.name.tradeWeight}, want "${e.name}" + "${e.trade}" on (490, 418.5) Inter 28.67 400/200 white`);
-      ok(c.ig.href === e.ig && c.ig.label === e.label && c.ig.target === null && c.ig.iconOk && c.ig.icon === 'assets/testimonials/instagram.svg' && r4(c.ig.rect, [352, 452, 26, 26]) && c.ig.tap.every((v) => v >= 24) && c.ig.hit !== false,
-        `${n}: Instagram link ${c.ig.href} "${c.ig.label}" at [${c.ig.rect.map(f1)}]u, target ${c.ig.tap.map(f1).join('x')}px, on top: ${c.ig.hit}; want ${e.ig} "${e.label}" at [352, 452, 26, 26], at least 24x24`);
-      ok(c.place.text === 'Boston, Massachusetts' && near(c.place.run.cx, 522.2, 3) && near(c.place.run.cy, 465.5, tolY) && near(c.place.fs, 18.88, 0.05) && c.place.stateWeight === '200' && c.place.run.cx - c.place.run.w / 2 > 378 + 30,
-        `${n}: place "${c.place.text}" at (${f1(c.place.run.cx)}, ${f1(c.place.run.cy)})u ${f1(c.place.fs)}u, want on (522.2, 465.5) Inter 18.88, clear of the icon`);
-      ok(c.logo.ok && r4(c.logo.rect, [e.logo[0], e.logo[1], e.logo[2], e.logo[2]]) && c.logo.src === `assets/testimonials/logo-${e.id}.webp`, `${n}: logo at [${c.logo.rect.map(f1)}]u, want [${e.logo.join(', ')}]`);
+      ok(ql.length === 3 && ql.every((l) => near(l.cx, 490.32, 2)) && ql.every((l, i) => i === 0 || near(l.top - ql[i - 1].top, P.quote.lh, 0.8)) && near((ql[0].top + ql[2].bottom) / 2, P.quote.cy, 3) && ql.every((l) => l.w < P.quote.maxW),
+        `${n}: quote lines centered on (490.32, ${P.quote.cy}) at ${P.quote.lh} apart, each narrower than ${P.quote.maxW} (lines ${ql.map((l) => `cx ${f1(l.cx)} top ${f1(l.top)} w ${f1(l.w)}`).join('; ')})`);
+      ok(c.stars.ok && r4(c.stars.rect, P.stars) && c.stars.src === e.stars && c.stars.alt === 'Rated 5 out of 5', `${n}: stars ${c.stars.src} at [${c.stars.rect.map(f1)}]u, want ${e.stars} centered at [${P.stars.join(', ')}]`);
+      ok(c.name.text === e.name && c.name.trade === e.trade && near(c.name.run.cx, 490, 2) && near(c.name.run.cy, P.name.cy, tolY) && near(c.name.fs, P.name.fs, 0.05) && c.name.weight === '400' && c.name.tradeWeight === '200' && c.name.color === 'rgb(255, 255, 255)',
+        `${n}: name "${c.name.text}" + "${c.name.trade}" at (${f1(c.name.run.cx)}, ${f1(c.name.run.cy)})u ${f1(c.name.fs)}u ${c.name.weight}/${c.name.tradeWeight}, want "${e.name}" + "${e.trade}" on (490, ${P.name.cy}) Inter ${P.name.fs} 400/200 white`);
+      ok(c.ig.href === e.ig && c.ig.label === e.label && c.ig.target === null && c.ig.iconOk && c.ig.icon === 'assets/testimonials/instagram.svg' && r4(c.ig.rect, P.ig) && c.ig.tap.every((v) => v >= 24) && c.ig.hit !== false,
+        `${n}: Instagram link ${c.ig.href} "${c.ig.label}" at [${c.ig.rect.map(f1)}]u, target ${c.ig.tap.map(f1).join('x')}px, on top: ${c.ig.hit}; want ${e.ig} "${e.label}" at [${P.ig.join(', ')}], at least 24x24`);
+      if (phone) {
+        ok(!c.place.shown, `${n}: no place line (the mobile card has none)`);
+        const nl = c.name.run.cx - c.name.run.w / 2, nr = c.name.run.cx + c.name.run.w / 2;
+        ok(nl > P.ig[0] + P.ig[2] + 20 && nr < logo[0] - 20, `${n}: the name (${f1(nl)} to ${f1(nr)}u) clear of the icon (to ${f1(P.ig[0] + P.ig[2])}u) and the logo (from ${logo[0]}u)`);
+      } else {
+        ok(c.place.shown && c.place.text === 'Boston, Massachusetts' && near(c.place.run.cx, 522.2, 3) && near(c.place.run.cy, 465.5, tolY) && near(c.place.fs, 18.88, 0.05) && c.place.stateWeight === '200' && c.place.run.cx - c.place.run.w / 2 > 378 + 30,
+          `${n}: place "${c.place.text}" ${c.place.shown ? `at (${f1(c.place.run.cx)}, ${f1(c.place.run.cy)})u ${f1(c.place.fs)}u` : 'hidden'}, want on (522.2, 465.5) Inter 18.88, clear of the icon`);
+      }
+      ok(c.logo.ok && r4(c.logo.rect, [logo[0], logo[1], logo[2], logo[2]]) && c.logo.src === `assets/testimonials/logo-${e.id}.webp`, `${n}: logo at [${c.logo.rect.map(f1)}]u, want [${logo.join(', ')}]`);
     });
 
     // ---- the hero phone never touches a card: its lowest drawn pixel, with everything else hidden
