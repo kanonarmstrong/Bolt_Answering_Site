@@ -1,0 +1,135 @@
+/* AFMBP-2740 — the home page's testimonial band (Figma 3027:2394 desktop, 3033:2722 phone), between
+   the hero and the trust section: three photo cards in a row that holds each card 6s, then slides one
+   card left over 1s, looping 1-2-3-1 (testimonials.js adds the copies that close the loop and starts it
+   when the band is on screen). Each card is the 980x536 master card (3023:2279) scaled by its own
+   width: 1 Figma px = var(--u) = the card's width / 980. The hero phone never touches a card. */
+
+/* The hero fades to white at its bottom (Figma 3030:2719), so the band's background is white:
+   17% -> 100% white over 46px, then solid white for the hero's last 77px. Over the video, under the
+   hero's text, button and phone. Only on a page with the band (hero__bg is on the trade pages too). */
+.hero:has(+ .testimonials) .hero__bg::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 123px; pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.17) 0, #fff 46px);
+}
+
+.testimonials {
+  /* Card width: Figma's 811.79 of 1920 on a computer, 1632.72 of 1839 on a phone, at least 560px in
+     between. Gap: Figma's 59.2 of an 811.79 card (the phone's 119.08 of 1632.72 is the same share). */
+  --cw: max(42.28vw, min(560px, 88.78vw));
+  --gap: calc(var(--cw) * 0.07292);
+  --inset: max(11px, 0.9375vw);
+  --step: calc(var(--cw) + var(--gap));
+  --u: calc(var(--cw) / 980);       /* 1 Figma px of the card */
+  position: relative; z-index: 3;   /* over the hero (z 2): the phone's shadow passes under the cards */
+  /* The cards start Figma's 22px below the hero phone's lowest pixel: on a computer the phone hangs
+     87px below the hero (styles.css .hero__media img, -100px), so 109px. */
+  padding: 109px 0 0;
+  overflow: hidden; overflow: clip; /* the row runs off the page's right edge; clip: never a scroll box */
+  pointer-events: none;             /* the band's top sits over the phone; only the cards take taps */
+}
+/* Whole pixels where the browser can round: the row then stands still on whole pixels (sharp text in
+   every card's turn) and its copy of card 1 lands exactly where card 1 started. */
+@supports (width: round(1.5px, 1px)) {
+  .testimonials {
+    --cw: round(max(42.28vw, min(560px, 88.78vw)), 1px);
+    --gap: round(var(--cw) * 0.07292, 1px);
+    --inset: round(max(11px, 0.9375vw), 1px);
+  }
+}
+.testimonials__track {
+  display: flex; width: max-content; margin: 0; padding: 0 0 0 var(--inset); list-style: none;
+  animation: testimonials-slide 21s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+  animation-play-state: paused;     /* testimonials.js runs it while the band is on screen */
+}
+.testimonials.is-on .testimonials__track { animation-play-state: running; }
+.testimonials.is-on:hover .testimonials__track,
+.testimonials.is-on:focus-within .testimonials__track { animation-play-state: paused; }
+/* 0-6s card 1, 6-7s slide, 7-13s card 2, 13-14s slide, 14-20s card 3, 20-21s slide to the copy of
+   card 1, which looks exactly like the start. */
+@keyframes testimonials-slide {
+  0%, 28.5714% { transform: translateX(0); }
+  33.3333%, 61.9048% { transform: translateX(calc(-1 * var(--step))); }
+  66.6667%, 95.2381% { transform: translateX(calc(-2 * var(--step))); }
+  100% { transform: translateX(calc(-3 * var(--step))); }
+}
+/* Reduce Motion: the row never slides; it fades out, moves while unseen (step-end: no frame in between)
+   and fades back in. */
+@keyframes testimonials-fade {
+  0%, 28.5714% { transform: translateX(0); opacity: 1; }
+  30.9524% { transform: translateX(0); opacity: 0; animation-timing-function: step-end; }
+  30.9534% { transform: translateX(calc(-1 * var(--step))); opacity: 0; }
+  33.3333%, 61.9048% { transform: translateX(calc(-1 * var(--step))); opacity: 1; }
+  64.2857% { transform: translateX(calc(-1 * var(--step))); opacity: 0; animation-timing-function: step-end; }
+  64.2867% { transform: translateX(calc(-2 * var(--step))); opacity: 0; }
+  66.6667%, 95.2381% { transform: translateX(calc(-2 * var(--step))); opacity: 1; }
+  97.619% { transform: translateX(calc(-2 * var(--step))); opacity: 0; animation-timing-function: step-end; }
+  97.62% { transform: translateX(calc(-3 * var(--step))); opacity: 0; }
+  100% { transform: translateX(calc(-3 * var(--step))); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .testimonials__track { animation-name: testimonials-fade; animation-timing-function: linear; }
+}
+
+.tslide { flex: 0 0 var(--cw); margin-right: var(--gap); }
+.tcard {
+  position: relative; margin: 0; aspect-ratio: 980 / 536; overflow: hidden;
+  border-radius: calc(50 * var(--u)); color: #fff; font-family: var(--font); pointer-events: auto;
+}
+.tcard > * { position: absolute; z-index: 2; margin: 0; }
+.tcard > .tcard__photo { inset: 0; z-index: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; }
+.tcard::after { content: ""; position: absolute; inset: 0; z-index: 1; background: rgba(0, 0, 0, 0.49); }
+/* Quote: Inter 46.667/58.333 at 83% white, Figma's three lines centered on x 490.32 and y 252.5 (the
+   box is wider than Figma's 776.634 so a line a hair wider than Figma's still centers). */
+.tcard__quote {
+  left: calc(40.32 * var(--u)); width: calc(900 * var(--u)); top: calc(252.5 * var(--u));
+  transform: translateY(-50%); text-align: center; font-weight: 400; white-space: nowrap; /* Figma's lines */
+  font-size: calc(46.667 * var(--u)); line-height: calc(58.333 * var(--u)); color: rgba(255, 255, 255, 0.83);
+}
+.tcard__quote p { margin: 0; }
+.tcard__quote strong { font-weight: 600; }
+.tcard__quote .tcard__b7 { font-weight: 700; }
+/* Stars 105x21 at y 359, centered (Figma has them 15.5px left of center). */
+.tcard > .tcard__stars { left: calc(437.5 * var(--u)); top: calc(359 * var(--u)); width: calc(105 * var(--u)); height: calc(21 * var(--u)); max-width: none; }
+/* Name: Inter 28.67/58.333 centered on y 418.5; the trade in weight 200. */
+.tcard__by { left: 0; top: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
+.tcard__name {
+  position: absolute; left: 0; right: 0; top: calc(418.5 * var(--u)); transform: translateY(-50%);
+  text-align: center; white-space: nowrap; font-weight: 400;
+  font-size: calc(28.67 * var(--u)); line-height: calc(58.333 * var(--u));
+}
+.tcard__light { font-weight: 200; }
+/* Instagram icon 26x26 at (352, 452), a link with a tap area of at least 24px; the place centered on
+   x 522 and y 465.5, Inter 18.88/38.415, the state in weight 200 (its box wider than Figma's 212). */
+.tcard__ig {
+  position: absolute; left: calc(352 * var(--u)); top: calc(452 * var(--u));
+  width: calc(26 * var(--u)); height: calc(26 * var(--u)); pointer-events: auto; color: #fff;
+}
+.tcard__ig::before {
+  content: ""; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: max(24px, 100%); height: max(24px, 100%);
+}
+.tcard__ig img { width: 100%; height: 100%; max-width: none; }
+.tcard__ig:focus-visible { outline: 2px solid #fff; outline-offset: 3px; border-radius: 4px; }
+.tcard__place {
+  position: absolute; left: calc(392 * var(--u)); width: calc(260 * var(--u)); top: calc(465.5 * var(--u));
+  transform: translateY(-50%); text-align: center; white-space: nowrap; font-weight: 400;
+  font-size: calc(18.88 * var(--u)); line-height: calc(38.415 * var(--u));
+}
+/* Logo, bottom right, where each card's Figma copy puts it. */
+.tcard > .tcard__logo {
+  left: calc(var(--lx) * var(--u)); top: calc(var(--ly) * var(--u));
+  width: calc(var(--ls) * var(--u)); height: calc(var(--ls) * var(--u)); max-width: none; object-fit: cover;
+}
+.tcard--obie { --lx: 818.5; --ly: 402; --ls: 96.58; }
+.tcard--youngs { --lx: 822.1; --ly: 398.4; --ls: 95.37; }
+.tcard--jamie { --lx: 836.75; --ly: 403.2; --ls: 96.58; }
+
+/* The trust section's heading sits Figma's 57px under the cards on a 1920 screen (48px at most
+   widths: the trust section's own phone spacing). */
+.testimonials + .trust .section__head { padding-top: clamp(48px, 2.97vw, 57px); }
+
+/* Tablets and phones: the hero phone sits inside the hero, its lowest pixel 11px above the hero's
+   bottom, so the cards start 11px below the hero. */
+@media (max-width: 1024px) {
+  .testimonials { padding-top: 11px; }
+}

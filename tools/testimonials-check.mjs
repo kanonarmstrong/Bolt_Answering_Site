@@ -1,0 +1,391 @@
+// AFMBP-2740 — the home page's testimonial band (Figma: home 3027:2394, phone 3033:2722, master cards
+// 3023:2279 Obie / 3023:2280 Young's / 3024:2298 Jamie), between the hero and the trust section. At every
+// size in SIZES this proves:
+//   - the page: hero, then the band, then the trust section (top-level sections, the band named
+//     "testimonials" in section views); the page never scrolls sideways;
+//   - the owner's rule "the hero phone and the testimonial cards must not overlap": with the band, the
+//     hero's background and the phone's shadow hidden, the phone's lowest drawn pixel (the 3D phone or
+//     its image) is 18-30px above the cards (Figma's gap is 22), with the row at rest and mid-slide; the
+//     band stacks over the hero, so the phone's shadow passes under the cards;
+//   - the hero fade (Figma 3030:2719): white from 17% to solid over 46px, solid for the hero's last 77px,
+//     over the hero's background and under its phone; the band's background is white;
+//   - the row: Figma's card (980x536) at 811.79/1920 of the width on a computer, 1632.72/1839 on a phone,
+//     at least 560px between; the gap 7.292% of a card; the first card max(11px, 0.9375vw) from the left
+//     edge; at 1920 Figma's 812x444 cards at x 18 / 889 / 1760, at 390 the phone frame's 346x189 at 11 / 382;
+//   - each card, in Figma pixels of the card (u = card width / 980): photo under a 49% black overlay,
+//     the corners' radius 50; the quote in Inter 46.667/58.333 at 83% white on Figma's three lines,
+//     centered on x 490.32 and y 252.5, bold words at Figma's weights; stars 105x21 at y 359, centered
+//     (gold, Young's white as drawn); the name in Inter 28.67 on y 418.5, the trade in weight 200; the
+//     Instagram icon 26x26 at (352, 452), a link (at least a 24px target) to the pro's own page; the place
+//     on (522, 465.5) in Inter 18.88; the logo where each card's Figma copy has it;
+//   - copy word for word (Jamie's "lets", the owner's fix), the trust heading 48-57px under the cards
+//     (Figma's 57 at 1920);
+//   - the loop: a hidden copy of the three cards (aria-hidden, inert, never focusable) after them.
+// At FULL sizes it also drives the row's animation frame by frame (Element.getAnimations()):
+//   - it waits until the band is on screen (390x844 loads with the band below the fold), runs while it
+//     is, and stops while it isn't; hover or keyboard focus holds it; tabbing to a card's link shows
+//     that card;
+//   - each card holds 6s, then the row slides one card left over 1s, never backwards; after card 3 it
+//     slides to the copy of card 1, which looks exactly like the start (screenshots compared);
+//   - Reduce Motion: the row never slides, it fades out, moves while unseen and fades back in.
+// Run: node tools/testimonials-check.mjs [siteRoot]     SHOTS=<dir> saves the band per size.
+//      SIZES=1920x1080,390x844 runs only those.
+//      NC=figmagap | tabletgap | under | nofade | graybg | narrow | figmastars | goldyoungs | lets |
+//      quoteweight | iglink | trustgap | noloop | autostart | nohover | slidemotion
+//      — negative controls on the SERVED copy; each must FAIL.
+// Nothing leaves the machine: Chrome resolves no host but 127.0.0.1; every other request is answered locally.
+import { spawn } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { tmpdir } from 'node:os';
+import { extname, join, normalize } from 'node:path';
+import { inflateSync } from 'node:zlib';
+
+const ROOT = process.argv[2] ?? new URL('..', import.meta.url).pathname;
+const NC = process.env.NC || '';
+const SHOTS = process.env.SHOTS || '';
+const SIZES = (process.env.SIZES || '1920x1080,1600x900,1440x900,1366x768,1280x800,1100x800,1025x768,1024x768,900x1000,768x1024,600x900,430x932,390x844,360x740')
+  .split(',').map((s) => s.split('x').map(Number));
+const FULL = new Set(['1440x900', '390x844']);
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.json': 'application/json', '.woff2': 'font/woff2', '.glb': 'model/gltf-binary' };
+// Negative controls: [served file, text, replacement].
+const MUTATE = {
+  // The band at Figma's own place, 14px under the hero: on a computer the phone hangs 87px into it.
+  figmagap: ['testimonials.css', '  padding: 109px 0 0;', '  padding: 14px 0 0;'],
+  // Tablets and phones: the cards right under the hero, 11px from the phone.
+  tabletgap: ['testimonials.css', '  .testimonials { padding-top: 11px; }', '  .testimonials { padding-top: 0; }'],
+  // The band under the hero: the phone's shadow over the cards.
+  under: ['testimonials.css', '  position: relative; z-index: 3;', '  position: relative; z-index: 1;'],
+  // No fade at the hero's bottom.
+  nofade: ['testimonials.css', '.hero:has(+ .testimonials) .hero__bg::after {', '.hero:has(+ .testimonials) .hero__bg::nothing {'],
+  // The band on the hero's pale blue instead of white.
+  graybg: ['testimonials.css', '  overflow: hidden; overflow: clip;', '  overflow: hidden; overflow: clip; background: #f9fbff;'],
+  // Cards narrower than 560px on tablets.
+  narrow: ['testimonials.css', '--cw: round(max(42.28vw, min(560px, 88.78vw)), 1px);', '--cw: round(max(42.28vw, min(480px, 88.78vw)), 1px);'],
+  // The stars back at Figma's 15.5px left of center.
+  figmastars: ['testimonials.css', 'left: calc(437.5 * var(--u)); top: calc(359 * var(--u));', 'left: calc(422 * var(--u)); top: calc(359 * var(--u));'],
+  // Young's stars gold like the others (Figma draws them white).
+  goldyoungs: ['index.html', 'assets/testimonials/stars-5-white.svg', 'assets/reviews/stars-5.svg'],
+  // Jamie's quote back at Figma's "let's" (the owner: "fix lets").
+  lets: ['index.html', 'Bolt lets me pause', 'Bolt let&rsquo;s me pause'],
+  // "focus" and "not locked into a contract" at 600 like the other bold words.
+  quoteweight: ['testimonials.css', '.tcard__quote .tcard__b7 { font-weight: 700; }', '.tcard__quote .tcard__b7 { font-weight: 600; }'],
+  // Obie's link off by a character.
+  iglink: ['index.html', 'href="https://www.instagram.com/obieandsons/"', 'href="https://www.instagram.com/obieandsons"'],
+  // The trust heading at its old 90px under the cards.
+  trustgap: ['testimonials.css', '.testimonials + .trust .section__head { padding-top: clamp(48px, 2.97vw, 57px); }', ''],
+  // No copy of the cards: after card 3 the row slides into empty space.
+  noloop: ['testimonials.js', '    track.appendChild(c);', ''],
+  // The row runs from page load, on screen or not.
+  autostart: ['testimonials.css', '  animation-play-state: paused;     /* testimonials.js', '  animation-play-state: running;     /* testimonials.js'],
+  // Hover doesn't hold the row.
+  nohover: ['testimonials.css', '.testimonials.is-on:hover .testimonials__track,\n', ''],
+  // Reduce Motion slides like everyone else.
+  slidemotion: ['testimonials.css', '  .testimonials__track { animation-name: testimonials-fade;', '  .testimonials__track { animation-name: testimonials-slide;'],
+};
+if (NC) {
+  if (!MUTATE[NC]) throw new Error(`unknown NC "${NC}"; one of ${Object.keys(MUTATE).join(', ')}`);
+  if (!readFileSync(join(ROOT, MUTATE[NC][0]), 'utf8').includes(MUTATE[NC][1])) throw new Error(`NC ${NC}: its text is no longer in ${MUTATE[NC][0]}`);
+}
+
+// What each card says (Figma's master cards, line by line), and where each card's Figma copy puts its logo.
+const CARDS = [
+  { id: 'obie', lines: ['Bolt answered 10 calls last week', 'while I was on jobs. One turned', 'into a project worth $5,600.'],
+    bold: [['project worth $5,600', '600']], name: 'Obie & Sons', trade: 'General Contracting', stars: 'assets/reviews/stars-5.svg',
+    ig: 'https://www.instagram.com/obieandsons/', label: 'Obie & Sons General Contracting on Instagram', logo: [818.5, 402, 96.58] },
+  { id: 'youngs', lines: ['It’s like a receptionist in my pocket.', 'It sorts real leads from spam and', 'helps me focus.'],
+    bold: [['real leads', '600'], ['focus', '700']], name: 'Young’s', trade: 'Plumbing & Services', stars: 'assets/testimonials/stars-5-white.svg',
+    ig: 'https://www.instagram.com/youngs_plumbingservices/', label: 'Young’s Plumbing & Services on Instagram', logo: [822.1, 398.4, 95.37] },
+  { id: 'jamie', lines: ['I’m not locked into a contract and', 'Bolt lets me pause my account for', '30 days if work slows down'],
+    bold: [['not locked into a contract', '700']], name: 'Jamie Santiago', trade: 'Electric', stars: 'assets/reviews/stars-5.svg',
+    ig: 'https://www.instagram.com/papi_the_electrician/', label: 'Jamie Santiago Electric on Instagram', logo: [836.75, 403.2, 96.58] },
+];
+const HOLD = 6000, SLIDE = 1000, TURN = HOLD + SLIDE, LOOP = 3 * TURN;
+
+const PORT = 20000 + Math.floor(Math.random() * 10000), DBG = 30000 + Math.floor(Math.random() * 10000);
+const srv = createServer((req, res) => {
+  let f, body;
+  try {
+    const p = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)).replace(/^([.][.][/\\])+/, '');
+    f = join(ROOT, p);
+    if (statSync(f).isDirectory()) f = join(f, 'index.html');
+    body = readFileSync(f);
+  } catch { res.writeHead(404); res.end(); return; }
+  if (NC && f.endsWith(MUTATE[NC][0])) body = Buffer.from(body.toString('utf8').replace(MUTATE[NC][1], MUTATE[NC][2]));
+  res.writeHead(200, { 'content-type': TYPES[extname(f)] || 'application/octet-stream', 'cache-control': 'no-store' });
+  res.end(body);
+}).listen(PORT, '127.0.0.1');
+
+// A screenshot's pixels (PNG, 8-bit RGB or RGBA, not interlaced).
+function decodePng(buf) {
+  let i = 8, w = 0, h = 0, ct = 0; const idat = [];
+  while (i < buf.length) {
+    const len = buf.readUInt32BE(i), type = buf.toString('ascii', i + 4, i + 8), d = buf.subarray(i + 8, i + 8 + len);
+    i += 12 + len;
+    if (type === 'IHDR') { w = d.readUInt32BE(0); h = d.readUInt32BE(4); ct = d[9]; } else if (type === 'IDAT') idat.push(d);
+  }
+  const raw = inflateSync(Buffer.concat(idat)), bpp = ct === 6 ? 4 : 3, stride = w * bpp, px = Buffer.alloc(h * stride);
+  let p = 0;
+  for (let y = 0; y < h; y++) {
+    const f = raw[p++];
+    for (let x = 0; x < stride; x++) {
+      const a = x >= bpp ? px[y * stride + x - bpp] : 0, b = y ? px[(y - 1) * stride + x] : 0, c = x >= bpp && y ? px[(y - 1) * stride + x - bpp] : 0;
+      let v = raw[p++];
+      if (f === 1) v += a; else if (f === 2) v += b; else if (f === 3) v += (a + b) >> 1;
+      else if (f === 4) { const pa = Math.abs(b - c), pb = Math.abs(a - c), pc = Math.abs(a + b - 2 * c); v += pa <= pb && pa <= pc ? a : pb <= pc ? b : c; }
+      px[y * stride + x] = v & 255;
+    }
+  }
+  return { w, h, bpp, px, at: (x, y) => { const o = (y * w + x) * bpp; return [px[o], px[o + 1], px[o + 2]]; } };
+}
+
+const PROFILE = mkdtempSync(join(tmpdir(), 'cdp-2740-'));
+const chrome = spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', ['--headless=new', `--remote-debugging-port=${DBG}`, `--user-data-dir=${PROFILE}`, '--no-first-run', '--no-default-browser-check', '--hide-scrollbars', '--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1', '--use-angle=metal', 'about:blank'], { stdio: 'ignore' });
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+let bad = 0, good = 0;
+const ok = (c, m) => { if (c) good++; else { bad++; console.log(`  FAIL ${m}`); } };
+const near = (a, b, tol) => Math.abs(a - b) <= tol;
+const f1 = (v) => (Math.round(v * 10) / 10).toString();
+
+try {
+  let t = null;
+  for (let i = 0; i < 100 && !t; i++) { try { t = (await (await fetch(`http://127.0.0.1:${DBG}/json/list`)).json()).find((x) => x.type === 'page'); } catch {} if (!t) await sleep(150); }
+  const ws = new WebSocket(t.webSocketDebuggerUrl);
+  await new Promise((r) => ws.addEventListener('open', r, { once: true }));
+  let nextId = 1; const pending = new Map();
+  ws.addEventListener('message', (m) => { const d = JSON.parse(m.data); if (d.id && pending.has(d.id)) { const { res, rej } = pending.get(d.id); pending.delete(d.id); d.error ? rej(new Error(JSON.stringify(d.error))) : res(d.result); } });
+  const send = (method, params = {}) => new Promise((res, rej) => { const id = nextId++; pending.set(id, { res, rej }); ws.send(JSON.stringify({ id, method, params })); });
+  const ev = async (expr) => { const r = await send('Runtime.evaluate', { expression: expr, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw new Error(`page: ${r.exceptionDetails.exception?.description || r.exceptionDetails.text}`); return r.result.value; };
+  // The viewport as pixels, read in page coordinates.
+  const view = async () => { const sy = await ev('scrollY'); const png = Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64'); const im = decodePng(png); return { ...im, sy, png, doc: (x, y) => im.at(Math.round(x), Math.round(y - sy)) }; };
+  const diffRows = (A, B, y0, y1) => { let n = 0; for (let y = Math.max(0, Math.round(y0)); y < Math.min(A.h, Math.round(y1)); y++) for (let x = 0; x < A.w; x++) { const a = A.at(x, y), b = B.at(x, y); if (Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]) > 60) n++; } return n; };
+  const imagesIn = (sel) => ev(`Promise.all([...document.querySelectorAll('${sel}')].map((i) => i.complete && i.naturalWidth ? 0 : new Promise((r) => { i.onload = i.onerror = r; setTimeout(r, 5000); })))`);
+  const frames = () => ev('new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))');
+  await send('Page.enable'); await send('Runtime.enable');
+
+  // Page helpers: the row's animation, its offset, and the rects of things in Figma pixels of a card.
+  const HELPERS = `(() => {
+    const sec = document.querySelector('section.testimonials'), track = sec && sec.querySelector('.testimonials__track');
+    const anim = () => track && track.getAnimations()[0];
+    const tx = () => new DOMMatrixReadOnly(getComputedStyle(track).transform).m41;
+    const op = () => +getComputedStyle(track).opacity;
+    const rect = (e) => { const b = e.getBoundingClientRect(); return { x: b.left, y: b.top + scrollY, w: b.width, h: b.height, r: b.right, b: b.bottom + scrollY }; };
+    const textRun = (e) => { const g = document.createRange(); g.selectNodeContents(e); const rs = [...g.getClientRects()].filter((q) => q.width > 0);
+      return { x: Math.min(...rs.map((q) => q.left)), r: Math.max(...rs.map((q) => q.right)), y: Math.min(...rs.map((q) => q.top)) + scrollY, b: Math.max(...rs.map((q) => q.bottom)) + scrollY }; };
+    window.__t = { sec, track, anim, tx, op, rect, textRun };
+  })()`;
+
+  for (const [W, H] of SIZES) {
+    const key = `${W}x${H}`;
+    console.log(`${key}`);
+    await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }] });
+    await send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 1, mobile: W < 769 });
+    await send('Page.navigate', { url: `http://127.0.0.1:${PORT}/?bolt_qa=1&bolt_optout=1` });
+    await ev(`new Promise((r) => { const go = () => document.fonts.ready.then(() => setTimeout(r, 400)); document.readyState === 'complete' ? go() : addEventListener('load', go, { once: true }); })`);
+    // The 3D phone fades in over its first frame once ready; either draws the same phone.
+    await ev(`new Promise((r) => { const t0 = performance.now(); (function w() { const p = document.querySelector('.heroPhone'); if ((p && getComputedStyle(p).opacity === '1') || performance.now() - t0 > 6000) r(); else setTimeout(w, 100); })(); })`);
+    await ev(HELPERS);
+
+    // ---- the page around the band
+    const pg = await ev(`(() => {
+      const { sec } = __t;
+      const top = [...document.querySelectorAll('section[class]')].filter((s) => !s.parentElement.closest('section') && !s.closest('.demo-backdrop'));
+      const names = top.map((s) => String(s.className).split(/\\s+/)[0]);
+      const i = top.indexOf(sec);
+      const sw = document.documentElement.scrollWidth; sec.style.display = 'none'; const swWithout = document.documentElement.scrollWidth; sec.style.display = '';
+      return { names, prev: i > 0 ? names[i - 1] : null, next: names[i + 1] || null, sw, swWithout, cw: document.documentElement.clientWidth,
+        zBand: getComputedStyle(sec).zIndex, zHero: getComputedStyle(document.querySelector('.hero')).zIndex, bandBg: getComputedStyle(sec).backgroundColor, bodyBg: getComputedStyle(document.body).backgroundColor };
+    })()`);
+    ok(pg.prev === 'hero' && pg.next === 'trust', `${key}: the band sits between the hero and the trust section (sections: ${pg.names.join(', ')})`);
+    ok(new Set(pg.names).size === pg.names.length, `${key}: every top-level section has its own name for section views (${pg.names.join(', ')})`);
+    ok(pg.sw <= Math.max(pg.cw, pg.swWithout), `${key}: the band makes the page wider (${pg.sw}px with it, ${pg.swWithout}px without, the screen ${pg.cw}px)`);
+    ok(+pg.zBand > +pg.zHero, `${key}: the band stacks over the hero (z ${pg.zBand} vs ${pg.zHero}), so the phone's shadow passes under the cards`);
+    ok(pg.bandBg === 'rgba(0, 0, 0, 0)' && pg.bodyBg === 'rgb(255, 255, 255)', `${key}: the band shows the page's white (band ${pg.bandBg}, page ${pg.bodyBg})`);
+
+    // ---- the row and the cards, the row held at its start (the band on screen first: its images load)
+    await ev(`scrollTo(0, __t.sec.getBoundingClientRect().top + scrollY - 100)`); await sleep(300);
+    await imagesIn('section.testimonials img');
+    await ev(`(() => { const a = __t.anim(); if (a) { a.pause(); a.currentTime = 0; } })()`); await frames();
+    const g = await ev(`(() => {
+      const { sec, track, rect, textRun } = __t;
+      const slides = [...track.children];
+      const real = slides.slice(0, 3).map((li) => {
+        const c = li.querySelector('.tcard'), cr = rect(c), u = cr.w / 980, cs = getComputedStyle(c);
+        const rel = (e) => { const q = rect(e); return [(q.x - cr.x) / u, (q.y - cr.y) / u, q.w / u, q.h / u]; };
+        const run = (e) => { const q = textRun(e); return { cx: ((q.x + q.r) / 2 - cr.x) / u, cy: ((q.y + q.b) / 2 - cr.y) / u, w: (q.r - q.x) / u }; };
+        const quote = c.querySelector('.tcard__quote'), p = quote.querySelector('p'), qs = getComputedStyle(quote);
+        const lines = []; let cur = []; for (const n of p.childNodes) { if (n.nodeName === 'BR') { lines.push(cur); cur = []; } else cur.push(n); } lines.push(cur);
+        const lineRuns = lines.map((ns) => { const g = document.createRange(); g.setStartBefore(ns[0]); g.setEndAfter(ns[ns.length - 1]); const rs = [...g.getClientRects()].filter((q) => q.width > 0);
+          const x = Math.min(...rs.map((q) => q.left)), r = Math.max(...rs.map((q) => q.right)), y = Math.min(...rs.map((q) => q.top)) + scrollY, b = Math.max(...rs.map((q) => q.bottom)) + scrollY;
+          return { cx: ((x + r) / 2 - cr.x) / u, top: (y - cr.y) / u, bottom: (b - cr.y) / u, w: (r - x) / u }; });
+        const name = c.querySelector('.tcard__name'), ig = c.querySelector('.tcard__ig'), place = c.querySelector('.tcard__place');
+        const stars = c.querySelector('.tcard__stars'), logo = c.querySelector('.tcard__logo'), photo = c.querySelector('.tcard__photo');
+        const before = getComputedStyle(ig, '::before');
+        return {
+          card: cr, u, radius: parseFloat(cs.borderTopLeftRadius) / u, overlay: getComputedStyle(c, '::after').backgroundColor, hidden: li.getAttribute('aria-hidden'), inert: li.inert,
+          photo: { fit: getComputedStyle(photo).objectFit, rect: rel(photo), nat: photo.naturalWidth / photo.naturalHeight, ok: photo.complete && photo.naturalWidth > 0, alt: photo.alt },
+          quote: { text: lines.map((ns) => ns.map((n) => n.textContent).join('')), bold: [...p.querySelectorAll('strong')].map((s) => [s.textContent, getComputedStyle(s).fontWeight]),
+            fs: parseFloat(qs.fontSize) / u, lh: parseFloat(qs.lineHeight) / u, color: qs.color, weight: qs.fontWeight, family: qs.fontFamily, lines: lineRuns },
+          stars: { rect: rel(stars), src: stars.getAttribute('src'), alt: stars.alt, ok: stars.complete && stars.naturalWidth > 0 },
+          name: { text: name.firstChild.textContent.trim(), trade: name.querySelector('.tcard__light').textContent, run: run(name), fs: parseFloat(getComputedStyle(name).fontSize) / u,
+            weight: getComputedStyle(name).fontWeight, tradeWeight: getComputedStyle(name.querySelector('.tcard__light')).fontWeight, color: getComputedStyle(name).color },
+          ig: { rect: rel(ig), href: ig.getAttribute('href'), label: ig.getAttribute('aria-label'), target: ig.getAttribute('target'), tap: [parseFloat(before.width), parseFloat(before.height)],
+            icon: ig.querySelector('img').getAttribute('src'), iconOk: ig.querySelector('img').naturalWidth > 0, hit: (() => { const q = ig.getBoundingClientRect(); const e = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2); const cx = q.left + q.width / 2, cy = q.top + q.height / 2; return cx < 0 || cx > innerWidth || cy < 0 || cy > innerHeight ? 'off screen' : !!(e && ig.contains(e)); })() },
+          place: { text: place.textContent, run: run(place), fs: parseFloat(getComputedStyle(place).fontSize) / u, stateWeight: getComputedStyle(place.querySelector('.tcard__light')).fontWeight },
+          logo: { rect: rel(logo), ok: logo.complete && logo.naturalWidth > 0, src: logo.getAttribute('src') },
+        };
+      });
+      const clones = slides.slice(3).map((li, k) => ({ hidden: li.getAttribute('aria-hidden'), inert: li.inert, same: li.innerHTML.replace(/ tabindex="-1"/g, '') === slides[k].innerHTML,
+        tabbable: [...li.querySelectorAll('a')].some((a) => { a.focus(); const f = document.activeElement === a; a.blur(); return f; }) }));
+      const all = slides.map((li) => rect(li.querySelector('.tcard')));
+      const head = document.querySelector('.trust .section__head'), hs = getComputedStyle(head);
+      return { slides: slides.length, real, clones, all, band: rect(sec), hero: rect(document.querySelector('.hero')), headTop: rect(head).y + parseFloat(hs.paddingTop), vw: innerWidth };
+    })()`);
+    ok(g.slides === 6, `${key}: ${g.slides} cards in the row, want the 3 cards and their hidden copy (6)`);
+    ok(g.clones.length === 3 && g.clones.every((c) => c.hidden === 'true' && c.inert && c.same && !c.tabbable), `${key}: the copy of the cards is hidden from screen readers and the keyboard and matches them (${JSON.stringify(g.clones)})`);
+    // Whole pixels: the row stands still on whole pixels and the loop closes exactly.
+    const cw = Math.round(Math.max(0.4228 * W, Math.min(560, 0.8878 * W))), gap = Math.round(cw * 0.07292), inset = Math.round(Math.max(11, 0.009375 * W));
+    const c0 = g.all[0];
+    ok(near(c0.w, cw, 0.02) && near(c0.h, cw * 536 / 980, 0.5), `${key}: card ${f1(c0.w)}x${f1(c0.h)}, want ${cw}x${f1(cw * 536 / 980)}`);
+    ok(near(c0.x, inset, 0.02), `${key}: first card at x ${f1(c0.x)}, want ${inset}`);
+    ok(g.all.every((c, k) => near(c.x, inset + k * (cw + gap), 0.05) && near(c.y, c0.y, 0.5)), `${key}: cards ${gap}px apart in one row on whole pixels (x ${g.all.map((c) => f1(c.x)).join(', ')})`);
+    if (W === 1920) ok(near(c0.w, 812, 1) && near(c0.h, 444, 1) && [18, 889, 1760].every((x, k) => near(g.all[k].x, x, 1.5)), `${key}: Figma's 812x444 cards at x 18 / 889 / 1760 (have ${g.all.slice(0, 3).map((c) => f1(c.x)).join(' / ')})`);
+    if (W === 390) ok(near(c0.w, 346, 1) && near(c0.h, 189, 1) && near(g.all[0].x, 11, 1) && near(g.all[1].x, 382.7, 1.5), `${key}: the phone frame's 346x189 cards at x 11 / 382.7 (have ${f1(g.all[0].x)} / ${f1(g.all[1].x)})`);
+    const want = Math.min(57, Math.max(48, 0.0297 * W));
+    ok(near(g.headTop - (c0.y + c0.h), want, 1.5), `${key}: trust heading ${f1(g.headTop - (c0.y + c0.h))}px under the cards, want ${f1(want)}`);
+
+    g.real.forEach((c, k) => {
+      const e = CARDS[k], n = `${key} ${e.id}`, tolY = Math.max(2.5, 1.2 / c.u); // text centers: 1.2px at tiny sizes (glyph metrics round to whole pixels)
+      const r4 = (a, b, tol = 0.6) => a.every((v, i) => near(v, b[i], tol));
+      ok(near(c.radius, 50, 0.6) && c.overlay === 'rgba(0, 0, 0, 0.49)' && !c.hidden && !c.inert, `${n}: radius ${f1(c.radius)}u (50), overlay ${c.overlay} (49% black), not hidden`);
+      ok(c.photo.ok && c.photo.fit === 'cover' && r4(c.photo.rect, [0, 0, 980, 536]) && near(c.photo.nat, 980 / 536, 0.01) && c.photo.alt === '', `${n}: photo fills the card at Figma's crop (${JSON.stringify(c.photo)})`);
+      ok(JSON.stringify(c.quote.text) === JSON.stringify(e.lines), `${n}: quote lines ${JSON.stringify(c.quote.text)}, want ${JSON.stringify(e.lines)}`);
+      ok(JSON.stringify(c.quote.bold) === JSON.stringify(e.bold), `${n}: bold words ${JSON.stringify(c.quote.bold)}, want ${JSON.stringify(e.bold)}`);
+      ok(near(c.quote.fs, 46.667, 0.05) && near(c.quote.lh, 58.333, 0.05) && c.quote.color === 'rgba(255, 255, 255, 0.83)' && c.quote.weight === '400' && /^Inter\b/.test(c.quote.family),
+        `${n}: quote type ${f1(c.quote.fs)}/${f1(c.quote.lh)}u ${c.quote.weight} ${c.quote.color} ${c.quote.family.split(',')[0]}, want Inter 46.667/58.333 400 at 83% white`);
+      const ql = c.quote.lines;
+      ok(ql.length === 3 && ql.every((l) => near(l.cx, 490.32, 2)) && ql.every((l, i) => i === 0 || near(l.top - ql[i - 1].top, 58.333, 0.8)) && near((ql[0].top + ql[2].bottom) / 2, 252.5, 3) && ql.every((l) => l.w < 776.7),
+        `${n}: quote lines centered on (490.32, 252.5) at 58.333 apart, each inside Figma's 776.634 (lines ${ql.map((l) => `cx ${f1(l.cx)} top ${f1(l.top)} w ${f1(l.w)}`).join('; ')})`);
+      ok(c.stars.ok && r4(c.stars.rect, [437.5, 359, 105, 21]) && c.stars.src === e.stars && c.stars.alt === 'Rated 5 out of 5', `${n}: stars ${c.stars.src} at [${c.stars.rect.map(f1)}]u, want ${e.stars} centered at [437.5, 359, 105, 21]`);
+      ok(c.name.text === e.name && c.name.trade === e.trade && near(c.name.run.cx, 490, 2) && near(c.name.run.cy, 418.5, tolY) && near(c.name.fs, 28.67, 0.05) && c.name.weight === '400' && c.name.tradeWeight === '200' && c.name.color === 'rgb(255, 255, 255)',
+        `${n}: name "${c.name.text}" + "${c.name.trade}" at (${f1(c.name.run.cx)}, ${f1(c.name.run.cy)})u ${f1(c.name.fs)}u ${c.name.weight}/${c.name.tradeWeight}, want "${e.name}" + "${e.trade}" on (490, 418.5) Inter 28.67 400/200 white`);
+      ok(c.ig.href === e.ig && c.ig.label === e.label && c.ig.target === null && c.ig.iconOk && c.ig.icon === 'assets/testimonials/instagram.svg' && r4(c.ig.rect, [352, 452, 26, 26]) && c.ig.tap.every((v) => v >= 24) && c.ig.hit !== false,
+        `${n}: Instagram link ${c.ig.href} "${c.ig.label}" at [${c.ig.rect.map(f1)}]u, target ${c.ig.tap.map(f1).join('x')}px, on top: ${c.ig.hit}; want ${e.ig} "${e.label}" at [352, 452, 26, 26], at least 24x24`);
+      ok(c.place.text === 'Boston, Massachusetts' && near(c.place.run.cx, 522.2, 3) && near(c.place.run.cy, 465.5, tolY) && near(c.place.fs, 18.88, 0.05) && c.place.stateWeight === '200' && c.place.run.cx - c.place.run.w / 2 > 378 + 30,
+        `${n}: place "${c.place.text}" at (${f1(c.place.run.cx)}, ${f1(c.place.run.cy)})u ${f1(c.place.fs)}u, want on (522.2, 465.5) Inter 18.88, clear of the icon`);
+      ok(c.logo.ok && r4(c.logo.rect, [e.logo[0], e.logo[1], e.logo[2], e.logo[2]]) && c.logo.src === `assets/testimonials/logo-${e.id}.webp`, `${n}: logo at [${c.logo.rect.map(f1)}]u, want [${e.logo.join(', ')}]`);
+    });
+
+    // ---- the hero phone never touches a card: its lowest drawn pixel, with everything else hidden
+    const cardsTop = c0.y;
+    const box = await ev(`(() => { const rs = [document.querySelector('.hero__media img'), document.querySelector('.heroPhone')].filter(Boolean).map((e) => e.getBoundingClientRect()).filter((b) => b.width > 0);
+      return { x: Math.min(...rs.map((b) => b.left)), r: Math.max(...rs.map((b) => b.right)), y: Math.min(...rs.map((b) => b.top)) + scrollY }; })()`);
+    await ev(`(() => { const s = document.createElement('style'); s.id = '__scan'; s.textContent = 'section.testimonials, header, .floating-cta { visibility: hidden !important; } .hero__bg { display: none !important; } .hero__media img, .heroPhone { filter: none !important; }'; document.head.append(s); })()`);
+    const x0 = Math.max(0, Math.floor(box.x - 30)), x1 = Math.min(W, Math.ceil(box.r + 30)), y0 = Math.floor(box.y - 10), y1 = Math.ceil(cardsTop + 12);
+    await ev(`scrollTo(0, ${y0})`); await frames(); await sleep(150);
+    const img = await view();
+    let low = -1;
+    for (let y = Math.min(y1, img.sy + img.h - 1); y >= Math.max(y0, img.sy) && low < 0; y--) for (let x = x0; x < x1; x++) { const [r, gg, b] = img.doc(x, y); if (Math.min(r, gg, b) < 200) { low = y; break; } }
+    await ev(`document.getElementById('__scan').remove()`);
+    ok(low > 0 && near(cardsTop - low - 1, 22, 4), `${key}: the hero phone's lowest pixel at y ${low}, the cards from y ${f1(cardsTop)}: ${f1(cardsTop - low - 1)}px apart, want 18-26 (Figma 22)`);
+    // Mid-slide the cards only move sideways.
+    const mid = await ev(`(() => { const a = __t.anim(); const out = []; for (const t of [${HOLD + SLIDE / 2}, ${TURN + HOLD + SLIDE / 2}, ${2 * TURN + HOLD + SLIDE / 2}]) { a.currentTime = t; out.push([...__t.track.children].map((li) => li.querySelector('.tcard').getBoundingClientRect().top + scrollY)); } a.currentTime = 0; return out.flat(); })()`);
+    ok(mid.every((y) => near(y, cardsTop, 0.5)), `${key}: mid-slide the cards stay at y ${f1(cardsTop)} (have ${[...new Set(mid.map(f1))].join(', ')})`);
+
+    // ---- the fade and the white band (the blocked video hidden: the hero's own #f9fbff shows above the fade)
+    await ev(`(() => { const s = document.createElement('style'); s.id = '__fade'; s.textContent = '.hero__vidframe { visibility: hidden !important; } header, .floating-cta { visibility: hidden !important; } .hero__media img, .heroPhone { filter: none !important; }'; document.head.append(s); })()`);
+    const fade = await ev(`(() => { const s = getComputedStyle(document.querySelector('.hero__bg'), '::after'); return { content: s.content, h: s.height, bottom: s.bottom, img: s.backgroundImage, pos: s.position }; })()`);
+    ok(fade.pos === 'absolute' && fade.h === '123px' && fade.bottom === '0px' && /rgba\(255, 255, 255, 0\.17\) 0px, rgb\(255, 255, 255\) 46px/.test(fade.img), `${key}: hero fade ${JSON.stringify(fade)}, want 123px at the bottom, 17% white to white over 46px`);
+    const heroB = g.hero.b, fy0 = Math.max(0, Math.floor(heroB - 200));
+    await ev(`scrollTo(0, ${fy0})`); await frames(); await sleep(150);
+    const fimg = await view();
+    const px = (x, y) => fimg.doc(x, y);
+    const white = (p) => p.every((v) => v >= 254);
+    const solid = [heroB - 70, heroB - 30, heroB - 5].map((y) => px(3, y)), above = px(3, heroB - 190);
+    ok(solid.every(white) && !white(above), `${key}: the hero's last 77px white (${JSON.stringify(solid)}), its background above the fade not (${JSON.stringify(above)})`);
+    const bandPts = [[3, (c0.y + c0.y + c0.h) / 2], [c0.x + c0.w + gap / 2, c0.y + 10], [c0.x + c0.w + gap / 2, c0.y + c0.h - 10], [3, heroB + 3]].filter(([x]) => x < W);
+    ok(bandPts.every(([x, y]) => white(px(x, y))), `${key}: the band is white around the cards (${bandPts.map(([x, y]) => JSON.stringify(px(x, y))).join(' ')})`);
+    await ev(`document.getElementById('__fade').remove()`);
+    if (SHOTS) {
+      mkdirSync(SHOTS, { recursive: true });
+      const y = Math.max(0, Math.floor(g.hero.b - Math.min(H * 0.55, 420)));
+      await ev(`scrollTo(0, ${y})`); await frames(); await sleep(250);
+      const s = await send('Page.captureScreenshot', { format: 'png' });
+      writeFileSync(join(SHOTS, `band-${key}${NC ? `-NC-${NC}` : ''}.png`), Buffer.from(s.data, 'base64'));
+    }
+
+    if (!FULL.has(key)) continue;
+    // ---- the row's motion
+    await send('Page.navigate', { url: `http://127.0.0.1:${PORT}/?bolt_qa=1&bolt_optout=1` });
+    await ev(`new Promise((r) => { const go = () => document.fonts.ready.then(() => setTimeout(r, 1200)); document.readyState === 'complete' ? go() : addEventListener('load', go, { once: true }); })`);
+    await ev(HELPERS);
+    const s0 = await ev(`(() => { const a = __t.anim(), b = __t.sec.getBoundingClientRect(); return { seen: b.top < innerHeight && b.bottom > 0, on: __t.sec.classList.contains('is-on'), state: a && a.playState, t: a && a.currentTime, name: a && a.animationName }; })()`);
+    ok(s0.name === 'testimonials-slide', `${key}: the row's animation is ${s0.name}, want testimonials-slide`);
+    if (!s0.seen) ok(!s0.on && s0.state === 'paused' && s0.t === 0, `${key}: below the fold the row waits at its start (${JSON.stringify(s0)})`);
+    await ev(`scrollTo(0, __t.sec.getBoundingClientRect().top + scrollY - 120)`); await sleep(400);
+    const t1 = await ev('__t.anim().currentTime'); await sleep(1000);
+    const s1 = await ev(`({ on: __t.sec.classList.contains('is-on'), state: __t.anim().playState, t: __t.anim().currentTime })`);
+    ok(s1.on && s1.state === 'running' && s1.t - t1 > 700, `${key}: on screen the row runs (${JSON.stringify(s1)}, ${f1(s1.t - t1)}ms in a second)`);
+    const step = await ev(`(() => { const s = __t.track.children; return s[1].getBoundingClientRect().left - s[0].getBoundingClientRect().left; })()`);
+    // Hover holds it.
+    const cb = await ev(`(() => { const b = __t.track.children[0].getBoundingClientRect(); return { x: Math.max(5, b.left + 40), y: b.top + b.height / 2 }; })()`);
+    await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: cb.x, y: cb.y }); await sleep(150);
+    const h1 = await ev('__t.anim().currentTime'); await sleep(600);
+    const h2 = await ev(`({ t: __t.anim().currentTime, state: __t.anim().playState })`);
+    ok(h2.state === 'paused' && near(h2.t, h1, 1), `${key}: hovering a card holds the row (${JSON.stringify(h2)}, moved ${f1(h2.t - h1)}ms)`);
+    await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 2, y: 2 }); await sleep(300);
+    ok((await ev('__t.anim().playState')) === 'running', `${key}: the row runs again once the pointer leaves`);
+    // Tabbing to card 2's link shows card 2 and holds there; card 3 likewise.
+    for (const k of [1, 2]) {
+      const fk = await ev(`(() => { const a = __t.track.children[${k}].querySelector('.tcard__ig'); a.focus({ preventScroll: true }); return { focused: document.activeElement === a, t: __t.anim().currentTime, state: __t.anim().playState, tx: __t.tx() }; })()`);
+      ok(fk.focused && near(fk.t, k * TURN, 20) && fk.state === 'paused' && near(fk.tx, -k * step, 0.5), `${key}: focusing card ${k + 1}'s link shows card ${k + 1} and holds (${JSON.stringify(fk)}, want t ${k * TURN}, offset ${f1(-k * step)})`);
+    }
+    await ev('document.activeElement.blur()'); await sleep(100);
+    ok((await ev('__t.anim().playState')) === 'running', `${key}: the row runs again once focus leaves`);
+    // Off screen it stops (CSS only: before any script pause()).
+    await ev(`scrollTo(0, document.documentElement.scrollHeight)`); await sleep(400);
+    const off = await ev(`({ on: __t.sec.classList.contains('is-on'), state: __t.anim().playState })`);
+    ok(!off.on && off.state === 'paused', `${key}: scrolled away, the row stops (${JSON.stringify(off)})`);
+    await ev(`scrollTo(0, __t.sec.getBoundingClientRect().top + scrollY - 120)`); await sleep(300);
+    // Frame by frame over a loop.
+    const samples = await ev(`(() => { const a = __t.anim(), out = []; a.pause(); for (let t = 0; t <= ${LOOP}; t += 50) { a.currentTime = Math.min(t, ${LOOP} - 0.01); out.push([t, __t.tx(), __t.op()]); } a.currentTime = 0; return out; })()`);
+    const holdOk = samples.filter(([tt]) => tt % TURN <= HOLD && tt < LOOP).every(([tt, x]) => near(x, -Math.floor(tt / TURN) * step, 0.5));
+    ok(holdOk, `${key}: each card holds 6s at its place`);
+    const slides = samples.filter(([tt]) => tt % TURN > HOLD || tt === LOOP);
+    ok(slides.every(([tt, x]) => { const k = Math.floor((tt - 1) / TURN); return x < -k * step + 0.5 && x > -(k + 1) * step - 0.5; }), `${key}: each slide moves the row one card, never further`);
+    ok(samples.every(([, x], i) => i === 0 || x <= samples[i - 1][1] + 0.01), `${key}: the row never moves backwards within a loop`);
+    ok(near(samples[samples.length - 1][1], -3 * step, 0.5) && samples.every(([, , o]) => o === 1), `${key}: the loop ends one row of 3 cards on (${f1(samples[samples.length - 1][1])}, want ${f1(-3 * step)}), fully opaque throughout`);
+    const mids = samples.filter(([tt]) => tt % TURN === HOLD + SLIDE / 2).map(([, x], k) => (-x - k * step) / step);
+    ok(mids.every((m) => near(m, 0.5, 0.05)), `${key}: half way through each 1s slide the row is half way (${mids.map(f1).join(', ')})`);
+    // The seam: the end of the loop looks exactly like its start.
+    await imagesIn('section.testimonials img');
+    const bb = await ev(`(() => { const c = __t.track.children[0].getBoundingClientRect(); return { y: c.top, h: c.height }; })()`);
+    await ev(`__t.anim().currentTime = 0`); await frames(); await sleep(100);
+    const A = await view();
+    await ev(`__t.anim().currentTime = ${LOOP} - 0.01`); await frames(); await sleep(100);
+    const B = await view();
+    const d = diffRows(A, B, bb.y, bb.y + bb.h);
+    if (SHOTS) { writeFileSync(join(SHOTS, `seam-${key}-start.png`), A.png); writeFileSync(join(SHOTS, `seam-${key}-end.png`), B.png); }
+    ok(d <= W * bb.h * 0.002, `${key}: the loop's last frame differs from its first in ${d} pixels (the copy of the cards closes the loop)`);
+
+    // ---- Reduce Motion: no slide, a fade
+    await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+    await send('Page.navigate', { url: `http://127.0.0.1:${PORT}/?bolt_qa=1&bolt_optout=1` });
+    await ev(`new Promise((r) => { const go = () => document.fonts.ready.then(() => setTimeout(r, 800)); document.readyState === 'complete' ? go() : addEventListener('load', go, { once: true }); })`);
+    await ev(HELPERS);
+    const rm = await ev(`(() => { const a = __t.anim(), out = []; a.pause(); for (let t = 0; t <= ${LOOP}; t += 10) { a.currentTime = Math.min(t, ${LOOP} - 0.01); out.push([t, __t.tx(), __t.op()]); } a.currentTime = 0; return { name: a.animationName, out }; })()`);
+    const between = rm.out.filter(([, x]) => Math.abs(x / step - Math.round(x / step)) > 0.002);
+    const moves = rm.out.filter(([, x], i) => i > 0 && !near(x, rm.out[i - 1][1], 0.01));
+    ok(rm.name === 'testimonials-fade' && between.length === 0, `${key} reduced motion: the row only ever stands at a card (${rm.name}; ${between.length} frames between cards, e.g. ${JSON.stringify(between.slice(0, 3))})`);
+    ok(moves.length === 3 && moves.every(([tt]) => rm.out.find(([t2]) => t2 === tt - 10)[2] < 0.02), `${key} reduced motion: the row moves 3 times a loop, each while unseen (${JSON.stringify(moves.map(([tt]) => tt))})`);
+    ok(rm.out.filter(([tt]) => tt % TURN <= HOLD).every(([, , o]) => near(o, 1, 0.001)) && rm.out.some(([, , o]) => o < 0.02), `${key} reduced motion: each card holds fully shown, the swap fades out and in`);
+  }
+  ws.close();
+} catch (e) {
+  bad++; console.log(`  FAIL ${e.stack || e}`);
+} finally {
+  chrome.kill('SIGKILL'); srv.close();
+  await sleep(300); try { rmSync(PROFILE, { recursive: true, force: true }); } catch {}
+}
+console.log(`${good} passed, ${bad} failed${NC ? ` (NC=${NC})` : ''}`);
+process.exit(bad ? 1 : 0);
