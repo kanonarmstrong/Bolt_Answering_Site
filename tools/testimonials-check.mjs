@@ -6,10 +6,17 @@
 //   - the owner's rule "the hero phone and the testimonial cards must not overlap": with the band, the
 //     hero's background and the phone's shadow hidden, the phone's lowest drawn pixel (the 3D phone or
 //     its image) is 51-59px above the cards on a computer (the owner, AFMBP-2748: 2.5x Figma's 22) and
-//     18-26px on tablets and phones (Figma's 22), with the row at rest and mid-slide; the band stacks
-//     over the hero, so the phone's shadow passes under the cards;
+//     18-26px on tablets and phones (Figma's 22), with the row at rest and mid-slide; the cards stack
+//     over the hero, so the phone's shadow passes under them;
+//   - the band's background video (the owner, AFMBP-2749): Streamable v0xyx2, muted, no controls, first
+//     in the band and decorative (aria-hidden, tabindex -1, no title, no pointer events), lazy; its box is
+//     the band's box, whose height doesn't change (its top space + the cards), and the 16:9 frame covers
+//     it, its middle (where the video's wave runs) on the cards' middle (the owner: "wave behind the
+//     cards, vertically aligned with the middle of the cards"); it lies under the hero and the cards over it (the band is no
+//     layer of its own), and on a computer, where the phone hangs into the band, the phone draws over the
+//     video (the video's box painted a test colour around the phone's lowest pixel);
 //   - the hero fade (Figma 3030:2719): white from 17% to solid over 46px, solid for the hero's last 77px,
-//     over the hero's background and under its phone; the band's background is white;
+//     over the hero's background and under its phone; the band sits on the page's white (under its video);
 //   - the row: Figma's card (980x536) at 811.79/1920 of the width on a computer, 1632.72/1839 on a phone,
 //     at least 560px between; the gap 7.292% of a card; on a computer the first card (each card in its
 //     turn) starts under the left edge of the nav logo's 'b' (the owner, AFMBP-2748; within half a pixel:
@@ -47,7 +54,8 @@
 //      NC=figmagap | tabletgap | under | nofade | graybg | narrow | figmastars | goldyoungs | lets |
 //      quoteweight | iglink | trustgap | noloop | autostart | nohover | slidemotion | phonequote |
 //      phoneplace | phoneig | phonebreak | period | noperiod | oldgap | edge | logobox | oldpro |
-//      promarker | oldsierra | easy | strut | noclip
+//      promarker | oldsierra | easy | strut | noclip | overphone | bandz | novideo | snippet | unmuted |
+//      eager | bandcenter
 //      — negative controls on the SERVED copy; each must FAIL.
 // Nothing leaves the machine: Chrome resolves no host but 127.0.0.1; every other request is answered locally.
 import { spawn } from 'node:child_process';
@@ -67,9 +75,9 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/ja
 // Negative controls: [served file, text, replacement].
 const MUTATE = {
   // The band at Figma's own place, 14px under the hero: on a computer the phone hangs 87px into it.
-  figmagap: ['testimonials.css', '  padding: 142px 0 0;', '  padding: 14px 0 0;'],
+  figmagap: ['testimonials.css', '  --pt: 142px;', '  --pt: 14px;'],
   // On a computer the cards back at Figma's 22px under the phone (before the owner's 2.5x, AFMBP-2748).
-  oldgap: ['testimonials.css', '  padding: 142px 0 0;', '  padding: 109px 0 0;'],
+  oldgap: ['testimonials.css', '  --pt: 142px;', '  --pt: 109px;'],
   // On a computer the first card back at the page's edge (max(11px, 0.9375vw)), not under the logo's 'b'.
   edge: ['testimonials.css', '@media (min-width: 1025px) {', '@media (min-width: 99999px) {'],
   // Under the logo's box instead of its 'b' (the logo image has 23 of 793 columns before the 'b'): 2-3px off.
@@ -85,11 +93,25 @@ const MUTATE = {
   // "Easy. Simple." without its empty marker span: its line is shorter, so that card's text starts higher.
   strut: ['index.html', 'Easy. Simple.<span class="marker"></span>', 'Easy. Simple.'],
   // On a computer the row not cut at the 'b': the card that slid out shows at the left in every later turn.
-  noclip: ['testimonials.css', '    clip-path: inset(0 0 0 var(--inset));\n', ''],
+  noclip: ['testimonials.css', '  .testimonials__row { clip-path: inset(0 0 0 var(--inset)); }\n', ''],
+  // The band's video over the hero: it hides the bottom of the hero phone (AFMBP-2749).
+  overphone: ['testimonials.css', '.testimonials__bg { position: absolute; inset: 0; z-index: 1;', '.testimonials__bg { position: absolute; inset: 0; z-index: 4;'],
+  // The band a layer of its own over the hero again, as before the video: the video in it hides the phone's bottom.
+  bandz: ['testimonials.css', '  position: relative;               /* no z-index: its video', '  position: relative; z-index: 3;   /* no z-index: its video'],
+  // No background video.
+  novideo: ['index.html', '<iframe class="testimonials__vidframe" tabindex="-1" title="" allow="autoplay; fullscreen" loading="lazy" src="https://streamable.com/e/v0xyx2?autoplay=1&amp;muted=1&amp;nocontrols=1"></iframe>', ''],
+  // Streamable's own copy-paste embed as the owner sent it: a top-aligned 56.25% box, not cropped to the band, not muted.
+  snippet: ['index.html', '<iframe class="testimonials__vidframe" tabindex="-1" title="" allow="autoplay; fullscreen" loading="lazy" src="https://streamable.com/e/v0xyx2?autoplay=1&amp;muted=1&amp;nocontrols=1"></iframe>', '<div style="position:relative; width:100%; height:0px; padding-bottom:56.250%"><iframe allow="fullscreen;autoplay" allowfullscreen height="100%" src="https://streamable.com/e/v0xyx2?autoplay=1&nocontrols=1" width="100%" style="border:none; width:100%; height:100%; position:absolute; left:0px; top:0px; overflow:hidden;"></iframe></div>'],
+  // Not muted: browsers won't autoplay it.
+  unmuted: ['index.html', 'v0xyx2?autoplay=1&amp;muted=1&amp;nocontrols=1', 'v0xyx2?autoplay=1&amp;nocontrols=1'],
+  // The video centered on the band (its first build), not on the cards: the wave runs 71px above the cards' middle on a computer.
+  bandcenter: ['testimonials.css', 'top: calc(var(--pt) + var(--cw) * 268 / 980);', 'top: 50%;'],
+  // Loaded with the page, not as it nears the screen.
+  eager: ['index.html', ' loading="lazy" src="https://streamable.com/e/v0xyx2', ' src="https://streamable.com/e/v0xyx2'],
   // Tablets and phones: the cards right under the hero, 11px from the phone.
-  tabletgap: ['testimonials.css', '  .testimonials { padding-top: 11px; }', '  .testimonials { padding-top: 0; }'],
-  // The band under the hero: the phone's shadow over the cards.
-  under: ['testimonials.css', '  position: relative; z-index: 3;', '  position: relative; z-index: 1;'],
+  tabletgap: ['testimonials.css', '  .testimonials { --pt: 11px; }', '  .testimonials { --pt: 0px; }'],
+  // The cards under the hero: the phone's shadow over them.
+  under: ['testimonials.css', '.testimonials__row { position: relative; z-index: 3; }', '.testimonials__row { position: relative; z-index: 1; }'],
   // No fade at the hero's bottom.
   nofade: ['testimonials.css', '.hero:has(+ .testimonials) .hero__bg::after {', '.hero:has(+ .testimonials) .hero__bg::nothing {'],
   // The band on the hero's pale blue instead of white.
@@ -200,6 +222,8 @@ const LOGO_INK = (() => {
   for (let x = 0; x < w; x++) for (let y = 0; y < h; y++) if (px[(y * w + x) * 4 + 3] >= 128) return x / w;
   throw new Error(`${LOGO_FILE}: no ink`);
 })();
+// The band's background video (the owner, AFMBP-2749): their Streamable id, muted so it can autoplay (as the hero's).
+const BAND_VIDEO = 'https://streamable.com/e/v0xyx2?autoplay=1&muted=1&nocontrols=1';
 // The trust cards' words (the owner, AFMBP-2748).
 const TRUST = {
   titles: ['Grows your Business', 'Sound like a pro', 'Easy. Simple.'],
@@ -263,13 +287,18 @@ try {
       const i = top.indexOf(sec);
       const sw = document.documentElement.scrollWidth; sec.style.display = 'none'; const swWithout = document.documentElement.scrollWidth; sec.style.display = '';
       return { names, prev: i > 0 ? names[i - 1] : null, next: names[i + 1] || null, sw, swWithout, cw: document.documentElement.clientWidth,
-        zBand: getComputedStyle(sec).zIndex, zHero: getComputedStyle(document.querySelector('.hero')).zIndex, bandBg: getComputedStyle(sec).backgroundColor, bodyBg: getComputedStyle(document.body).backgroundColor };
+        zBand: getComputedStyle(sec).zIndex, bandClip: getComputedStyle(sec).clipPath, zHero: getComputedStyle(document.querySelector('.hero')).zIndex,
+        zRow: (() => { const e = sec.querySelector('.testimonials__row'); return e ? getComputedStyle(e).zIndex : null; })(),
+        zBg: (() => { const e = sec.querySelector('.testimonials__bg'); return e ? getComputedStyle(e).zIndex : null; })(),
+        bgBg: (() => { const e = sec.querySelector('.testimonials__bg'); return e ? getComputedStyle(e).backgroundColor : null; })(),
+        bandBg: getComputedStyle(sec).backgroundColor, bodyBg: getComputedStyle(document.body).backgroundColor };
     })()`);
     ok(pg.prev === 'hero' && pg.next === 'trust', `${key}: the band sits between the hero and the trust section (sections: ${pg.names.join(', ')})`);
     ok(new Set(pg.names).size === pg.names.length, `${key}: every top-level section has its own name for section views (${pg.names.join(', ')})`);
     ok(pg.sw <= Math.max(pg.cw, pg.swWithout), `${key}: the band makes the page wider (${pg.sw}px with it, ${pg.swWithout}px without, the screen ${pg.cw}px)`);
-    ok(+pg.zBand > +pg.zHero, `${key}: the band stacks over the hero (z ${pg.zBand} vs ${pg.zHero}), so the phone's shadow passes under the cards`);
-    ok(pg.bandBg === 'rgba(0, 0, 0, 0)' && pg.bodyBg === 'rgb(255, 255, 255)', `${key}: the band shows the page's white (band ${pg.bandBg}, page ${pg.bodyBg})`);
+    ok(pg.zBand === 'auto' && pg.bandClip === 'none' && +pg.zRow > +pg.zHero && +pg.zBg < +pg.zHero,
+      `${key}: the band is no layer of its own (z ${pg.zBand}, clip ${pg.bandClip}): its cards stack over the hero (z ${pg.zRow} vs ${pg.zHero}), so the phone's shadow passes under them, and its video under it (z ${pg.zBg})`);
+    ok(pg.bandBg === 'rgba(0, 0, 0, 0)' && pg.bgBg === 'rgba(0, 0, 0, 0)' && pg.bodyBg === 'rgb(255, 255, 255)', `${key}: the band and its video's box show the page's white until the video plays (band ${pg.bandBg}, video box ${pg.bgBg}, page ${pg.bodyBg})`);
 
     // ---- the row and the cards, the row held at its start (the band on screen first: its images load)
     await ev(`scrollTo(0, __t.sec.getBoundingClientRect().top + scrollY - 100)`); await sleep(300);
@@ -327,6 +356,26 @@ try {
     if (W === 390) ok(near(c0.w, 346, 1) && near(c0.h, 189, 1) && near(g.all[0].x, 11, 1) && near(g.all[1].x, 382.7, 1.5), `${key}: the phone frame's 346x189 cards at x 11 / 382.7 (have ${f1(g.all[0].x)} / ${f1(g.all[1].x)})`);
     const want = Math.min(57, Math.max(48, 0.0297 * W));
     ok(near(g.headTop - (c0.y + c0.h), want, 1.5), `${key}: trust heading ${f1(g.headTop - (c0.y + c0.h))}px under the cards, want ${f1(want)}`);
+    // ---- the band's background video (AFMBP-2749): Streamable v0xyx2, cropped to the band, whose height doesn't change
+    const vd = await ev(`(() => {
+      const { sec } = __t, bg = sec.querySelector('.testimonials__bg'), f = bg && bg.querySelector('iframe');
+      if (!bg || !f) return null;
+      const r = (e) => { const b = e.getBoundingClientRect(); return { x: b.left, y: b.top + scrollY, w: b.width, h: b.height }; };
+      return { first: sec.firstElementChild === bg, hidden: bg.getAttribute('aria-hidden'), frames: bg.querySelectorAll('iframe').length, src: f.getAttribute('src'),
+        cls: f.className, tab: f.getAttribute('tabindex'), title: f.getAttribute('title'), allow: f.getAttribute('allow'), loading: f.getAttribute('loading'),
+        pe: getComputedStyle(f).pointerEvents, band: r(sec), bg: r(bg), f: r(f), pad: parseFloat(getComputedStyle(sec).paddingTop) };
+    })()`);
+    ok(vd && vd.first && vd.hidden === 'true' && vd.frames === 1 && vd.src === BAND_VIDEO && vd.cls === 'testimonials__vidframe' && vd.tab === '-1' && vd.title === '' && /\bautoplay\b/.test(vd.allow) && vd.loading === 'lazy' && vd.pe === 'none',
+      `${key}: the band's background video ${JSON.stringify(vd && { first: vd.first, hidden: vd.hidden, frames: vd.frames, src: vd.src, tab: vd.tab, title: vd.title, allow: vd.allow, loading: vd.loading, pe: vd.pe })}, want ${BAND_VIDEO}, first in the band, decorative (aria-hidden, tabindex -1, empty title, no pointer events), lazy`);
+    if (vd) {
+      const same = (a, b) => ['x', 'y', 'w', 'h'].every((k) => near(a[k], b[k], 0.5));
+      ok(same(vd.bg, vd.band) && near(vd.pad, desk ? 142 : 11, 0.01) && near(vd.band.h, vd.pad + c0.h, 0.5),
+        `${key}: the video's box is the band's (${f1(vd.bg.w)}x${f1(vd.bg.h)} at y ${f1(vd.bg.y)}, the band ${f1(vd.band.w)}x${f1(vd.band.h)} at y ${f1(vd.band.y)}), as tall as before: its top space ${f1(vd.pad)}px + the cards ${f1(c0.h)}px`);
+      const mid = c0.y + c0.h / 2; // the cards' middle: the owner's place for the video's wave
+      ok(near(vd.f.w / vd.f.h, 16 / 9, 0.01) && vd.f.x <= vd.band.x + 0.5 && vd.f.x + vd.f.w >= vd.band.x + vd.band.w - 0.5 && vd.f.y <= vd.band.y + 0.5 && vd.f.y + vd.f.h >= vd.band.y + vd.band.h - 0.5
+        && near(vd.f.x + vd.f.w / 2, vd.band.x + vd.band.w / 2, 0.5) && near(vd.f.y + vd.f.h / 2, mid, 0.5),
+        `${key}: the 16:9 video (${f1(vd.f.w)}x${f1(vd.f.h)}) covers the band (${f1(vd.band.w)}x${f1(vd.band.h)}), its middle at y ${f1(vd.f.y + vd.f.h / 2)} on the cards' middle ${f1(mid)}: ${f1(vd.band.y - vd.f.y)}px cropped above the band, ${f1(vd.f.y + vd.f.h - vd.band.y - vd.band.h)}px below`);
+    }
     // The trust cards (AFMBP-2748). They slide in as they reach the screen (reveal.js): the row from offsets, the
     // text's place within its own card (which moves with it).
     const tc = await ev(`(() => {
@@ -386,12 +435,24 @@ try {
     await ev(`document.getElementById('__scan').remove()`);
     const wantGap = desk ? 55 : 22;
     ok(low > 0 && near(cardsTop - low - 1, wantGap, 4), `${key}: the hero phone's lowest pixel at y ${low}, the cards from y ${f1(cardsTop)}: ${f1(cardsTop - low - 1)}px apart, want ${wantGap - 4}-${wantGap + 4} (${desk ? "2.5x Figma's 22, AFMBP-2748" : 'Figma 22'})`);
+    // On a computer the phone hangs into the band: it draws over the band's video (AFMBP-2749). The video's box painted
+    // magenta, the video and the cards hidden: 2px above the phone's lowest pixel its dark frame shows, 4px below it the box.
+    if (desk && low > 0) {
+      await ev(`(() => { const s = document.createElement('style'); s.id = '__over'; s.textContent = '.testimonials__vidframe, .testimonials__row, header, .floating-cta { visibility: hidden !important; } .testimonials__bg { background: #ff00ff !important; } .hero__media img, .heroPhone { filter: none !important; }'; document.head.append(s); })()`);
+      await ev(`scrollTo(0, ${Math.max(0, low - Math.floor(H / 2))})`); await frames(); await sleep(150);
+      const im2 = await view();
+      const mag = (p) => p[0] > 230 && p[1] < 40 && p[2] > 230;
+      const line = (y) => { const out = []; for (let x = x0; x < x1; x++) out.push(im2.doc(x, y)); return out; };
+      const dark = line(low - 2).filter((p) => Math.min(...p) < 120 && !mag(p)).length, magBelow = line(low + 4).filter(mag).length;
+      ok(dark > 0 && magBelow > (x1 - x0) * 0.5, `${key}: the hero phone draws over the band's video: 2px above its lowest pixel ${dark} pixels of its dark frame, 4px below it ${magBelow} of ${x1 - x0} pixels the video's box`);
+      await ev(`document.getElementById('__over').remove()`);
+    }
     // Mid-slide the cards only move sideways.
     const mid = await ev(`(() => { const a = __t.anim(); const out = []; for (const t of [${HOLD + SLIDE / 2}, ${TURN + HOLD + SLIDE / 2}, ${2 * TURN + HOLD + SLIDE / 2}]) { a.currentTime = t; out.push([...__t.track.children].map((li) => li.querySelector('.tcard').getBoundingClientRect().top + scrollY)); } a.currentTime = 0; return out.flat(); })()`);
     ok(mid.every((y) => near(y, cardsTop, 0.5)), `${key}: mid-slide the cards stay at y ${f1(cardsTop)} (have ${[...new Set(mid.map(f1))].join(', ')})`);
 
     // ---- the fade and the white band (the blocked video hidden: the hero's own #f9fbff shows above the fade)
-    await ev(`(() => { const s = document.createElement('style'); s.id = '__fade'; s.textContent = '.hero__vidframe { visibility: hidden !important; } header, .floating-cta { visibility: hidden !important; } .hero__media img, .heroPhone { filter: none !important; }'; document.head.append(s); })()`);
+    await ev(`(() => { const s = document.createElement('style'); s.id = '__fade'; s.textContent = '.hero__vidframe, .testimonials__vidframe { visibility: hidden !important; } header, .floating-cta { visibility: hidden !important; } .hero__media img, .heroPhone { filter: none !important; }'; document.head.append(s); })()`);
     const fade = await ev(`(() => { const s = getComputedStyle(document.querySelector('.hero__bg'), '::after'); return { content: s.content, h: s.height, bottom: s.bottom, img: s.backgroundImage, pos: s.position }; })()`);
     ok(fade.pos === 'absolute' && fade.h === '123px' && fade.bottom === '0px' && /rgba\(255, 255, 255, 0\.17\) 0px, rgb\(255, 255, 255\) 46px/.test(fade.img), `${key}: hero fade ${JSON.stringify(fade)}, want 123px at the bottom, 17% white to white over 46px`);
     const heroB = g.hero.b, fy0 = Math.max(0, Math.floor(heroB - 200));
@@ -466,10 +527,12 @@ try {
     // The seam: the end of the loop looks exactly like its start.
     await imagesIn('section.testimonials img');
     const bb = await ev(`(() => { const c = __t.track.children[0].getBoundingClientRect(); return { y: c.top, h: c.height }; })()`);
+    await ev(`(() => { const s = document.createElement('style'); s.id = '__seam'; s.textContent = '.testimonials__vidframe { visibility: hidden !important; }'; document.head.append(s); })()`);
     await ev(`__t.anim().currentTime = 0`); await frames(); await sleep(100);
     const A = await view();
     await ev(`__t.anim().currentTime = ${LOOP} - 0.01`); await frames(); await sleep(100);
     const B = await view();
+    await ev(`document.getElementById('__seam').remove()`);
     const d = diffRows(A, B, bb.y, bb.y + bb.h);
     if (SHOTS) { writeFileSync(join(SHOTS, `seam-${key}-start.png`), A.png); writeFileSync(join(SHOTS, `seam-${key}-end.png`), B.png); }
     ok(d <= W * bb.h * 0.002, `${key}: the loop's last frame differs from its first in ${d} pixels (the copy of the cards closes the loop)`);

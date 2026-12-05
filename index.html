@@ -151,7 +151,7 @@
   <link rel="stylesheet" href="hiw-phone.css?v=10" />
   <link rel="stylesheet" href="hero-phone.css?v=4" />
   <link rel="stylesheet" href="review-carousel.css?v=14" />
-  <link rel="stylesheet" href="testimonials.css?v=3" />
+  <link rel="stylesheet" href="testimonials.css?v=4" />
   <noscript><style>.reviews .rq { animation-play-state: running !important; }</style></noscript>
   <!-- AFMBP-2113: fetch the 3D phone's code while the hero picture loads, at low
        priority so the picture (the page's largest paint) still goes first. -->
@@ -234,47 +234,54 @@
        cards in a row that slides one card left every 7s, the hero phone never touching a card.
        testimonials.css + testimonials.js (which adds the copies that close the loop). -->
   <section class="testimonials" id="testimonials" aria-label="Testimonials">
-    <ul class="testimonials__track" role="list">
-      <li class="tslide">
-        <figure class="tcard tcard--obie">
-          <img class="tcard__photo" src="assets/testimonials/obie-980.webp" width="980" height="536" alt="" loading="lazy" decoding="async" />
-          <blockquote class="tcard__quote"><p>Bolt answered 10 calls last week<br />while I was on jobs. One turned<br />into a <strong>project worth $5,600</strong>.</p></blockquote>
-          <img class="tcard__stars" src="assets/reviews/stars-5.svg" width="105" height="21" alt="Rated 5 out of 5" />
-          <figcaption class="tcard__by">
-            <span class="tcard__name">Obie &amp; Sons <span class="tcard__light">General Contracting</span></span>
-            <a class="tcard__ig" href="https://www.instagram.com/obieandsons/" aria-label="Obie &amp; Sons General Contracting on Instagram"><img src="assets/testimonials/instagram.svg" width="26" height="26" alt="" /></a>
-            <span class="tcard__place">Boston, <span class="tcard__light">Massachusetts</span></span>
-          </figcaption>
-          <img class="tcard__logo" src="assets/testimonials/logo-obie.webp" width="200" height="200" alt="" loading="lazy" decoding="async" />
-        </figure>
-      </li>
-      <li class="tslide">
-        <figure class="tcard tcard--youngs">
-          <img class="tcard__photo" src="assets/testimonials/youngs-820.webp" srcset="assets/testimonials/youngs-820.webp 820w, assets/testimonials/youngs-1640.webp 1640w" sizes="(max-width: 630px) 89vw, (max-width: 1324px) 560px, 43vw" width="820" height="448" alt="" loading="lazy" decoding="async" />
-          <blockquote class="tcard__quote"><p>It&rsquo;s like a receptionist in my pocket.<br />It sorts <strong>real leads</strong> from spam and<br />helps me <strong class="tcard__b7">focus</strong>.</p></blockquote>
-          <img class="tcard__stars" src="assets/testimonials/stars-5-white.svg" width="105" height="21" alt="Rated 5 out of 5" />
-          <figcaption class="tcard__by">
-            <span class="tcard__name">Young&rsquo;s <span class="tcard__light">Plumbing &amp; Services</span></span>
-            <a class="tcard__ig" href="https://www.instagram.com/youngs_plumbingservices/" aria-label="Young&rsquo;s Plumbing &amp; Services on Instagram"><img src="assets/testimonials/instagram.svg" width="26" height="26" alt="" /></a>
-            <span class="tcard__place">Boston, <span class="tcard__light">Massachusetts</span></span>
-          </figcaption>
-          <img class="tcard__logo" src="assets/testimonials/logo-youngs.webp" width="200" height="200" alt="" loading="lazy" decoding="async" />
-        </figure>
-      </li>
-      <li class="tslide">
-        <figure class="tcard tcard--jamie">
-          <img class="tcard__photo" src="assets/testimonials/jamie-820.webp" srcset="assets/testimonials/jamie-820.webp 820w, assets/testimonials/jamie-1640.webp 1640w" sizes="(max-width: 630px) 89vw, (max-width: 1324px) 560px, 43vw" width="820" height="448" alt="" loading="lazy" decoding="async" />
-          <blockquote class="tcard__quote"><p>I&rsquo;m <strong class="tcard__b7">not locked into a contract</strong> and<br />Bolt lets me pause my account for<br />30 days if work slows down<span class="tcard__phone">.</span></p></blockquote>
-          <img class="tcard__stars" src="assets/reviews/stars-5.svg" width="105" height="21" alt="Rated 5 out of 5" />
-          <figcaption class="tcard__by">
-            <span class="tcard__name">Jamie Santiago <span class="tcard__light">Electric</span></span>
-            <a class="tcard__ig" href="https://www.instagram.com/papi_the_electrician/" aria-label="Jamie Santiago Electric on Instagram"><img src="assets/testimonials/instagram.svg" width="26" height="26" alt="" /></a>
-            <span class="tcard__place">Boston, <span class="tcard__light">Massachusetts</span></span>
-          </figcaption>
-          <img class="tcard__logo" src="assets/testimonials/logo-jamie.webp" width="200" height="200" alt="" loading="lazy" decoding="async" />
-        </figure>
-      </li>
-    </ul>
+    <!-- AFMBP-2749 (owner): the band's background video (Streamable v0xyx2), cropped to the band's height and
+         built like the hero's: muted so it can autoplay, decorative, loaded as it nears the screen. -->
+    <div class="testimonials__bg" aria-hidden="true">
+      <iframe class="testimonials__vidframe" tabindex="-1" title="" allow="autoplay; fullscreen" loading="lazy" src="https://streamable.com/e/v0xyx2?autoplay=1&amp;muted=1&amp;nocontrols=1"></iframe>
+    </div>
+    <div class="testimonials__row">
+      <ul class="testimonials__track" role="list">
+        <li class="tslide">
+          <figure class="tcard tcard--obie">
+            <img class="tcard__photo" src="assets/testimonials/obie-980.webp" width="980" height="536" alt="" loading="lazy" decoding="async" />
+            <blockquote class="tcard__quote"><p>Bolt answered 10 calls last week<br />while I was on jobs. One turned<br />into a <strong>project worth $5,600</strong>.</p></blockquote>
+            <img class="tcard__stars" src="assets/reviews/stars-5.svg" width="105" height="21" alt="Rated 5 out of 5" />
+            <figcaption class="tcard__by">
+              <span class="tcard__name">Obie &amp; Sons <span class="tcard__light">General Contracting</span></span>
+              <a class="tcard__ig" href="https://www.instagram.com/obieandsons/" aria-label="Obie &amp; Sons General Contracting on Instagram"><img src="assets/testimonials/instagram.svg" width="26" height="26" alt="" /></a>
+              <span class="tcard__place">Boston, <span class="tcard__light">Massachusetts</span></span>
+            </figcaption>
+            <img class="tcard__logo" src="assets/testimonials/logo-obie.webp" width="200" height="200" alt="" loading="lazy" decoding="async" />
+          </figure>
+        </li>
+        <li class="tslide">
+          <figure class="tcard tcard--youngs">
+            <img class="tcard__photo" src="assets/testimonials/youngs-820.webp" srcset="assets/testimonials/youngs-820.webp 820w, assets/testimonials/youngs-1640.webp 1640w" sizes="(max-width: 630px) 89vw, (max-width: 1324px) 560px, 43vw" width="820" height="448" alt="" loading="lazy" decoding="async" />
+            <blockquote class="tcard__quote"><p>It&rsquo;s like a receptionist in my pocket.<br />It sorts <strong>real leads</strong> from spam and<br />helps me <strong class="tcard__b7">focus</strong>.</p></blockquote>
+            <img class="tcard__stars" src="assets/testimonials/stars-5-white.svg" width="105" height="21" alt="Rated 5 out of 5" />
+            <figcaption class="tcard__by">
+              <span class="tcard__name">Young&rsquo;s <span class="tcard__light">Plumbing &amp; Services</span></span>
+              <a class="tcard__ig" href="https://www.instagram.com/youngs_plumbingservices/" aria-label="Young&rsquo;s Plumbing &amp; Services on Instagram"><img src="assets/testimonials/instagram.svg" width="26" height="26" alt="" /></a>
+              <span class="tcard__place">Boston, <span class="tcard__light">Massachusetts</span></span>
+            </figcaption>
+            <img class="tcard__logo" src="assets/testimonials/logo-youngs.webp" width="200" height="200" alt="" loading="lazy" decoding="async" />
+          </figure>
+        </li>
+        <li class="tslide">
+          <figure class="tcard tcard--jamie">
+            <img class="tcard__photo" src="assets/testimonials/jamie-820.webp" srcset="assets/testimonials/jamie-820.webp 820w, assets/testimonials/jamie-1640.webp 1640w" sizes="(max-width: 630px) 89vw, (max-width: 1324px) 560px, 43vw" width="820" height="448" alt="" loading="lazy" decoding="async" />
+            <blockquote class="tcard__quote"><p>I&rsquo;m <strong class="tcard__b7">not locked into a contract</strong> and<br />Bolt lets me pause my account for<br />30 days if work slows down<span class="tcard__phone">.</span></p></blockquote>
+            <img class="tcard__stars" src="assets/reviews/stars-5.svg" width="105" height="21" alt="Rated 5 out of 5" />
+            <figcaption class="tcard__by">
+              <span class="tcard__name">Jamie Santiago <span class="tcard__light">Electric</span></span>
+              <a class="tcard__ig" href="https://www.instagram.com/papi_the_electrician/" aria-label="Jamie Santiago Electric on Instagram"><img src="assets/testimonials/instagram.svg" width="26" height="26" alt="" /></a>
+              <span class="tcard__place">Boston, <span class="tcard__light">Massachusetts</span></span>
+            </figcaption>
+            <img class="tcard__logo" src="assets/testimonials/logo-jamie.webp" width="200" height="200" alt="" loading="lazy" decoding="async" />
+          </figure>
+        </li>
+      </ul>
+    </div>
   </section>
 
   <!-- ===================== TRUST ===================== -->
