@@ -40,6 +40,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>About Bolt Answering — Never miss a job again</title>
   <meta name="description" content="Bolt Answering is an AI phone answering service for solo tradespeople. It answers every call, books jobs and follows up. Start a 30-day free trial." />
+  <!-- AFMBP-2744 (owner 12-05): this page is hidden. No menu links here, and noindex keeps it out of
+       search results, sitemap.xml and llms.txt. To bring it back: delete these lines, put the About
+       item back after Home in every menu, and flip the About checks in tools/brand-entity-check.mjs. -->
+  <meta name="robots" content="noindex" />
   <link rel="canonical" href="https://www.boltanswering.com/about/" />
   <meta name="application-name" content="Bolt Answering" />
   <meta property="og:type" content="website" />
@@ -96,7 +100,6 @@
       <nav class="nav__menu" id="navMenu">
         <ul class="nav__links">
           <li><a href="/">Home</a></li>
-          <li><a href="/about/" aria-current="page">About</a></li>
           <li style="display:none"><a href="/#how">How it works</a></li><!-- under construction -->
           <li class="nav__dropdown">
             <a href="#" class="nav__dropdown-trigger">Trades <svg width="10" height="6" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg></a>

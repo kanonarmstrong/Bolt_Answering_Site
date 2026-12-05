@@ -181,7 +181,9 @@ export function llmsTxt({ posts, pages, pricing = null }) {
     '',
     '## Product',
     `- [Home](${abs('/')}): what Bolt Answering does, a live demo call, pricing and sign-up`,
-    `- [About](${abs('/about/')}): who it is for, what it does on every call, and how it is different`,
+    // The About page is listed only while it is indexable: hidden with noindex (AFMBP-2744), it drops out
+    // of llms.txt the same way it drops out of the sitemap.
+    ...(pages.some((p) => p.path === '/about/') ? [`- [About](${abs('/about/')}): who it is for, what it does on every call, and how it is different`] : []),
     ...trade.map((p) => `- [${TRADE_NAMES[p.path] || p.path}](${abs(p.path)}): Bolt Answering for ${TRADE_PEOPLE[p.path] || 'trades pros'}`),
     `- [Pricing](${abs('/#pricing')}): the current price, trial length and what is included`,
     '',

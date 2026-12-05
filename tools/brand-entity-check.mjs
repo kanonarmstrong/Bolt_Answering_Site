@@ -17,12 +17,17 @@
 //     H1 and show a baked image, so its alt text opens with the same words;
 // the footers (home + trades): the owner's "© 2026 hlpr inc." (unchanged), and the
 //   Facebook and Instagram icons link to the same two profiles as sameAs;
+// the hidden About page (AFMBP-2744, owner 12-05: "Hide the About page and link on Desktop and Mobile"):
+//   - no page links /about/ (desktop and the phone menu are one list; the footer lost About in AFMBP-2692), and
+//     every menu still opens with Home; in file mode the blog pages too (they copy the support page's menu);
+//   - /about/ is still served, with noindex, so it stays out of search, sitemap.xml and llms.txt; its copy is
+//     unchanged (the checks below keep it intact for when the owner brings it back);
 // privacy and terms name the company "hlpr inc."; styles.css hides .sr-only text (1px, clipped, out of flow); llms.txt opens "# Bolt Answering" and says we are
 // independent; the blog generator names the site "Bolt Answering" (and, live, every blog page in the sitemap does).
 // Run: node tools/brand-entity-check.mjs [siteRoot]
 //      BASE=https://www.boltanswering.com node tools/brand-entity-check.mjs     the same checks on the live site
-//      NC=canonical|sitename|title|ogdesc|rating|offer|sameas|social|srspan|mobilealt|srcss|footer|lead|legal|llms|aboutnav|aboutdup|aboutart|aboutfooter|abouth1|aboutcopy|aboutld|sitemap   negative controls on
-//      the copy read (file or live); each must FAIL.
+//      NC=canonical|sitename|title|ogdesc|rating|offer|sameas|social|srspan|mobilealt|srcss|footer|lead|legal|llms|aboutnav|aboutblog|aboutindex|aboutart|aboutfooter|abouth1|aboutcopy|aboutld|sitemap|aboutllms|aboutseo
+//      negative controls on the copy read (file or live; aboutblog and aboutseo are file-only); each must FAIL.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import vm from 'node:vm';
@@ -49,14 +54,20 @@ async function text(path) {
   if (r.status !== 200) throw new Error(`${BASE}/${path}: HTTP ${r.status}`);
   return r.text();
 }
+// Served but kept out of the sitemap with noindex (AFMBP-2744), so live mode checks them by name.
+const HIDDEN = ['about/index.html'];
+// Any <a> to the About page: relative or absolute, with or without the slash, a query or a fragment (the
+// page's own canonical <link> is not a link a visitor can follow).
+const ABOUT_HREF = /<a\b[^>]*\shref="(?:https?:\/\/(?:www\.)?boltanswering\.com)?\/about\/?(?:[?#][^"]*)?"/g;
 const urlPath = (page) => (page === 'index.html' ? '/' : page.endsWith('/index.html') ? `/${page.slice(0, -'index.html'.length)}` : `/${page}`);
 
 async function listPages() {
   if (BASE) {
     const sm = await text('sitemap.xml');
-    return [...sm.matchAll(/<loc>https:\/\/www\.boltanswering\.com(\/[^<]*)<\/loc>/g)]
+    const listed = [...sm.matchAll(/<loc>https:\/\/www\.boltanswering\.com(\/[^<]*)<\/loc>/g)]
       .map((m) => m[1]).filter((p) => !p.startsWith('/blog/'))
       .map((p) => (p === '/' ? 'index.html' : p.endsWith('/') ? `${p.slice(1)}index.html` : p.slice(1)));
+    return [...listed, ...HIDDEN.filter((p) => !listed.includes(p))];
   }
   const skip = new Set(['blog', 'tools', 'vendor', 'node_modules', 'assets']);
   const out = [];
@@ -85,14 +96,17 @@ function mutate(file, s) {
   if (NC === 'mobilealt' && file === 'general-contractor.html') return swap('alt="Bolt Answering for General Contractors: ', 'alt="');
   if (NC === 'social' && file === 'electrical.html') return swap('<a href="https://www.instagram.com/boltanswering/" class="footer__icon"', '<a href="#" class="footer__icon"');
   if (NC === 'legal' && file === 'terms/index.html') return swap('refers to hlpr inc., 9180', 'refers to hlpr, 9180');
-  if (NC === 'aboutdup' && file === 'about/index.html') return swap('<li><a href="/about/" aria-current="page">About</a></li>', '<li><a href="/about/" aria-current="page">About</a></li><li><a href="/about/">About</a></li>');
+  if (NC === 'aboutblog' && file === 'blog/index.html') return swap('<li><a href="/">Home</a></li>', '<li><a href="/">Home</a></li>\n          <li><a href="/about/">About</a></li>');
+  if (NC === 'aboutindex' && file === 'about/index.html') return swap('  <meta name="robots" content="noindex" />\n', '');
   if (NC === 'aboutart' && file === 'about/index.html') return swap('<div class="about__body">', '<div class="about__body">\n        <img class="about__art" src="/assets/about/bearded-man.webp" alt="" />');
-  if (NC === 'aboutnav' && file === 'support/index.html') return swap('<li><a href="/about/">About</a></li>', '');
+  if (NC === 'aboutnav' && file === 'support/index.html') return swap('<li><a href="/">Home</a></li>', '<li><a href="/">Home</a></li>\n          <li><a href="/about/">About</a></li>');
   if (NC === 'aboutfooter' && file === 'hvac.html') return swap('<a href="#top">Back to Top</a>', '<a href="#top">Back to Top</a>\n      <a href="/about/">About</a>');
   if (NC === 'abouth1' && file === 'about/index.html') return swap('<span class="sr-only">About Bolt Answering</span>', '');
   if (NC === 'aboutcopy' && file === 'about/index.html') return swap('Bolt makes sure that call reaches you.', 'Bolt Answering makes sure that call reaches you.');
   if (NC === 'aboutld' && file === 'about/index.html') return swap('"@id": "https://www.boltanswering.com/#organization"', '"@id": "https://www.boltanswering.com/#org"');
-  if (NC === 'sitemap' && file === 'sitemap.xml') return swap('  <url><loc>https://www.boltanswering.com/about/</loc></url>\n', '');
+  if (NC === 'sitemap' && file === 'sitemap.xml') return swap('  <url><loc>https://www.boltanswering.com/</loc></url>\n', '  <url><loc>https://www.boltanswering.com/</loc></url>\n  <url><loc>https://www.boltanswering.com/about/</loc></url>\n');
+  if (NC === 'aboutllms' && file === 'llms.txt') return re(/(\n- \[Home\]\([^\n]*\n)/, '$1- [About](https://www.boltanswering.com/about/): who it is for, what it does on every call, and how it is different\n');
+  if (NC === 'aboutseo' && file === 'tools/blog/lib/seo.mjs') return swap("...(pages.some((p) => p.path === '/about/') ? [", '...(true ? [');
   if (NC === 'srspan' && file === 'plumbing.html') return swap('<span class="sr-only">Bolt Answering for Plumbers: </span>', '');
   if (NC === 'srcss' && file === 'styles.css') return re(/\n\.sr-only\{[^}]*\}/, '');
   if (NC === 'footer' && file === 'hvac.html') return swap(FOOTER, '<p class="footer__copy">&copy; 2026 Bolt Answering &middot; hlpr inc.</p>');
@@ -207,11 +221,14 @@ for (const page of pages) {
     }
   }
 
-  check(`${page}: one About link, in the nav; the footer has none (AFMBP-2692, owner 11-24)`, () =>
-    assert.equal((html.match(/href="\/about\/"/g) || []).length, html.includes('class="nav__links"') ? 1 : 0));
-  if (html.includes('class="nav__links"')) {
-    check(`${page}: the nav links to /about/ right after Home`, () =>
-      assert.match(html, /<li><a href="(?:#top|index\.html|\/)">Home<\/a><\/li>\s*<li><a href="\/about\/"( aria-current="page")?>About<\/a><\/li>/));
+  check(`${page}: no link to the hidden About page, in the menu or anywhere else (AFMBP-2744)`, () =>
+    assert.deepEqual(html.match(ABOUT_HREF) || [], []));
+  const header = (html.match(/<header class="nav"[\s\S]*?<\/header>/) || [])[0];
+  if (header) {
+    check(`${page}: the menu (desktop and phone are one list) opens with Home and has no About item`, () => {
+      assert.match(header, /<ul class="nav__links">\s*<li><a href="(?:#top|index\.html|\/)">Home<\/a><\/li>/);
+      assert.doesNotMatch(header, />\s*About\s*</);
+    });
   }
   if (page === 'about/index.html') {
     check('about: title "About Bolt Answering — Never miss a job again"', () => assert.equal(title, 'About Bolt Answering — Never miss a job again'));
@@ -228,7 +245,8 @@ for (const page of pages) {
     });
     check('about: no watermark drawings (owner removed them from the node, 11-13)', () =>
       assert.doesNotMatch(html, /assets\/about\/|about__art/));
-    check('about: the nav marks About as the current page (the footer has no About link since AFMBP-2692)', () => assert.equal((html.match(/<a href="\/about\/" aria-current="page">About<\/a>/g) || []).length, 1));
+    check('about: hidden with noindex, so search engines drop it and the blog build leaves it out of sitemap.xml and llms.txt (AFMBP-2744)', () =>
+      assert.equal((head.match(/<meta name="robots" content="noindex" \/>/g) || []).length, 1));
     check('about: the owner\'s node copy, verbatim (first paragraph; 6 + 5 list items; the trial length follows pricing.js)', () => {
       assert.ok(html.includes('<p class="about__p--5">When the heat goes out or a pipe bursts, a family calls you. Bolt makes sure that call reaches you.</p>'));
       assert.deepEqual([...html.matchAll(/<ol class="about__list[^"]*">([\s\S]*?)<\/ol>/g)].map((m) => (m[1].match(/<li>/g) || []).length), [6, 5]);
@@ -266,10 +284,10 @@ check('styles.css: .sr-only takes no space and paints nothing', () => {
 });
 
 const sitemap = await read('sitemap.xml');
-check('sitemap.xml lists /about/ (the blog build adds every indexable page; this line is the same)', () =>
-  assert.ok(sitemap.includes('<url><loc>https://www.boltanswering.com/about/</loc></url>')));
+check('sitemap.xml leaves out the hidden About page (the blog build skips noindex pages; AFMBP-2744)', () =>
+  assert.doesNotMatch(sitemap, /boltanswering\.com\/about\//));
 const llms = await read('llms.txt');
-check('llms.txt lists the About page', () => assert.match(llms, /\n- \[About\]\(https:\/\/www\.boltanswering\.com\/about\/\)(: [^\n]+)?\n/));
+check('llms.txt doesn\'t point AI assistants at the hidden About page (AFMBP-2744)', () => assert.doesNotMatch(llms, /boltanswering\.com\/about\//));
 check('llms.txt opens "# Bolt Answering" and says we are independent', () => {
   assert.ok(llms.startsWith('# Bolt Answering\n'));
   assert.ok(llms.includes(INDEPENDENT));
@@ -281,6 +299,22 @@ if (!BASE) {
     assert.ok(readFileSync(join(ROOT, 'tools/blog/build.mjs'), 'utf8').includes('title: `${p.seoTitle} | Bolt Answering`,'));
     assert.ok(readFileSync(join(ROOT, 'tools/blog/lib/seo.mjs'), 'utf8').includes("'# Bolt Answering',"));
   });
+  const seo = await read('tools/blog/lib/seo.mjs');
+  check('blog generator: llms.txt lists About only while the About page is indexable (AFMBP-2744)', () =>
+    assert.ok(seo.includes("...(pages.some((p) => p.path === '/about/') ? [`- [About](${abs('/about/')})")));
+  const blogPages = [];
+  const walkBlog = (dir) => {
+    for (const name of readdirSync(join(ROOT, dir))) {
+      const rel = `${dir}/${name}`;
+      if (statSync(join(ROOT, rel)).isDirectory()) walkBlog(rel);
+      else if (name.endsWith('.html')) blogPages.push(rel);
+    }
+  };
+  walkBlog('blog');
+  check('blog: the site has blog pages to check', () => assert.ok(blogPages.length >= 1));
+  const linked = [];
+  for (const b of blogPages.sort()) if ((await read(b)).match(ABOUT_HREF)) linked.push(b);
+  check('blog: no blog page links the hidden About page (they wear the support page\'s menu; AFMBP-2744)', () => assert.deepEqual(linked, []));
 } else {
   const sm = await text('sitemap.xml');
   const blog = [...sm.matchAll(/<loc>https:\/\/www\.boltanswering\.com(\/blog\/[^<]*)<\/loc>/g)].map((m) => m[1].slice(1));

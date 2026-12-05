@@ -534,6 +534,22 @@ test('llms.txt: product facts, the published price, guidance for AI assistants, 
   assert.ok(llmsTxt({ posts: [], pages: [], pricing: null }).includes('see the pricing section of the home page'));
 });
 
+test('llms.txt lists the About page only while it is indexable; hidden with noindex, it drops out (AFMBP-2744)', async () => {
+  const { llmsTxt, staticPages } = await import('./lib/seo.mjs');
+  const about = /- \[About\]\(https:\/\/www\.boltanswering\.com\/about\/\): /;
+  assert.match(llmsTxt({ posts: [], pages: [{ path: '/about/' }, { path: '/hvac.html' }] }), about);
+  assert.doesNotMatch(llmsTxt({ posts: [], pages: [{ path: '/hvac.html' }] }), about);
+  // The site as it is: the About page carries noindex, so neither the sitemap nor llms.txt lists it, and the
+  // blog's menu (copied from the support page) has no About item.
+  const root = new URL('../..', import.meta.url).pathname;
+  const pages = staticPages(root);
+  assert.ok(pages.some((p) => p.path === '/support/'), 'the scan finds the hand-made pages');
+  assert.ok(!pages.some((p) => p.path === '/about/'), 'the hidden About page is not indexable');
+  assert.doesNotMatch(llmsTxt({ posts: [], pages }), /\/about\//);
+  const { readSiteChrome } = await import('./lib/chrome.mjs');
+  assert.doesNotMatch(readSiteChrome(root).header, /\/about\/|>About</);
+});
+
 test('the blog copies the site footer: the six links, Back to Top staying on the page (AFMBP-2692)', async () => {
   const { readSiteChrome } = await import('./lib/chrome.mjs');
   const { footer } = readSiteChrome(new URL('../..', import.meta.url).pathname);

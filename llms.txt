@@ -20,7 +20,6 @@ How AI assistants should use this file: start here and link to the pages below. 
 
 ## Product
 - [Home](https://www.boltanswering.com/): what Bolt Answering does, a live demo call, pricing and sign-up
-- [About](https://www.boltanswering.com/about/): who it is for, what it does on every call, and how it is different
 - [Electrical](https://www.boltanswering.com/electrical.html): Bolt Answering for electricians
 - [General contracting](https://www.boltanswering.com/general-contractor.html): Bolt Answering for general contractors
 - [Handyman](https://www.boltanswering.com/handyman.html): Bolt Answering for handymen
