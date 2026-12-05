@@ -2,7 +2,8 @@
    the hero and the trust section: three photo cards in a row that holds each card 6s, then slides one
    card left over 1s, looping 1-2-3-1 (testimonials.js adds the copies that close the loop and starts it
    when the band is on screen). Each card is the 980x536 master card (3023:2279) scaled by its own
-   width: 1 Figma px = var(--u) = the card's width / 980. The hero phone never touches a card. */
+   width: 1 Figma px = var(--u) = the card's width / 980; on phones, Figma's mobile card (AFMBP-2743,
+   the block below the logos). The hero phone never touches a card. */
 
 /* The hero fades to white at its bottom (Figma 3030:2719), so the band's background is white:
    17% -> 100% white over 46px, then solid white for the hero's last 77px. Over the video, under the
@@ -123,6 +124,30 @@
 .tcard--obie { --lx: 818.5; --ly: 402; --ls: 96.58; }
 .tcard--youngs { --lx: 822.1; --ly: 398.4; --ls: 95.37; }
 .tcard--jamie { --lx: 836.75; --ly: 403.2; --ls: 96.58; }
+.tcard__phone { display: none; }    /* text only the phone card has (Jamie's final period) */
+
+/* AFMBP-2743 — phones (below 631px the cards take the phone frame's proportions): Figma's mobile card
+   (3033:2722), in the same card units. The quote 1.107x larger, the stars twice as large, and one row at
+   the bottom: the Instagram icon at the left, the name centered, the logo at the right; no place line.
+   Figma's mobile text is outlined: sizes from its glyphs' cap heights and line pitch, places checked by
+   rendering the card at Figma's scale (each line's ink within 1.5u of Figma's at phone sizes). Colors as
+   on the computer card (the outlining merged the quote's 83% white and the name's 100%). Young's stars
+   sit with the other cards' (Figma has them 6u higher on that card only). */
+@media (max-width: 630px) {
+  /* Quote: Inter 51.64/64.78, centered as on the computer card. */
+  .tcard__quote { top: calc(219.9 * var(--u)); font-size: calc(51.64 * var(--u)); line-height: calc(64.78 * var(--u)); }
+  /* Stars 219.85x43.97 at y 353.97, centered. */
+  .tcard > .tcard__stars { left: calc(380.07 * var(--u)); top: calc(353.97 * var(--u)); width: calc(219.85 * var(--u)); height: calc(43.97 * var(--u)); }
+  /* Name: Inter 31.72, centered on the card. */
+  .tcard__name { top: calc(446.76 * var(--u)); font-size: calc(31.72 * var(--u)); line-height: calc(64.55 * var(--u)); }
+  /* Instagram icon 72x72 at (74.8, 416.6). */
+  .tcard__ig { left: calc(74.8 * var(--u)); top: calc(416.6 * var(--u)); width: calc(72 * var(--u)); height: calc(72 * var(--u)); }
+  .tcard__place { display: none; }
+  .tcard__phone { display: inline; }
+  .tcard--obie { --lx: 807.62; --ly: 391.73; --ls: 107.44; }
+  .tcard--youngs { --lx: 812.43; --ly: 388.11; --ls: 105.04; }
+  .tcard--jamie { --lx: 826.48; --ly: 392.94; --ls: 106.84; }
+}
 
 /* The trust section's heading sits Figma's 57px under the cards on a 1920 screen (48px at most
    widths: the trust section's own phone spacing). */
