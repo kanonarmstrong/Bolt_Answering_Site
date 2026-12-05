@@ -5,13 +5,17 @@
 //     "testimonials" in section views); the page never scrolls sideways;
 //   - the owner's rule "the hero phone and the testimonial cards must not overlap": with the band, the
 //     hero's background and the phone's shadow hidden, the phone's lowest drawn pixel (the 3D phone or
-//     its image) is 18-30px above the cards (Figma's gap is 22), with the row at rest and mid-slide; the
-//     band stacks over the hero, so the phone's shadow passes under the cards;
+//     its image) is 51-59px above the cards on a computer (the owner, AFMBP-2748: 2.5x Figma's 22) and
+//     18-26px on tablets and phones (Figma's 22), with the row at rest and mid-slide; the band stacks
+//     over the hero, so the phone's shadow passes under the cards;
 //   - the hero fade (Figma 3030:2719): white from 17% to solid over 46px, solid for the hero's last 77px,
 //     over the hero's background and under its phone; the band's background is white;
 //   - the row: Figma's card (980x536) at 811.79/1920 of the width on a computer, 1632.72/1839 on a phone,
-//     at least 560px between; the gap 7.292% of a card; the first card max(11px, 0.9375vw) from the left
-//     edge; at 1920 Figma's 812x444 cards at x 18 / 889 / 1760, at 390 the phone frame's 346x189 at 11 / 382;
+//     at least 560px between; the gap 7.292% of a card; on a computer the first card (each card in its
+//     turn) starts under the left edge of the nav logo's 'b' (the owner, AFMBP-2748; within half a pixel:
+//     the row stands on whole pixels) and nothing of the row shows left of it (a card leaving to the left
+//     slides out there); on tablets and phones max(11px, 0.9375vw) from the left edge; at
+//     1920 Figma's 812x444 cards at x 233 / 1104 / 1975, at 390 the phone frame's 346x189 at 11 / 382;
 //   - each card, in Figma pixels of the card (u = card width / 980): photo under a 49% black overlay,
 //     the corners' radius 50; the quote in Inter 46.667/58.333 at 83% white on Figma's three lines,
 //     centered on x 490.32 and y 252.5, bold words at Figma's weights; stars 105x21 at y 359, centered
@@ -26,6 +30,10 @@
 //     mobile card has one, the computer card not);
 //   - copy word for word (Jamie's "lets", the owner's fix), the trust heading 48-57px under the cards
 //     (Figma's 57 at 1920);
+//   - the trust cards (the owner, AFMBP-2748): titles "Grows your Business", "Sound like a pro" ("pro" in
+//     Permanent Marker, loaded) and "Easy. Simple." (no marker word), the Sierra card word for word; on a
+//     computer, where the cards stand side by side, those two cards' text starts level (the first card's
+//     title takes two lines on wide screens, as before);
 //   - the loop: a hidden copy of the three cards (aria-hidden, inert, never focusable) after them.
 // At FULL sizes it also drives the row's animation frame by frame (Element.getAnimations()):
 //   - it waits until the band is on screen (390x844 loads with the band below the fold), runs while it
@@ -38,7 +46,8 @@
 //      SIZES=1920x1080,390x844 runs only those.
 //      NC=figmagap | tabletgap | under | nofade | graybg | narrow | figmastars | goldyoungs | lets |
 //      quoteweight | iglink | trustgap | noloop | autostart | nohover | slidemotion | phonequote |
-//      phoneplace | phoneig | phonebreak | period | noperiod
+//      phoneplace | phoneig | phonebreak | period | noperiod | oldgap | edge | logobox | oldpro |
+//      promarker | oldsierra | easy | strut | noclip
 //      — negative controls on the SERVED copy; each must FAIL.
 // Nothing leaves the machine: Chrome resolves no host but 127.0.0.1; every other request is answered locally.
 import { spawn } from 'node:child_process';
@@ -58,7 +67,25 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/ja
 // Negative controls: [served file, text, replacement].
 const MUTATE = {
   // The band at Figma's own place, 14px under the hero: on a computer the phone hangs 87px into it.
-  figmagap: ['testimonials.css', '  padding: 109px 0 0;', '  padding: 14px 0 0;'],
+  figmagap: ['testimonials.css', '  padding: 142px 0 0;', '  padding: 14px 0 0;'],
+  // On a computer the cards back at Figma's 22px under the phone (before the owner's 2.5x, AFMBP-2748).
+  oldgap: ['testimonials.css', '  padding: 142px 0 0;', '  padding: 109px 0 0;'],
+  // On a computer the first card back at the page's edge (max(11px, 0.9375vw)), not under the logo's 'b'.
+  edge: ['testimonials.css', '@media (min-width: 1025px) {', '@media (min-width: 99999px) {'],
+  // Under the logo's box instead of its 'b' (the logo image has 23 of 793 columns before the 'b'): 2-3px off.
+  logobox: ['testimonials.css', ' + clamp(30px, 3.375vw, 42px) * 23 / 357), 1px); }', '), 1px); }'],
+  // The old trust card title.
+  oldpro: ['index.html', '<h3 class="card__title">Sound like a <span class="marker">pro</span></h3>', '<h3 class="card__title">Sounds <span class="marker">Professional</span></h3>'],
+  // "pro" in the title's own font, not Permanent Marker.
+  promarker: ['index.html', 'Sound like a <span class="marker">pro</span>', 'Sound like a pro'],
+  // The old Sierra card.
+  oldsierra: ['index.html', 'Sierra is a warm, friendly professional 24/7 receptionist that takes late night calls, speaks over 70 languages (Spanish, Portuguese, etc.), and is always in a good mood.', 'Sierra is a warm, friendly female that speaks over 70 languages (Spanish, Portuguese, etc.). A professional 24/7 receptionist that will take late night calls and is always in a good mood.'],
+  // The old third title.
+  easy: ['index.html', '<h3 class="card__title">Easy. Simple.<span class="marker"></span></h3>', '<h3 class="card__title">Fits your <span class="marker">Work</span></h3>'],
+  // "Easy. Simple." without its empty marker span: its line is shorter, so that card's text starts higher.
+  strut: ['index.html', 'Easy. Simple.<span class="marker"></span>', 'Easy. Simple.'],
+  // On a computer the row not cut at the 'b': the card that slid out shows at the left in every later turn.
+  noclip: ['testimonials.css', '    clip-path: inset(0 0 0 var(--inset));\n', ''],
   // Tablets and phones: the cards right under the hero, 11px from the phone.
   tabletgap: ['testimonials.css', '  .testimonials { padding-top: 11px; }', '  .testimonials { padding-top: 0; }'],
   // The band under the hero: the phone's shadow over the cards.
@@ -164,6 +191,22 @@ function decodePng(buf) {
   return { w, h, bpp, px, at: (x, y) => { const o = (y * w + x) * bpp; return [px[o], px[o + 1], px[o + 2]]; } };
 }
 
+// The nav logo's 'b': its stem's first column (at least half opaque) in the logo image, as a share of the
+// image's width. On a computer the first card starts under it (AFMBP-2748).
+const LOGO_FILE = 'assets/logo-wordmark.png';
+const LOGO_INK = (() => {
+  const { w, h, bpp, px } = decodePng(readFileSync(join(ROOT, LOGO_FILE)));
+  if (bpp !== 4) throw new Error(`${LOGO_FILE}: want an RGBA image`);
+  for (let x = 0; x < w; x++) for (let y = 0; y < h; y++) if (px[(y * w + x) * 4 + 3] >= 128) return x / w;
+  throw new Error(`${LOGO_FILE}: no ink`);
+})();
+// The trust cards' words (the owner, AFMBP-2748).
+const TRUST = {
+  titles: ['Grows your Business', 'Sound like a pro', 'Easy. Simple.'],
+  marks: [[['Business', 'Permanent Marker', 'uppercase']], [['pro', 'Permanent Marker', 'uppercase']], []],
+  sierra: 'Sierra is a warm, friendly professional 24/7 receptionist that takes late night calls, speaks over 70 languages (Spanish, Portuguese, etc.), and is always in a good mood.',
+};
+
 const PROFILE = mkdtempSync(join(tmpdir(), 'cdp-2740-'));
 const chrome = spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', ['--headless=new', `--remote-debugging-port=${DBG}`, `--user-data-dir=${PROFILE}`, '--no-first-run', '--no-default-browser-check', '--hide-scrollbars', '--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1', '--use-angle=metal', 'about:blank'], { stdio: 'ignore' });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -202,6 +245,7 @@ try {
 
   for (const [W, H] of SIZES) {
     const key = `${W}x${H}`;
+    const desk = W >= 1025; // a computer: the hero phone hangs below the hero (testimonials.css, styles.css)
     console.log(`${key}`);
     await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }] });
     await send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 1, mobile: W < 769 });
@@ -264,7 +308,9 @@ try {
         tabbable: [...li.querySelectorAll('a')].some((a) => { a.focus(); const f = document.activeElement === a; a.blur(); return f; }) }));
       const all = slides.map((li) => rect(li.querySelector('.tcard')));
       const head = document.querySelector('.trust .section__head'), hs = getComputedStyle(head);
-      return { slides: slides.length, real, clones, all, band: rect(sec), hero: rect(document.querySelector('.hero')), headTop: rect(head).y + parseFloat(hs.paddingTop), vw: innerWidth };
+      const li = document.querySelector('header.nav .logo img'), lb = li.getBoundingClientRect();
+      return { slides: slides.length, real, clones, all, band: rect(sec), hero: rect(document.querySelector('.hero')), headTop: rect(head).y + parseFloat(hs.paddingTop), vw: innerWidth,
+        logo: { x: lb.left, w: lb.width, src: li.getAttribute('src') } };
     })()`);
     ok(g.slides === 6, `${key}: ${g.slides} cards in the row, want the 3 cards and their hidden copy (6)`);
     ok(g.clones.length === 3 && g.clones.every((c) => c.hidden === 'true' && c.inert && c.same && !c.tabbable), `${key}: the copy of the cards is hidden from screen readers and the keyboard and matches them (${JSON.stringify(g.clones)})`);
@@ -272,12 +318,29 @@ try {
     const cw = Math.round(Math.max(0.4228 * W, Math.min(560, 0.8878 * W))), gap = Math.round(cw * 0.07292), inset = Math.round(Math.max(11, 0.009375 * W));
     const c0 = g.all[0];
     ok(near(c0.w, cw, 0.02) && near(c0.h, cw * 536 / 980, 0.5), `${key}: card ${f1(c0.w)}x${f1(c0.h)}, want ${cw}x${f1(cw * 536 / 980)}`);
-    ok(near(c0.x, inset, 0.02), `${key}: first card at x ${f1(c0.x)}, want ${inset}`);
-    ok(g.all.every((c, k) => near(c.x, inset + k * (cw + gap), 0.05) && near(c.y, c0.y, 0.5)), `${key}: cards ${gap}px apart in one row on whole pixels (x ${g.all.map((c) => f1(c.x)).join(', ')})`);
-    if (W === 1920) ok(near(c0.w, 812, 1) && near(c0.h, 444, 1) && [18, 889, 1760].every((x, k) => near(g.all[k].x, x, 1.5)), `${key}: Figma's 812x444 cards at x 18 / 889 / 1760 (have ${g.all.slice(0, 3).map((c) => f1(c.x)).join(' / ')})`);
+    // On a computer the first card starts under the left edge of the logo's 'b' (AFMBP-2748), on a whole pixel.
+    const bx = g.logo.x + g.logo.w * LOGO_INK;
+    if (desk) ok(g.logo.src === LOGO_FILE && near(c0.x, Math.round(c0.x), 0.02) && Math.abs(c0.x - bx) <= 0.5, `${key}: first card at x ${f1(c0.x)}, want the whole pixel nearest the logo's 'b' at x ${bx.toFixed(2)} (${g.logo.src})`);
+    else ok(near(c0.x, inset, 0.02), `${key}: first card at x ${f1(c0.x)}, want ${inset}`);
+    ok(g.all.every((c, k) => near(c.x, c0.x + k * (cw + gap), 0.05) && near(c.y, c0.y, 0.5)), `${key}: cards ${gap}px apart in one row on whole pixels (x ${g.all.map((c) => f1(c.x)).join(', ')})`);
+    if (W === 1920) ok(near(c0.w, 812, 1) && near(c0.h, 444, 1) && [233, 1104, 1975].every((x, k) => near(g.all[k].x, x, 1.5)), `${key}: Figma's 812x444 cards, the first under the logo's 'b', at x 233 / 1104 / 1975 (have ${g.all.slice(0, 3).map((c) => f1(c.x)).join(' / ')})`);
     if (W === 390) ok(near(c0.w, 346, 1) && near(c0.h, 189, 1) && near(g.all[0].x, 11, 1) && near(g.all[1].x, 382.7, 1.5), `${key}: the phone frame's 346x189 cards at x 11 / 382.7 (have ${f1(g.all[0].x)} / ${f1(g.all[1].x)})`);
     const want = Math.min(57, Math.max(48, 0.0297 * W));
     ok(near(g.headTop - (c0.y + c0.h), want, 1.5), `${key}: trust heading ${f1(g.headTop - (c0.y + c0.h))}px under the cards, want ${f1(want)}`);
+    // The trust cards (AFMBP-2748). They slide in as they reach the screen (reveal.js): the row from offsets, the
+    // text's place within its own card (which moves with it).
+    const tc = await ev(`(() => {
+      const cards = [...document.querySelectorAll('.trust .card')];
+      return { font: [...document.fonts].some((f) => f.family.replace(/["']/g, '') === 'Permanent Marker' && f.status === 'loaded'),
+        side: cards.length === 3 && new Set(cards.map((c) => c.offsetTop)).size === 1,
+        cards: cards.map((c) => { const t = c.querySelector('.card__title'), b = c.querySelector('.card__body');
+          return { title: t.textContent, body: b.textContent, textTop: b.getBoundingClientRect().top - c.getBoundingClientRect().top,
+            marks: [...t.querySelectorAll('.marker')].filter((s) => s.textContent).map((s) => { const cs = getComputedStyle(s); return [s.textContent, cs.fontFamily.split(',')[0].replace(/["']/g, '').trim(), cs.textTransform]; }) }; }) };
+    })()`);
+    ok(JSON.stringify(tc.cards.map((c) => c.title)) === JSON.stringify(TRUST.titles) && JSON.stringify(tc.cards.map((c) => c.marks)) === JSON.stringify(TRUST.marks) && tc.font,
+      `${key}: trust card titles ${JSON.stringify(tc.cards.map((c) => c.title))}, marker words ${JSON.stringify(tc.cards.map((c) => c.marks))}, Permanent Marker loaded: ${tc.font}; want ${JSON.stringify(TRUST.titles)} with ${JSON.stringify(TRUST.marks)}`);
+    ok(tc.cards[1] && tc.cards[1].body === TRUST.sierra, `${key}: the Sierra card reads "${tc.cards[1] && tc.cards[1].body}"`);
+    if (desk) ok(tc.side && near(tc.cards[1].textTop, tc.cards[2].textTop, 0.5), `${key}: the trust cards stand side by side (${tc.side}); the "Sound like a pro" and "Easy. Simple." cards' text starts level (${tc.cards.map((c) => f1(c.textTop)).join(' / ')}px into each card)`);
 
     const phone = W <= 630; // the cards take the phone frame's proportions: Figma's mobile card (3033:2722)
     const P = phone ? PHONE : DESK;
@@ -321,7 +384,8 @@ try {
     let low = -1;
     for (let y = Math.min(y1, img.sy + img.h - 1); y >= Math.max(y0, img.sy) && low < 0; y--) for (let x = x0; x < x1; x++) { const [r, gg, b] = img.doc(x, y); if (Math.min(r, gg, b) < 200) { low = y; break; } }
     await ev(`document.getElementById('__scan').remove()`);
-    ok(low > 0 && near(cardsTop - low - 1, 22, 4), `${key}: the hero phone's lowest pixel at y ${low}, the cards from y ${f1(cardsTop)}: ${f1(cardsTop - low - 1)}px apart, want 18-26 (Figma 22)`);
+    const wantGap = desk ? 55 : 22;
+    ok(low > 0 && near(cardsTop - low - 1, wantGap, 4), `${key}: the hero phone's lowest pixel at y ${low}, the cards from y ${f1(cardsTop)}: ${f1(cardsTop - low - 1)}px apart, want ${wantGap - 4}-${wantGap + 4} (${desk ? "2.5x Figma's 22, AFMBP-2748" : 'Figma 22'})`);
     // Mid-slide the cards only move sideways.
     const mid = await ev(`(() => { const a = __t.anim(); const out = []; for (const t of [${HOLD + SLIDE / 2}, ${TURN + HOLD + SLIDE / 2}, ${2 * TURN + HOLD + SLIDE / 2}]) { a.currentTime = t; out.push([...__t.track.children].map((li) => li.querySelector('.tcard').getBoundingClientRect().top + scrollY)); } a.currentTime = 0; return out.flat(); })()`);
     ok(mid.every((y) => near(y, cardsTop, 0.5)), `${key}: mid-slide the cards stay at y ${f1(cardsTop)} (have ${[...new Set(mid.map(f1))].join(', ')})`);
@@ -339,6 +403,14 @@ try {
     ok(solid.every(white) && !white(above), `${key}: the hero's last 77px white (${JSON.stringify(solid)}), its background above the fade not (${JSON.stringify(above)})`);
     const bandPts = [[3, (c0.y + c0.y + c0.h) / 2], [c0.x + c0.w + gap / 2, c0.y + 10], [c0.x + c0.w + gap / 2, c0.y + c0.h - 10], [3, heroB + 3]].filter(([x]) => x < W);
     ok(bandPts.every(([x, y]) => white(px(x, y))), `${key}: the band is white around the cards (${bandPts.map(([x, y]) => JSON.stringify(px(x, y))).join(' ')})`);
+    // At card 2's turn card 1 has slid out to the left: nothing of it shows left of card 2 (on a computer the
+    // row is cut at the logo's 'b', AFMBP-2748; on tablets and phones card 1 is off the screen).
+    await ev(`__t.anim().currentTime = ${TURN}`); await frames(); await sleep(100);
+    const timg = await view();
+    const rowY = c0.y + c0.h / 2, leftPts = [3, Math.floor(c0.x - gap - 2)].filter((x) => x >= 3 && x < c0.x);
+    const t2x = await ev(`__t.track.children[1].querySelector('.tcard').getBoundingClientRect().left`);
+    ok(near(t2x, c0.x, 0.05) && leftPts.every((x) => white(timg.doc(x, rowY))), `${key}: at card 2's turn it stands where card 1 stood (x ${f1(t2x)}, want ${f1(c0.x)}) and nothing shows left of it (${leftPts.map((x) => `x ${x}: ${JSON.stringify(timg.doc(x, rowY))}`).join(', ')})`);
+    await ev(`__t.anim().currentTime = 0`); await frames();
     await ev(`document.getElementById('__fade').remove()`);
     if (SHOTS) {
       mkdirSync(SHOTS, { recursive: true });

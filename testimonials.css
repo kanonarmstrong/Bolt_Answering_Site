@@ -22,9 +22,10 @@
   --step: calc(var(--cw) + var(--gap));
   --u: calc(var(--cw) / 980);       /* 1 Figma px of the card */
   position: relative; z-index: 3;   /* over the hero (z 2): the phone's shadow passes under the cards */
-  /* The cards start Figma's 22px below the hero phone's lowest pixel: on a computer the phone hangs
-     87px below the hero (styles.css .hero__media img, -100px), so 109px. */
-  padding: 109px 0 0;
+  /* On a computer the cards start 55px below the hero phone's lowest pixel (the owner, AFMBP-2748: 2.5x
+     Figma's 22px): the phone hangs 87px below the hero (styles.css .hero__media img, -100px), so 142px.
+     Tablets and phones keep Figma's 22px (the last rule in this file). */
+  padding: 142px 0 0;
   overflow: hidden; overflow: clip; /* the row runs off the page's right edge; clip: never a scroll box */
   pointer-events: none;             /* the band's top sits over the phone; only the cards take taps */
 }
@@ -35,6 +36,22 @@
     --cw: round(max(42.28vw, min(560px, 88.78vw)), 1px);
     --gap: round(var(--cw) * 0.07292, 1px);
     --inset: round(max(11px, 0.9375vw), 1px);
+  }
+}
+/* AFMBP-2748 (owner): on a computer the first card, and each card in its turn, starts under the left
+   edge of the logo's 'b'. That edge is the nav's own left edge (.nav__inner: at most 1620px wide,
+   centered, var(--pad) inside it) plus the 'b' stem's place in assets/logo-wordmark.png: its first
+   column is 23 of the image's 793, so 23/357 of the logo's height (styles.css .logo img). 100% is the
+   band's width, the same as the nav's (both span the page, without the scrollbar). Nothing of the row
+   shows left of that edge: a card leaving to the left slides out at it, so the first card you see always
+   starts under the 'b' (and the loop's last frame still matches its first). */
+@media (min-width: 1025px) {
+  .testimonials {
+    --inset: calc(max(0px, (100% - 1620px) / 2) + var(--pad) + clamp(30px, 3.375vw, 42px) * 23 / 357);
+    clip-path: inset(0 0 0 var(--inset));
+  }
+  @supports (width: round(1.5px, 1px)) {
+    .testimonials { --inset: round(calc(max(0px, (100% - 1620px) / 2) + var(--pad) + clamp(30px, 3.375vw, 42px) * 23 / 357), 1px); }
   }
 }
 .testimonials__track {
