@@ -8,15 +8,12 @@
 //     its image) is 51-59px above the cards on a computer (the owner, AFMBP-2748: 2.5x Figma's 22) and
 //     18-26px on tablets and phones (Figma's 22), with the row at rest and mid-slide; the cards stack
 //     over the hero, so the phone's shadow passes under them;
-//   - the band's background video (the owner, AFMBP-2749): Streamable v0xyx2, muted, no controls, first
-//     in the band and decorative (aria-hidden, tabindex -1, no title, no pointer events), lazy; its box is
-//     the band's box, whose height doesn't change (its top space + the cards), and the 16:9 frame covers
-//     it, its middle (where the video's wave runs) on the cards' middle (the owner: "wave behind the
-//     cards, vertically aligned with the middle of the cards"); it lies under the hero and the cards over it (the band is no
+//   - the band's white (the owner, AFMBP-2754: #ffffff, its background video gone): no video in it, its
+//     height its top space + the cards; it lies under the hero and the cards over it (the band is no
 //     layer of its own), and on a computer, where the phone hangs into the band, the phone draws over the
-//     video (the video's box painted a test colour around the phone's lowest pixel);
+//     band's white (the band painted a test colour around the phone's lowest pixel);
 //   - the hero fade (Figma 3030:2719): white from 17% to solid over 46px, solid for the hero's last 77px,
-//     over the hero's background and under its phone; the band sits on the page's white (under its video);
+//     over the hero's background and under its phone; the band white around the cards;
 //   - the row: Figma's card (980x536) at 811.79/1920 of the width on a computer, 1632.72/1839 on a phone,
 //     at least 560px between; the gap 7.292% of a card; on a computer the first card (each card in its
 //     turn) starts under the left edge of the nav logo's 'b' (the owner, AFMBP-2748; within half a pixel:
@@ -42,21 +39,33 @@
 //     the Sierra card's and the third card's text word for word; each card's text starts 24px under its
 //     title, and on a computer, where the cards stand side by side, cards whose titles take as many lines
 //     start their text level (a title wraps where its card is too narrow for it);
-//   - the loop: a hidden copy of the three cards (aria-hidden, inert, never focusable) after them.
-// At FULL sizes it also drives the row's animation frame by frame (Element.getAnimations()):
-//   - it waits until the band is on screen (390x844 loads with the band below the fold), runs while it
-//     is, and stops while it isn't; hover or keyboard focus holds it; tabbing to a card's link shows
-//     that card;
-//   - each card holds 6s, then the row slides one card left over 1s, never backwards; after card 3 it
-//     slides to the copy of card 1, which looks exactly like the start (screenshots compared);
-//   - Reduce Motion: the row never slides, it fades out, moves while unseen and fades back in.
+//   - the loop: a copy of the three cards after them, hidden from screen readers and the Tab key
+//     (aria-hidden, links tabindex -1, never tabbable) but not inert: half the time a copy is the card in
+//     view, and it takes taps and swipes (AFMBP-2754).
+// At FULL sizes it also drives the cards' animations (Element.getAnimations(): one per card, one clock):
+//   - they wait until the band is on screen (390x844 loads with the band below the fold), run while it
+//     is, and stop while it isn't; a mouse over the cards or keyboard focus holds them; tabbing to a
+//     card's link shows that card;
+//   - every 10ms of the 42s ring (AFMBP-2754): the six cards stand one card apart; each card holds 6s, then
+//     they slide one card left over 1s, never backwards; a card only ever jumps (to the far right) while
+//     out of sight, so nothing on screen jumps: the old row jumped back 3 cards at the end of each loop
+//     (the owner's flicker); 21s on the row looks exactly like its start (screenshots compared);
+//   - swiping (AFMBP-2754): on a computer the mouse dragged left shows the next card, right the one
+//     before (card 1's: card 3, from the copies); the cards follow it; a flick is enough, a short slow pull
+//     springs back; the loop restarts from the card in view (its turn from the start, held while the mouse
+//     is over it); a copy in view swipes too; two fingers on a trackpad turn one card per swipe; up and
+//     down scrolls the page; a drag that starts on a card's Instagram icon doesn't open it, a click does.
+//     On a phone (touch, no hover) a finger does the same, a tap doesn't hold the cards, and a finger
+//     moved up the cards scrolls the page;
+//   - Reduce Motion: the cards never slide, they fade out, move while unseen and fade back in; a swipe
+//     switches cards at once.
 // Run: node tools/testimonials-check.mjs [siteRoot]     SHOTS=<dir> saves the band per size.
 //      SIZES=1920x1080,390x844 runs only those.
 //      NC=figmagap | tabletgap | under | nofade | graybg | narrow | figmastars | goldyoungs | lets |
 //      quoteweight | iglink | trustgap | noloop | autostart | nohover | slidemotion | phonequote |
 //      phoneplace | phoneig | phonebreak | period | noperiod | oldgap | edge | logobox | oldpro |
-//      promarker | oldsierra | oldeasy | oldbiz | conmarker | noclip | overphone | bandz | novideo | snippet | unmuted |
-//      eager | bandcenter | oldfigure | titlesize | titlegap | oldrelax
+//      promarker | oldsierra | oldeasy | oldbiz | conmarker | noclip | bandz | video | oldfigure | titlesize |
+//      titlegap | oldrelax | seamjump | hoverall | noswipe | nowheel | inertcopy | norestart | noscroll
 //      — negative controls on the SERVED copy; each must FAIL.
 // Nothing leaves the machine: Chrome resolves no host but 127.0.0.1; every other request is answered locally.
 import { spawn } from 'node:child_process';
@@ -105,20 +114,24 @@ const MUTATE = {
   titlegap: ['styles.css', 'line-height:1.25;margin-bottom:24px;', 'line-height:1.25;margin-bottom:20px;'],
   // On a computer the row not cut at the 'b': the card that slid out shows at the left in every later turn.
   noclip: ['testimonials.css', '  .testimonials__row { clip-path: inset(0 0 0 var(--inset)); }\n', ''],
-  // The band's video over the hero: it hides the bottom of the hero phone (AFMBP-2749).
-  overphone: ['testimonials.css', '.testimonials__bg { position: absolute; inset: 0; z-index: 1;', '.testimonials__bg { position: absolute; inset: 0; z-index: 4;'],
-  // The band a layer of its own over the hero again, as before the video: the video in it hides the phone's bottom.
-  bandz: ['testimonials.css', '  position: relative;               /* no z-index: its video', '  position: relative; z-index: 3;   /* no z-index: its video'],
-  // No background video.
-  novideo: ['index.html', '<iframe class="testimonials__vidframe" tabindex="-1" title="" allow="autoplay; fullscreen" loading="lazy" src="https://streamable.com/e/v0xyx2?autoplay=1&amp;muted=1&amp;nocontrols=1"></iframe>', ''],
-  // Streamable's own copy-paste embed as the owner sent it: a top-aligned 56.25% box, not cropped to the band, not muted.
-  snippet: ['index.html', '<iframe class="testimonials__vidframe" tabindex="-1" title="" allow="autoplay; fullscreen" loading="lazy" src="https://streamable.com/e/v0xyx2?autoplay=1&amp;muted=1&amp;nocontrols=1"></iframe>', '<div style="position:relative; width:100%; height:0px; padding-bottom:56.250%"><iframe allow="fullscreen;autoplay" allowfullscreen height="100%" src="https://streamable.com/e/v0xyx2?autoplay=1&nocontrols=1" width="100%" style="border:none; width:100%; height:100%; position:absolute; left:0px; top:0px; overflow:hidden;"></iframe></div>'],
-  // Not muted: browsers won't autoplay it.
-  unmuted: ['index.html', 'v0xyx2?autoplay=1&amp;muted=1&amp;nocontrols=1', 'v0xyx2?autoplay=1&amp;nocontrols=1'],
-  // The video centered on the band (its first build), not on the cards: the wave runs 71px above the cards' middle on a computer.
-  bandcenter: ['testimonials.css', 'top: calc(var(--pt) + var(--cw) * 268 / 980);', 'top: 50%;'],
-  // Loaded with the page, not as it nears the screen.
-  eager: ['index.html', ' loading="lazy" src="https://streamable.com/e/v0xyx2', ' src="https://streamable.com/e/v0xyx2'],
+  // The band a layer of its own over the hero: its white hides the bottom of the hero phone.
+  bandz: ['testimonials.css', '  position: relative;               /* no z-index: its white', '  position: relative; z-index: 3;   /* no z-index: its white'],
+  // The band's background video back (AFMBP-2749, before the owner's AFMBP-2754).
+  video: ['index.html', '  <section class="testimonials" id="testimonials" aria-label="Testimonials">\n    <div class="testimonials__row">', '  <section class="testimonials" id="testimonials" aria-label="Testimonials">\n    <div class="testimonials__bg" aria-hidden="true"><iframe class="testimonials__vidframe" tabindex="-1" title="" allow="autoplay; fullscreen" loading="lazy" src="https://streamable.com/e/v0xyx2?autoplay=1&amp;muted=1&amp;nocontrols=1"></iframe></div>\n    <div class="testimonials__row">'],
+  // The last slide of the ring two cards long, so the loop's end jumps back a card on screen (the flicker's kind).
+  seamjump: ['testimonials.css', '  83.3333%, 97.619% { transform: translateX(calc(1 * var(--step))); }\n  100% { transform: translateX(0); }\n}\n/* Reduce Motion', '  83.3333%, 97.619% { transform: translateX(calc(1 * var(--step))); }\n  100% { transform: translateX(calc(-1 * var(--step))); }\n}\n/* Reduce Motion'],
+  // Hover holds the cards on phones too: a tap leaves the band hovered and stopped.
+  hoverall: ['testimonials.css', '@media (hover: hover) and (pointer: fine) {\n  .testimonials.is-on:hover', '@media all {\n  .testimonials.is-on:hover'],
+  // No swiping.
+  noswipe: ['testimonials.js', '  if (!window.PointerEvent || !slides[0].getAnimations) return;', '  if (true) return;'],
+  // No trackpad swipes.
+  nowheel: ['testimonials.js', "  track.addEventListener('wheel',", "  track.addEventListener('nowheel',"],
+  // The copies inert again (before AFMBP-2754): a copy in view takes no swipe or tap.
+  inertcopy: ['testimonials.js', "    c.setAttribute('aria-hidden', 'true');\n", "    c.setAttribute('aria-hidden', 'true');\n    c.inert = true;\n"],
+  // After a swipe the loop goes on from where it was, not from the start of the card in view.
+  norestart: ['testimonials.js', '    startAt(k);\n    slides.forEach', '    slides.forEach'],
+  // A finger moving up or down over the cards doesn't scroll the page.
+  noscroll: ['testimonials.css', '  touch-action: pan-y;', '  touch-action: none;'],
   // Tablets and phones: the cards right under the hero, 11px from the phone.
   tabletgap: ['testimonials.css', '  .testimonials { --pt: 11px; }', '  .testimonials { --pt: 0px; }'],
   // The cards under the hero: the phone's shadow over them.
@@ -143,14 +156,14 @@ const MUTATE = {
   oldfigure: ['index.html', 'project worth $186,440', 'project worth $5,600'],
   // The trust heading at its old 90px under the cards.
   trustgap: ['testimonials.css', '.testimonials + .trust .section__head { padding-top: clamp(48px, 2.97vw, 57px); }', ''],
-  // No copy of the cards: after card 3 the row slides into empty space.
+  // No copy of the cards: the ring has holes (empty space slides in).
   noloop: ['testimonials.js', '    track.appendChild(c);', ''],
-  // The row runs from page load, on screen or not.
+  // The cards run from page load, on screen or not.
   autostart: ['testimonials.css', '  animation-play-state: paused;     /* testimonials.js', '  animation-play-state: running;     /* testimonials.js'],
-  // Hover doesn't hold the row.
-  nohover: ['testimonials.css', '.testimonials.is-on:hover .testimonials__track,\n', ''],
+  // A mouse over the cards doesn't hold them.
+  nohover: ['testimonials.css', '  .testimonials.is-on:hover .tslide { animation-play-state: paused; }\n', ''],
   // Reduce Motion slides like everyone else.
-  slidemotion: ['testimonials.css', '  .testimonials__track { animation-name: testimonials-fade;', '  .testimonials__track { animation-name: testimonials-slide;'],
+  slidemotion: ['testimonials.css', '  .tslide { animation-name: testimonials-ring-fade;', '  .tslide { animation-name: testimonials-ring;'],
   // Phones: the quote at the computer card's size.
   phonequote: ['testimonials.css', '  .tcard__quote { top: calc(219.9 * var(--u)); font-size: calc(51.64 * var(--u));', '  .tcard__quote { top: calc(219.9 * var(--u)); font-size: calc(46.667 * var(--u));'],
   // Phones: the place line back.
@@ -188,7 +201,7 @@ const CARDS = [
 // measured from its outlined glyphs; up to 630px, where the cards take the phone frame's proportions).
 const DESK = { quote: { fs: 46.667, lh: 58.333, cy: 252.5, maxW: 776.7 }, stars: [437.5, 359, 105, 21], name: { fs: 28.67, cy: 418.5 }, ig: [352, 452, 26, 26] };
 const PHONE = { quote: { fs: 51.64, lh: 64.78, cy: 219.9, maxW: 880 }, stars: [380.07, 353.97, 219.85, 43.97], name: { fs: 31.72, cy: 446.76 }, ig: [74.8, 416.6, 72, 72] };
-const HOLD = 6000, SLIDE = 1000, TURN = HOLD + SLIDE, LOOP = 3 * TURN;
+const HOLD = 6000, SLIDE = 1000, TURN = HOLD + SLIDE, LOOP = 3 * TURN, RING = 6 * TURN;
 
 const PORT = 20000 + Math.floor(Math.random() * 10000), DBG = 30000 + Math.floor(Math.random() * 10000);
 const srv = createServer((req, res) => {
@@ -236,8 +249,6 @@ const LOGO_INK = (() => {
   for (let x = 0; x < w; x++) for (let y = 0; y < h; y++) if (px[(y * w + x) * 4 + 3] >= 128) return x / w;
   throw new Error(`${LOGO_FILE}: no ink`);
 })();
-// The band's background video (the owner, AFMBP-2749): their Streamable id, muted so it can autoplay (as the hero's).
-const BAND_VIDEO = 'https://streamable.com/e/v0xyx2?autoplay=1&muted=1&nocontrols=1';
 // The trust cards' words (the owner, AFMBP-2748; the third card's title and text AFMBP-2753).
 const TRUST = {
   titles: ['Grows your Business', 'Sound like a pro', 'For contractors'],
@@ -270,16 +281,20 @@ try {
   const frames = () => ev('new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))');
   await send('Page.enable'); await send('Runtime.enable');
 
-  // Page helpers: the row's animation, its offset, and the rects of things in Figma pixels of a card.
+  // Page helpers: the six cards, their animations (one clock: card 1's), where each stands (its own
+  // transform: 0 = card 1's place), and the rects of things in Figma pixels of a card.
   const HELPERS = `(() => {
     const sec = document.querySelector('section.testimonials'), track = sec && sec.querySelector('.testimonials__track');
-    const anim = () => track && track.getAnimations()[0];
-    const tx = () => new DOMMatrixReadOnly(getComputedStyle(track).transform).m41;
-    const op = () => +getComputedStyle(track).opacity;
+    const slides = () => [...track.children];
+    const anims = () => slides().map((s) => s.getAnimations()[0]);
+    const anim = () => anims()[0];
+    const setT = (t) => anims().forEach((a) => { if (a) a.currentTime = t; });
+    const xs = () => slides().map((s) => new DOMMatrixReadOnly(getComputedStyle(s).transform).m41);
+    const op = () => +getComputedStyle(slides()[0]).opacity;
     const rect = (e) => { const b = e.getBoundingClientRect(); return { x: b.left, y: b.top + scrollY, w: b.width, h: b.height, r: b.right, b: b.bottom + scrollY }; };
     const textRun = (e) => { const g = document.createRange(); g.selectNodeContents(e); const rs = [...g.getClientRects()].filter((q) => q.width > 0);
       return { x: Math.min(...rs.map((q) => q.left)), r: Math.max(...rs.map((q) => q.right)), y: Math.min(...rs.map((q) => q.top)) + scrollY, b: Math.max(...rs.map((q) => q.bottom)) + scrollY }; };
-    window.__t = { sec, track, anim, tx, op, rect, textRun };
+    window.__t = { sec, track, slides, anims, anim, setT, xs, op, rect, textRun };
   })()`;
 
   for (const [W, H] of SIZES) {
@@ -304,21 +319,19 @@ try {
       return { names, prev: i > 0 ? names[i - 1] : null, next: names[i + 1] || null, sw, swWithout, cw: document.documentElement.clientWidth,
         zBand: getComputedStyle(sec).zIndex, bandClip: getComputedStyle(sec).clipPath, zHero: getComputedStyle(document.querySelector('.hero')).zIndex,
         zRow: (() => { const e = sec.querySelector('.testimonials__row'); return e ? getComputedStyle(e).zIndex : null; })(),
-        zBg: (() => { const e = sec.querySelector('.testimonials__bg'); return e ? getComputedStyle(e).zIndex : null; })(),
-        bgBg: (() => { const e = sec.querySelector('.testimonials__bg'); return e ? getComputedStyle(e).backgroundColor : null; })(),
         bandBg: getComputedStyle(sec).backgroundColor, bodyBg: getComputedStyle(document.body).backgroundColor };
     })()`);
     ok(pg.prev === 'hero' && pg.next === 'trust', `${key}: the band sits between the hero and the trust section (sections: ${pg.names.join(', ')})`);
     ok(new Set(pg.names).size === pg.names.length, `${key}: every top-level section has its own name for section views (${pg.names.join(', ')})`);
     ok(pg.sw <= Math.max(pg.cw, pg.swWithout), `${key}: the band makes the page wider (${pg.sw}px with it, ${pg.swWithout}px without, the screen ${pg.cw}px)`);
-    ok(pg.zBand === 'auto' && pg.bandClip === 'none' && +pg.zRow > +pg.zHero && +pg.zBg < +pg.zHero,
-      `${key}: the band is no layer of its own (z ${pg.zBand}, clip ${pg.bandClip}): its cards stack over the hero (z ${pg.zRow} vs ${pg.zHero}), so the phone's shadow passes under them, and its video under it (z ${pg.zBg})`);
-    ok(pg.bandBg === 'rgba(0, 0, 0, 0)' && pg.bgBg === 'rgba(0, 0, 0, 0)' && pg.bodyBg === 'rgb(255, 255, 255)', `${key}: the band and its video's box show the page's white until the video plays (band ${pg.bandBg}, video box ${pg.bgBg}, page ${pg.bodyBg})`);
+    ok(pg.zBand === 'auto' && pg.bandClip === 'none' && +pg.zRow > +pg.zHero,
+      `${key}: the band is no layer of its own (z ${pg.zBand}, clip ${pg.bandClip}): its white lies under the hero, its cards over it (z ${pg.zRow} vs ${pg.zHero}), so the phone's shadow passes under them`);
+    ok(pg.bandBg === 'rgb(255, 255, 255)' && pg.bodyBg === 'rgb(255, 255, 255)', `${key}: the band is white #ffffff (the owner, AFMBP-2754: ${pg.bandBg}; the page ${pg.bodyBg})`);
 
     // ---- the row and the cards, the row held at its start (the band on screen first: its images load)
     await ev(`scrollTo(0, __t.sec.getBoundingClientRect().top + scrollY - 100)`); await sleep(300);
     await imagesIn('section.testimonials img');
-    await ev(`(() => { const a = __t.anim(); if (a) { a.pause(); a.currentTime = 0; } })()`); await frames();
+    await ev(`__t.anims().forEach((a) => { if (a) { a.pause(); a.currentTime = 0; } })`); await frames();
     const g = await ev(`(() => {
       const { sec, track, rect, textRun } = __t;
       const slides = [...track.children];
@@ -349,7 +362,7 @@ try {
         };
       });
       const clones = slides.slice(3).map((li, k) => ({ hidden: li.getAttribute('aria-hidden'), inert: li.inert, same: li.innerHTML.replace(/ tabindex="-1"/g, '') === slides[k].innerHTML,
-        tabbable: [...li.querySelectorAll('a')].some((a) => { a.focus(); const f = document.activeElement === a; a.blur(); return f; }) }));
+        tabbable: [...li.querySelectorAll('a')].some((a) => a.tabIndex !== -1) }));
       const all = slides.map((li) => rect(li.querySelector('.tcard')));
       const head = document.querySelector('.trust .section__head'), hs = getComputedStyle(head);
       const li = document.querySelector('header.nav .logo img'), lb = li.getBoundingClientRect();
@@ -357,7 +370,7 @@ try {
         logo: { x: lb.left, w: lb.width, src: li.getAttribute('src') } };
     })()`);
     ok(g.slides === 6, `${key}: ${g.slides} cards in the row, want the 3 cards and their hidden copy (6)`);
-    ok(g.clones.length === 3 && g.clones.every((c) => c.hidden === 'true' && c.inert && c.same && !c.tabbable), `${key}: the copy of the cards is hidden from screen readers and the keyboard and matches them (${JSON.stringify(g.clones)})`);
+    ok(g.clones.length === 3 && g.clones.every((c) => c.hidden === 'true' && !c.inert && c.same && !c.tabbable), `${key}: the copy of the cards is hidden from screen readers and the Tab key, takes taps (not inert), and matches them (${JSON.stringify(g.clones)})`);
     // Whole pixels: the row stands still on whole pixels and the loop closes exactly.
     const cw = Math.round(Math.max(0.4228 * W, Math.min(560, 0.8878 * W))), gap = Math.round(cw * 0.07292), inset = Math.round(Math.max(11, 0.009375 * W));
     const c0 = g.all[0];
@@ -366,31 +379,16 @@ try {
     const bx = g.logo.x + g.logo.w * LOGO_INK;
     if (desk) ok(g.logo.src === LOGO_FILE && near(c0.x, Math.round(c0.x), 0.02) && Math.abs(c0.x - bx) <= 0.5, `${key}: first card at x ${f1(c0.x)}, want the whole pixel nearest the logo's 'b' at x ${bx.toFixed(2)} (${g.logo.src})`);
     else ok(near(c0.x, inset, 0.02), `${key}: first card at x ${f1(c0.x)}, want ${inset}`);
-    ok(g.all.every((c, k) => near(c.x, c0.x + k * (cw + gap), 0.05) && near(c.y, c0.y, 0.5)), `${key}: cards ${gap}px apart in one row on whole pixels (x ${g.all.map((c) => f1(c.x)).join(', ')})`);
+    // At the ring's start the six cards stand at places 0 to 4 (cards 1-3, then the copies of 1 and 2) and the
+    // copy of card 3 at -1, just gone at the left (AFMBP-2754).
+    ok(g.all.length === 6 && g.all.every((c, k) => near(c.x, c0.x + [0, 1, 2, 3, 4, -1][k] * (cw + gap), 0.05) && near(c.y, c0.y, 0.5)), `${key}: cards ${gap}px apart in one row on whole pixels, the copy of card 3 just gone at the left (x ${g.all.map((c) => f1(c.x)).join(', ')})`);
     if (W === 1920) ok(near(c0.w, 812, 1) && near(c0.h, 444, 1) && [233, 1104, 1975].every((x, k) => near(g.all[k].x, x, 1.5)), `${key}: Figma's 812x444 cards, the first under the logo's 'b', at x 233 / 1104 / 1975 (have ${g.all.slice(0, 3).map((c) => f1(c.x)).join(' / ')})`);
     if (W === 390) ok(near(c0.w, 346, 1) && near(c0.h, 189, 1) && near(g.all[0].x, 11, 1) && near(g.all[1].x, 382.7, 1.5), `${key}: the phone frame's 346x189 cards at x 11 / 382.7 (have ${f1(g.all[0].x)} / ${f1(g.all[1].x)})`);
     const want = Math.min(57, Math.max(48, 0.0297 * W));
     ok(near(g.headTop - (c0.y + c0.h), want, 1.5), `${key}: trust heading ${f1(g.headTop - (c0.y + c0.h))}px under the cards, want ${f1(want)}`);
-    // ---- the band's background video (AFMBP-2749): Streamable v0xyx2, cropped to the band, whose height doesn't change
-    const vd = await ev(`(() => {
-      const { sec } = __t, bg = sec.querySelector('.testimonials__bg'), f = bg && bg.querySelector('iframe');
-      if (!bg || !f) return null;
-      const r = (e) => { const b = e.getBoundingClientRect(); return { x: b.left, y: b.top + scrollY, w: b.width, h: b.height }; };
-      return { first: sec.firstElementChild === bg, hidden: bg.getAttribute('aria-hidden'), frames: bg.querySelectorAll('iframe').length, src: f.getAttribute('src'),
-        cls: f.className, tab: f.getAttribute('tabindex'), title: f.getAttribute('title'), allow: f.getAttribute('allow'), loading: f.getAttribute('loading'),
-        pe: getComputedStyle(f).pointerEvents, band: r(sec), bg: r(bg), f: r(f), pad: parseFloat(getComputedStyle(sec).paddingTop) };
-    })()`);
-    ok(vd && vd.first && vd.hidden === 'true' && vd.frames === 1 && vd.src === BAND_VIDEO && vd.cls === 'testimonials__vidframe' && vd.tab === '-1' && vd.title === '' && /\bautoplay\b/.test(vd.allow) && vd.loading === 'lazy' && vd.pe === 'none',
-      `${key}: the band's background video ${JSON.stringify(vd && { first: vd.first, hidden: vd.hidden, frames: vd.frames, src: vd.src, tab: vd.tab, title: vd.title, allow: vd.allow, loading: vd.loading, pe: vd.pe })}, want ${BAND_VIDEO}, first in the band, decorative (aria-hidden, tabindex -1, empty title, no pointer events), lazy`);
-    if (vd) {
-      const same = (a, b) => ['x', 'y', 'w', 'h'].every((k) => near(a[k], b[k], 0.5));
-      ok(same(vd.bg, vd.band) && near(vd.pad, desk ? 142 : 11, 0.01) && near(vd.band.h, vd.pad + c0.h, 0.5),
-        `${key}: the video's box is the band's (${f1(vd.bg.w)}x${f1(vd.bg.h)} at y ${f1(vd.bg.y)}, the band ${f1(vd.band.w)}x${f1(vd.band.h)} at y ${f1(vd.band.y)}), as tall as before: its top space ${f1(vd.pad)}px + the cards ${f1(c0.h)}px`);
-      const mid = c0.y + c0.h / 2; // the cards' middle: the owner's place for the video's wave
-      ok(near(vd.f.w / vd.f.h, 16 / 9, 0.01) && vd.f.x <= vd.band.x + 0.5 && vd.f.x + vd.f.w >= vd.band.x + vd.band.w - 0.5 && vd.f.y <= vd.band.y + 0.5 && vd.f.y + vd.f.h >= vd.band.y + vd.band.h - 0.5
-        && near(vd.f.x + vd.f.w / 2, vd.band.x + vd.band.w / 2, 0.5) && near(vd.f.y + vd.f.h / 2, mid, 0.5),
-        `${key}: the 16:9 video (${f1(vd.f.w)}x${f1(vd.f.h)}) covers the band (${f1(vd.band.w)}x${f1(vd.band.h)}), its middle at y ${f1(vd.f.y + vd.f.h / 2)} on the cards' middle ${f1(mid)}: ${f1(vd.band.y - vd.f.y)}px cropped above the band, ${f1(vd.f.y + vd.f.h - vd.band.y - vd.band.h)}px below`);
-    }
+    // ---- the band's white (AFMBP-2754): no video in it, as tall as before (its top space + the cards)
+    const bw = await ev(`(() => { const { sec } = __t, b = sec.getBoundingClientRect(); return { media: sec.querySelectorAll('iframe, video, .testimonials__bg').length, h: b.height, pad: parseFloat(getComputedStyle(sec).paddingTop) }; })()`);
+    ok(bw.media === 0 && near(bw.pad, desk ? 142 : 11, 0.01) && near(bw.h, bw.pad + c0.h, 0.5), `${key}: no video in the band (${bw.media}), the band ${f1(bw.h)}px tall: its top space ${f1(bw.pad)}px + the cards ${f1(c0.h)}px`);
     // The trust cards (AFMBP-2748). They slide in as they reach the screen (reveal.js): the row from offsets, the
     // text's place within its own card (which moves with it).
     const tc = await ev(`(() => {
@@ -460,24 +458,24 @@ try {
     await ev(`document.getElementById('__scan').remove()`);
     const wantGap = desk ? 55 : 22;
     ok(low > 0 && near(cardsTop - low - 1, wantGap, 4), `${key}: the hero phone's lowest pixel at y ${low}, the cards from y ${f1(cardsTop)}: ${f1(cardsTop - low - 1)}px apart, want ${wantGap - 4}-${wantGap + 4} (${desk ? "2.5x Figma's 22, AFMBP-2748" : 'Figma 22'})`);
-    // On a computer the phone hangs into the band: it draws over the band's video (AFMBP-2749). The video's box painted
-    // magenta, the video and the cards hidden: 2px above the phone's lowest pixel its dark frame shows, 4px below it the box.
+    // On a computer the phone hangs into the band: it draws over the band's white. The band painted magenta, the
+    // cards hidden: 2px above the phone's lowest pixel its dark frame shows, 4px below it the band.
     if (desk && low > 0) {
-      await ev(`(() => { const s = document.createElement('style'); s.id = '__over'; s.textContent = '.testimonials__vidframe, .testimonials__row, header, .floating-cta { visibility: hidden !important; } .testimonials__bg { background: #ff00ff !important; } .hero__media img, .heroPhone { filter: none !important; }'; document.head.append(s); })()`);
+      await ev(`(() => { const s = document.createElement('style'); s.id = '__over'; s.textContent = '.testimonials__row, header, .floating-cta { visibility: hidden !important; } section.testimonials { background: #ff00ff !important; } .hero__media img, .heroPhone { filter: none !important; }'; document.head.append(s); })()`);
       await ev(`scrollTo(0, ${Math.max(0, low - Math.floor(H / 2))})`); await frames(); await sleep(150);
       const im2 = await view();
       const mag = (p) => p[0] > 230 && p[1] < 40 && p[2] > 230;
       const line = (y) => { const out = []; for (let x = x0; x < x1; x++) out.push(im2.doc(x, y)); return out; };
       const dark = line(low - 2).filter((p) => Math.min(...p) < 120 && !mag(p)).length, magBelow = line(low + 4).filter(mag).length;
-      ok(dark > 0 && magBelow > (x1 - x0) * 0.5, `${key}: the hero phone draws over the band's video: 2px above its lowest pixel ${dark} pixels of its dark frame, 4px below it ${magBelow} of ${x1 - x0} pixels the video's box`);
+      ok(dark > 0 && magBelow > (x1 - x0) * 0.5, `${key}: the hero phone draws over the band's white: 2px above its lowest pixel ${dark} pixels of its dark frame, 4px below it ${magBelow} of ${x1 - x0} pixels the band`);
       await ev(`document.getElementById('__over').remove()`);
     }
     // Mid-slide the cards only move sideways.
-    const mid = await ev(`(() => { const a = __t.anim(); const out = []; for (const t of [${HOLD + SLIDE / 2}, ${TURN + HOLD + SLIDE / 2}, ${2 * TURN + HOLD + SLIDE / 2}]) { a.currentTime = t; out.push([...__t.track.children].map((li) => li.querySelector('.tcard').getBoundingClientRect().top + scrollY)); } a.currentTime = 0; return out.flat(); })()`);
+    const mid = await ev(`(() => { const out = []; for (const t of [${HOLD + SLIDE / 2}, ${TURN + HOLD + SLIDE / 2}, ${2 * TURN + HOLD + SLIDE / 2}]) { __t.setT(t); out.push([...__t.track.children].map((li) => li.querySelector('.tcard').getBoundingClientRect().top + scrollY)); } __t.setT(0); return out.flat(); })()`);
     ok(mid.every((y) => near(y, cardsTop, 0.5)), `${key}: mid-slide the cards stay at y ${f1(cardsTop)} (have ${[...new Set(mid.map(f1))].join(', ')})`);
 
-    // ---- the fade and the white band (the blocked video hidden: the hero's own #f9fbff shows above the fade)
-    await ev(`(() => { const s = document.createElement('style'); s.id = '__fade'; s.textContent = '.hero__vidframe, .testimonials__vidframe { visibility: hidden !important; } header, .floating-cta { visibility: hidden !important; } .hero__media img, .heroPhone { filter: none !important; }'; document.head.append(s); })()`);
+    // ---- the fade and the white band (the blocked hero video hidden: the hero's own #f9fbff shows above the fade)
+    await ev(`(() => { const s = document.createElement('style'); s.id = '__fade'; s.textContent = '.hero__vidframe { visibility: hidden !important; } header, .floating-cta { visibility: hidden !important; } .hero__media img, .heroPhone { filter: none !important; }'; document.head.append(s); })()`);
     const fade = await ev(`(() => { const s = getComputedStyle(document.querySelector('.hero__bg'), '::after'); return { content: s.content, h: s.height, bottom: s.bottom, img: s.backgroundImage, pos: s.position }; })()`);
     ok(fade.pos === 'absolute' && fade.h === '123px' && fade.bottom === '0px' && /rgba\(255, 255, 255, 0\.17\) 0px, rgb\(255, 255, 255\) 46px/.test(fade.img), `${key}: hero fade ${JSON.stringify(fade)}, want 123px at the bottom, 17% white to white over 46px`);
     const heroB = g.hero.b, fy0 = Math.max(0, Math.floor(heroB - 200));
@@ -491,12 +489,12 @@ try {
     ok(bandPts.every(([x, y]) => white(px(x, y))), `${key}: the band is white around the cards (${bandPts.map(([x, y]) => JSON.stringify(px(x, y))).join(' ')})`);
     // At card 2's turn card 1 has slid out to the left: nothing of it shows left of card 2 (on a computer the
     // row is cut at the logo's 'b', AFMBP-2748; on tablets and phones card 1 is off the screen).
-    await ev(`__t.anim().currentTime = ${TURN}`); await frames(); await sleep(100);
+    await ev(`__t.setT(${TURN})`); await frames(); await sleep(100);
     const timg = await view();
     const rowY = c0.y + c0.h / 2, leftPts = [3, Math.floor(c0.x - gap - 2)].filter((x) => x >= 3 && x < c0.x);
     const t2x = await ev(`__t.track.children[1].querySelector('.tcard').getBoundingClientRect().left`);
     ok(near(t2x, c0.x, 0.05) && leftPts.every((x) => white(timg.doc(x, rowY))), `${key}: at card 2's turn it stands where card 1 stood (x ${f1(t2x)}, want ${f1(c0.x)}) and nothing shows left of it (${leftPts.map((x) => `x ${x}: ${JSON.stringify(timg.doc(x, rowY))}`).join(', ')})`);
-    await ev(`__t.anim().currentTime = 0`); await frames();
+    await ev(`__t.setT(0)`); await frames();
     await ev(`document.getElementById('__fade').remove()`);
     if (SHOTS) {
       mkdirSync(SHOTS, { recursive: true });
@@ -507,72 +505,197 @@ try {
     }
 
     if (!FULL.has(key)) continue;
-    // ---- the row's motion
-    await send('Page.navigate', { url: `http://127.0.0.1:${PORT}/?bolt_qa=1&bolt_optout=1` });
-    await ev(`new Promise((r) => { const go = () => document.fonts.ready.then(() => setTimeout(r, 1200)); document.readyState === 'complete' ? go() : addEventListener('load', go, { once: true }); })`);
-    await ev(HELPERS);
-    const s0 = await ev(`(() => { const a = __t.anim(), b = __t.sec.getBoundingClientRect(); return { seen: b.top < innerHeight && b.bottom > 0, on: __t.sec.classList.contains('is-on'), state: a && a.playState, t: a && a.currentTime, name: a && a.animationName }; })()`);
-    ok(s0.name === 'testimonials-slide', `${key}: the row's animation is ${s0.name}, want testimonials-slide`);
-    if (!s0.seen) ok(!s0.on && s0.state === 'paused' && s0.t === 0, `${key}: below the fold the row waits at its start (${JSON.stringify(s0)})`);
+    const step = cw + gap, L = desk ? c0.x : 0; // one turn of the ring; the row's left edge on screen (cut at the 'b' on a computer)
+    const seen = (x) => c0.x + x + cw > L + 0.5 && c0.x + x < W - 0.5; // a card moved x from card 1's place shows on screen
+    const load = async () => {
+      await send('Page.navigate', { url: `http://127.0.0.1:${PORT}/?bolt_qa=1&bolt_optout=1` });
+      await ev(`new Promise((r) => { const go = () => document.fonts.ready.then(() => setTimeout(r, 1200)); document.readyState === 'complete' ? go() : addEventListener('load', go, { once: true }); })`);
+      await ev(HELPERS);
+    };
+    // ---- the cards' motion
+    await load();
+    const s0 = await ev(`(() => { const as = __t.anims(), b = __t.sec.getBoundingClientRect(); return { seen: b.top < innerHeight && b.bottom > 0, on: __t.sec.classList.contains('is-on'),
+      states: as.map((a) => a && a.playState), ts: as.map((a) => a && a.currentTime), names: as.map((a) => a && a.animationName), delays: as.map((a) => a && a.effect.getTiming().delay) }; })()`);
+    ok(s0.names.length === 6 && s0.names.every((n) => n === 'testimonials-ring') && JSON.stringify(s0.delays) === JSON.stringify([0, -35000, -28000, -21000, -14000, -7000]),
+      `${key}: the six cards each run testimonials-ring, each a turn (7s) behind the one before (${JSON.stringify(s0.names)}, delays ${JSON.stringify(s0.delays)})`);
+    if (!s0.seen) ok(!s0.on && s0.states.every((st) => st === 'paused') && s0.ts.every((t) => t === 0), `${key}: below the fold the cards wait at the start (${JSON.stringify(s0)})`);
     await ev(`scrollTo(0, __t.sec.getBoundingClientRect().top + scrollY - 120)`); await sleep(400);
     const t1 = await ev('__t.anim().currentTime'); await sleep(1000);
-    const s1 = await ev(`({ on: __t.sec.classList.contains('is-on'), state: __t.anim().playState, t: __t.anim().currentTime })`);
-    ok(s1.on && s1.state === 'running' && s1.t - t1 > 700, `${key}: on screen the row runs (${JSON.stringify(s1)}, ${f1(s1.t - t1)}ms in a second)`);
-    const step = await ev(`(() => { const s = __t.track.children; return s[1].getBoundingClientRect().left - s[0].getBoundingClientRect().left; })()`);
-    // Hover holds it.
-    const cb = await ev(`(() => { const b = __t.track.children[0].getBoundingClientRect(); return { x: Math.max(5, b.left + 40), y: b.top + b.height / 2 }; })()`);
+    const s1 = await ev(`({ on: __t.sec.classList.contains('is-on'), states: __t.anims().map((a) => a.playState), ts: __t.anims().map((a) => a.currentTime) })`);
+    ok(s1.on && s1.states.every((st) => st === 'running') && s1.ts[0] - t1 > 700 && s1.ts.every((t) => near(t, s1.ts[0], 1)),
+      `${key}: on screen the cards run, on one clock (${JSON.stringify(s1)}, ${f1(s1.ts[0] - t1)}ms in a second)`);
+    // A mouse over a card holds them.
+    const cb = await ev(`(() => { const b = __t.slides()[0].querySelector('.tcard').getBoundingClientRect(); return { x: Math.max(5, b.left + 40), y: b.top + b.height / 2 }; })()`);
     await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: cb.x, y: cb.y }); await sleep(150);
     const h1 = await ev('__t.anim().currentTime'); await sleep(600);
     const h2 = await ev(`({ t: __t.anim().currentTime, state: __t.anim().playState })`);
-    ok(h2.state === 'paused' && near(h2.t, h1, 1), `${key}: hovering a card holds the row (${JSON.stringify(h2)}, moved ${f1(h2.t - h1)}ms)`);
+    ok(h2.state === 'paused' && near(h2.t, h1, 1), `${key}: a mouse over a card holds the cards (${JSON.stringify(h2)}, moved ${f1(h2.t - h1)}ms)`);
     await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 2, y: 2 }); await sleep(300);
-    ok((await ev('__t.anim().playState')) === 'running', `${key}: the row runs again once the pointer leaves`);
+    ok((await ev('__t.anim().playState')) === 'running', `${key}: the cards run again once the mouse leaves`);
     // Tabbing to card 2's link shows card 2 and holds there; card 3 likewise.
     for (const k of [1, 2]) {
-      const fk = await ev(`(() => { const a = __t.track.children[${k}].querySelector('.tcard__ig'); a.focus({ preventScroll: true }); return { focused: document.activeElement === a, t: __t.anim().currentTime, state: __t.anim().playState, tx: __t.tx() }; })()`);
-      ok(fk.focused && near(fk.t, k * TURN, 20) && fk.state === 'paused' && near(fk.tx, -k * step, 0.5), `${key}: focusing card ${k + 1}'s link shows card ${k + 1} and holds (${JSON.stringify(fk)}, want t ${k * TURN}, offset ${f1(-k * step)})`);
+      const fk = await ev(`(() => { const a = __t.slides()[${k}].querySelector('.tcard__ig'); a.focus({ preventScroll: true }); return { focused: document.activeElement === a, t: __t.anim().currentTime, state: __t.anim().playState, x: __t.xs()[${k}] }; })()`);
+      ok(fk.focused && near(fk.t, k * TURN, 20) && fk.state === 'paused' && near(fk.x, 0, 0.5), `${key}: focusing card ${k + 1}'s link shows card ${k + 1} and holds (${JSON.stringify(fk)}, want t ${k * TURN}, at card 1's place)`);
     }
     await ev('document.activeElement.blur()'); await sleep(100);
-    ok((await ev('__t.anim().playState')) === 'running', `${key}: the row runs again once focus leaves`);
-    // Off screen it stops (CSS only: before any script pause()).
+    ok((await ev('__t.anim().playState')) === 'running', `${key}: the cards run again once focus leaves`);
+    // Off screen they stop (CSS only: before any script pause()).
     await ev(`scrollTo(0, document.documentElement.scrollHeight)`); await sleep(400);
-    const off = await ev(`({ on: __t.sec.classList.contains('is-on'), state: __t.anim().playState })`);
-    ok(!off.on && off.state === 'paused', `${key}: scrolled away, the row stops (${JSON.stringify(off)})`);
+    const off = await ev(`({ on: __t.sec.classList.contains('is-on'), states: __t.anims().map((a) => a.playState) })`);
+    ok(!off.on && off.states.every((st) => st === 'paused'), `${key}: scrolled away, the cards stop (${JSON.stringify(off)})`);
     await ev(`scrollTo(0, __t.sec.getBoundingClientRect().top + scrollY - 120)`); await sleep(300);
-    // Frame by frame over a loop.
-    const samples = await ev(`(() => { const a = __t.anim(), out = []; a.pause(); for (let t = 0; t <= ${LOOP}; t += 50) { a.currentTime = Math.min(t, ${LOOP} - 0.01); out.push([t, __t.tx(), __t.op()]); } a.currentTime = 0; return out; })()`);
-    const holdOk = samples.filter(([tt]) => tt % TURN <= HOLD && tt < LOOP).every(([tt, x]) => near(x, -Math.floor(tt / TURN) * step, 0.5));
-    ok(holdOk, `${key}: each card holds 6s at its place`);
-    const slides = samples.filter(([tt]) => tt % TURN > HOLD || tt === LOOP);
-    ok(slides.every(([tt, x]) => { const k = Math.floor((tt - 1) / TURN); return x < -k * step + 0.5 && x > -(k + 1) * step - 0.5; }), `${key}: each slide moves the row one card, never further`);
-    ok(samples.every(([, x], i) => i === 0 || x <= samples[i - 1][1] + 0.01), `${key}: the row never moves backwards within a loop`);
-    ok(near(samples[samples.length - 1][1], -3 * step, 0.5) && samples.every(([, , o]) => o === 1), `${key}: the loop ends one row of 3 cards on (${f1(samples[samples.length - 1][1])}, want ${f1(-3 * step)}), fully opaque throughout`);
-    const mids = samples.filter(([tt]) => tt % TURN === HOLD + SLIDE / 2).map(([, x], k) => (-x - k * step) / step);
-    ok(mids.every((m) => near(m, 0.5, 0.05)), `${key}: half way through each 1s slide the row is half way (${mids.map(f1).join(', ')})`);
-    // The seam: the end of the loop looks exactly like its start.
+    // Every 10ms of the 42s ring: where each card stands.
+    const R = await ev(`(() => { const as = __t.anims(), out = []; as.forEach((a) => a.pause()); for (let t = 0; t <= ${RING}; t += 10) { const tt = Math.min(t, ${RING} - 0.01); as.forEach((a) => { a.currentTime = tt; }); out.push(__t.xs()); } __t.setT(0);
+      return { out, kinds: __t.slides().map((s) => s.querySelector('.tcard').className.replace('tcard tcard--', '')) }; })()`);
+    ok(JSON.stringify(R.kinds) === JSON.stringify(['obie', 'youngs', 'jamie', 'obie', 'youngs', 'jamie']), `${key}: the ring is cards 1-3, then their copies (${R.kinds.join(', ')})`);
+    const unspaced = R.out.filter((xs) => { const o = [...xs].sort((a, b) => a - b); return !o.every((x, i) => i === 0 || near(x - o[i - 1], step, 0.5)); }).length;
+    ok(unspaced === 0, `${key}: at every moment of the ring the six cards stand one card (${step}px) apart (${unspaced} of ${R.out.length} moments not)`);
+    let jumps = 0, jumpsSeen = 0, back = 0;
+    for (let i = 1; i < R.out.length; i++) for (let k = 0; k < 6; k++) {
+      const a = R.out[i - 1][k], b = R.out[i][k];
+      if (Math.abs(b - a) > step / 2) { jumps++; if (seen(a) || seen(b)) jumpsSeen++; } else if (b > a + 0.01 && (seen(a) || seen(b))) back++;
+    }
+    ok(jumps === 6 && jumpsSeen === 0, `${key}: in a ring each card jumps once (to the far right), always out of sight: nothing on screen jumps (${jumps} jumps, ${jumpsSeen} on screen)`);
+    ok(back === 0, `${key}: no card on screen ever moves right (${back} moments)`);
+    const holds = R.out.filter((xs, i) => i * 10 < RING && (i * 10) % TURN <= HOLD);
+    ok(holds.every((xs) => xs.every((x) => near(x / step, Math.round(x / step), 0.002))) && R.out.every((xs, i) => i * 10 >= RING || (i * 10) % TURN > HOLD || near(xs[Math.floor((i * 10) / TURN) % 6], 0, 0.05)),
+      `${key}: each card holds 6s at card 1's place in turn (cards 1-3, then their copies), the others at whole places`);
+    const mids = [0, 1, 2, 3, 4, 5].map((k) => R.out[(k * TURN + HOLD + SLIDE / 2) / 10][k] / step);
+    ok(mids.every((m) => near(m, -0.5, 0.05)), `${key}: half way through each 1s slide the card leaving is half a card out (${mids.map(f1).join(', ')})`);
+    // 21s on, the copies in view, the row looks exactly like its start.
     await imagesIn('section.testimonials img');
-    const bb = await ev(`(() => { const c = __t.track.children[0].getBoundingClientRect(); return { y: c.top, h: c.height }; })()`);
-    await ev(`(() => { const s = document.createElement('style'); s.id = '__seam'; s.textContent = '.testimonials__vidframe { visibility: hidden !important; }'; document.head.append(s); })()`);
-    await ev(`__t.anim().currentTime = 0`); await frames(); await sleep(100);
+    const bb = await ev(`(() => { const c = __t.slides()[0].querySelector('.tcard').getBoundingClientRect(); return { y: c.top, h: c.height }; })()`);
+    await ev(`__t.setT(0)`); await frames(); await sleep(100);
     const A = await view();
-    await ev(`__t.anim().currentTime = ${LOOP} - 0.01`); await frames(); await sleep(100);
+    await ev(`__t.setT(${LOOP})`); await frames(); await sleep(100);
     const B = await view();
-    await ev(`document.getElementById('__seam').remove()`);
+    await ev(`__t.setT(0)`); await frames();
     const d = diffRows(A, B, bb.y, bb.y + bb.h);
-    if (SHOTS) { writeFileSync(join(SHOTS, `seam-${key}-start.png`), A.png); writeFileSync(join(SHOTS, `seam-${key}-end.png`), B.png); }
-    ok(d <= W * bb.h * 0.002, `${key}: the loop's last frame differs from its first in ${d} pixels (the copy of the cards closes the loop)`);
+    if (SHOTS) { writeFileSync(join(SHOTS, `seam-${key}-start.png`), A.png); writeFileSync(join(SHOTS, `seam-${key}-21s.png`), B.png); }
+    ok(d <= W * bb.h * 0.002, `${key}: 21s on (the copies in view) the row differs from its start in ${d} pixels`);
 
     // ---- Reduce Motion: no slide, a fade
     await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
-    await send('Page.navigate', { url: `http://127.0.0.1:${PORT}/?bolt_qa=1&bolt_optout=1` });
-    await ev(`new Promise((r) => { const go = () => document.fonts.ready.then(() => setTimeout(r, 800)); document.readyState === 'complete' ? go() : addEventListener('load', go, { once: true }); })`);
-    await ev(HELPERS);
-    const rm = await ev(`(() => { const a = __t.anim(), out = []; a.pause(); for (let t = 0; t <= ${LOOP}; t += 10) { a.currentTime = Math.min(t, ${LOOP} - 0.01); out.push([t, __t.tx(), __t.op()]); } a.currentTime = 0; return { name: a.animationName, out }; })()`);
-    const between = rm.out.filter(([, x]) => Math.abs(x / step - Math.round(x / step)) > 0.002);
-    const moves = rm.out.filter(([, x], i) => i > 0 && !near(x, rm.out[i - 1][1], 0.01));
-    ok(rm.name === 'testimonials-fade' && between.length === 0, `${key} reduced motion: the row only ever stands at a card (${rm.name}; ${between.length} frames between cards, e.g. ${JSON.stringify(between.slice(0, 3))})`);
-    ok(moves.length === 3 && moves.every(([tt]) => rm.out.find(([t2]) => t2 === tt - 10)[2] < 0.02), `${key} reduced motion: the row moves 3 times a loop, each while unseen (${JSON.stringify(moves.map(([tt]) => tt))})`);
-    ok(rm.out.filter(([tt]) => tt % TURN <= HOLD).every(([, , o]) => near(o, 1, 0.001)) && rm.out.some(([, , o]) => o < 0.02), `${key} reduced motion: each card holds fully shown, the swap fades out and in`);
+    await load();
+    const rm = await ev(`(() => { const as = __t.anims(), out = []; as.forEach((a) => a.pause()); for (let t = 0; t <= ${RING}; t += 10) { const tt = Math.min(t, ${RING} - 0.01); as.forEach((a) => { a.currentTime = tt; }); out.push([t, __t.xs(), __t.op()]); } __t.setT(0); return { names: as.map((a) => a.animationName), out }; })()`);
+    const between = rm.out.filter(([, xs]) => xs.some((x) => Math.abs(x / step - Math.round(x / step)) > 0.002));
+    const moves = rm.out.filter(([, xs], i) => i > 0 && xs.some((x, k) => !near(x, rm.out[i - 1][1][k], 0.01)));
+    ok(rm.names.every((n) => n === 'testimonials-ring-fade') && between.length === 0, `${key} reduced motion: the cards only ever stand at their places (${rm.names[0]}; ${between.length} moments between places)`);
+    ok(moves.length === 6 && moves.every(([tt]) => rm.out.find(([t2]) => t2 === tt - 10)[2] < 0.02), `${key} reduced motion: the cards move once a turn (6 times a ring), each time unseen (${JSON.stringify(moves.map(([tt]) => tt))})`);
+    ok(rm.out.filter(([tt]) => tt < RING && tt % TURN <= HOLD).every(([, , o]) => near(o, 1, 0.001)) && rm.out.some(([, , o]) => o < 0.02), `${key} reduced motion: each card holds fully shown, the swap fades out and in`);
+
+    // ---- swiping (AFMBP-2754). The phone size runs as a phone: touch, no hover.
+    await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }] });
+    const touch = !desk;
+    if (touch) await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+    await load();
+    await ev(`scrollTo(0, __t.sec.getBoundingClientRect().top + scrollY - 120)`); await sleep(500);
+    const media = await ev(`({ hover: matchMedia('(hover: hover) and (pointer: fine)').matches })`);
+    ok(media.hover === !touch, `${key}: the ${touch ? 'phone has no' : 'computer has a'} mouse to hover with (${JSON.stringify(media)})`);
+    // Every click on the page recorded (a link's opens nothing here).
+    await ev(`(() => { window.__clicks = []; document.addEventListener('click', (e) => { const a = e.target.closest && e.target.closest('a'); __clicks.push({ ig: !!(a && a.matches('.tcard__ig')), prevented: e.defaultPrevented }); e.preventDefault(); }); })()`);
+    const state = () => ev(`(() => { const xs = __t.xs(); return { k: xs.findIndex((x) => Math.abs(x) < 0.5), xs: xs.map((x) => Math.round(x * 10) / 10), t: Math.round(__t.anim().currentTime), state: __t.anim().playState, held: __t.sec.classList.contains('is-drag') }; })()`);
+    // A point on card k: its left or right quarter (on the photo and quote), or its Instagram icon.
+    const spot = (k, where) => ev(`(() => { const c = __t.slides()[${k}].querySelector('${where === 'ig' ? '.tcard__ig' : '.tcard'}').getBoundingClientRect();
+      return '${where}' === 'ig' ? { x: Math.round(c.left + c.width / 2), y: Math.round(c.top + c.height / 2) } : { x: Math.round(c.left + c.width * ('${where}' === 'right' ? 0.75 : 0.25)), y: Math.round(c.top + c.height * 0.3) }; })()`);
+    const press = (x, y) => (touch ? send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] }) : send('Input.dispatchMouseEvent', { type: 'mousePressed', x, y, button: 'left', buttons: 1, clickCount: 1 }));
+    const moveTo = (x, y) => (touch ? send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y }] }) : send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y, button: 'left', buttons: 1 }));
+    const lift = (x, y) => (touch ? send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }) : send('Input.dispatchMouseEvent', { type: 'mouseReleased', x, y, button: 'left', buttons: 0, clickCount: 1 }));
+    // A swipe from p by dx in n moves, gapMs apart; mid() runs half way, still pressed.
+    const swipe = async (p, dx, n = 10, gapMs = 16, mid) => {
+      if (!touch) await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: p.x, y: p.y });
+      await press(p.x, p.y);
+      let r;
+      for (let i = 1; i <= n; i++) { await moveTo(Math.round(p.x + (dx * i) / n), p.y); await sleep(gapMs); if (mid && i === n / 2) r = await mid(); }
+      await lift(Math.round(p.x + dx), p.y);
+      return r;
+    };
+    const settled = async () => { await sleep(700); return state(); };
+    // Card k in view, its turn started over at the swipe: on a computer held there while the mouse is over it,
+    // on a phone running on from the start of k's turn.
+    const restarted = (s, k) => s.k === k && !s.held && (touch ? s.t - k * TURN >= 0 && s.t - k * TURN < 900 && s.state === 'running' : near(s.t, k * TURN, 2) && s.state === 'paused');
+    const big = Math.round(0.4 * step);
+    await ev('__t.setT(0)'); await frames();
+    const follow = await swipe(await spot(0, 'right'), -big, 10, 16, state);
+    ok(follow && follow.held && follow.xs[0] < -0.2 * big && follow.xs[0] > -0.6 * big, `${key}: mid-swipe the cards follow the ${touch ? 'finger' : 'mouse'} (card 1 moved ${follow && follow.xs[0]}px half way through a ${big}px swipe)`);
+    let st = await settled();
+    ok(restarted(st, 1), `${key}: swiped left, card 2 shows and the loop starts over from the start of its turn (${JSON.stringify(st)})`);
+    if (!touch) {
+      await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 2, y: 2 }); await sleep(1000);
+      st = await state();
+      ok(st.k === 1 && st.state === 'running' && st.t - TURN > 700 && st.t - TURN < 1500, `${key}: the mouse gone, the loop runs on from the start of card 2's turn (${JSON.stringify(st)})`);
+    }
+    await swipe(await spot(1, 'left'), big); st = await settled();
+    ok(restarted(st, 0), `${key}: swiped right, card 1 shows again, its turn from the start (${JSON.stringify(st)})`);
+    await swipe(await spot(0, 'left'), big); st = await settled();
+    ok(restarted(st, 5), `${key}: swiped right from card 1, card 3 shows (its copy), its turn from the start (${JSON.stringify(st)})`);
+    // A flick turns a card; a short slow pull springs back.
+    // (A flick: a short swipe, under 15% of a card, but quick: its moves sent back to back.)
+    const flick = Math.round(0.12 * step);
+    await swipe(await spot(5, 'right'), -flick, 3, 0); st = await settled();
+    ok(restarted(st, 0), `${key}: a short quick flick left (${flick}px) shows the next card, card 1 (${JSON.stringify(st)})`);
+    await swipe(await spot(0, 'right'), -24, 12, 50); st = await settled();
+    ok(st.k === 0 && !st.held, `${key}: a short slow pull (24px) springs back to card 1 (${JSON.stringify(st)})`);
+    // A copy in view swipes too.
+    await ev(`__t.setT(${3 * TURN})`); await frames();
+    await swipe(await spot(3, 'right'), -big); st = await settled();
+    ok(restarted(st, 4), `${key}: card 1's copy in view, swiped left: card 2's copy shows (${JSON.stringify(st)})`);
+    // A swipe that starts on a card's Instagram icon never opens it; a tap or click does (on a copy too).
+    await ev('__t.setT(0)'); await frames();
+    await swipe(await spot(0, 'ig'), big); st = await settled();
+    const c1 = await ev('__clicks.splice(0)');
+    ok(st.k === 5 && !c1.some((c) => c.ig && !c.prevented), `${key}: a swipe right that starts on card 1's Instagram icon shows card 3 (its copy) and doesn't open the link (${JSON.stringify(c1)}, ${JSON.stringify(st)})`);
+    const ig2 = await spot(5, 'ig');
+    if (touch) { await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [ig2] }); await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); }
+    else { await send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...ig2 }); await send('Input.dispatchMouseEvent', { type: 'mousePressed', ...ig2, button: 'left', buttons: 1, clickCount: 1 }); await send('Input.dispatchMouseEvent', { type: 'mouseReleased', ...ig2, button: 'left', buttons: 0, clickCount: 1 }); }
+    await sleep(300);
+    const c2 = await ev('__clicks.splice(0)');
+    ok(c2.some((c) => c.ig && !c.prevented), `${key}: a ${touch ? 'tap' : 'click'} on the Instagram icon of the card in view (card 3's copy) opens it (${JSON.stringify(c2)})`);
+    await ev('document.activeElement && document.activeElement.blur()');
+    if (!touch) {
+      // Two fingers on a trackpad: one card per swipe, its momentum included.
+      await ev('__t.setT(0)'); await frames();
+      const wp = await spot(0, 'right');
+      await send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...wp });
+      for (const dx of [12, 18, 24, 20, 14, 10, 8, 6, 4, 3, 2, 1, 1]) { await send('Input.dispatchMouseEvent', { type: 'mouseWheel', ...wp, deltaX: dx, deltaY: 0 }); await sleep(16); }
+      st = await settled();
+      ok(restarted(st, 1), `${key}: two fingers swiped left on a trackpad show the next card, one card for the whole swipe (${JSON.stringify(st)})`);
+      await sleep(300);
+      for (const dx of [12, 18, 24, 20, 14, 10, 8, 6]) { await send('Input.dispatchMouseEvent', { type: 'mouseWheel', ...wp, deltaX: -dx, deltaY: 0 }); await sleep(16); }
+      st = await settled();
+      ok(restarted(st, 0), `${key}: two fingers swiped right show the card before (${JSON.stringify(st)})`);
+      // Up and down over the cards scrolls the page and leaves the cards alone.
+      const y0 = await ev('scrollY');
+      await send('Input.dispatchMouseEvent', { type: 'mouseWheel', ...wp, deltaX: 0, deltaY: 200 }); await sleep(600);
+      const vy = await ev('scrollY'); st = await state();
+      ok(vy > y0 + 50 && st.k === 0, `${key}: the wheel down over the cards scrolls the page (${f1(y0)} -> ${f1(vy)}), card 1 stays (${JSON.stringify(st)})`);
+      await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 2, y: 2 });
+    } else {
+      // A tap doesn't hold the cards (a phone has no hover).
+      const tp = await spot(Math.max(0, (await state()).k), 'right');
+      await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [tp] }); await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await sleep(400); const ta = await state(); await sleep(500); const tb = await state();
+      ok(ta.state === 'running' && tb.t - ta.t > 300, `${key}: a tap on a card doesn't hold the cards (${ta.state}, ${tb.t - ta.t}ms in half a second)`);
+      // A finger moved up over the cards scrolls the page, the cards stay.
+      const y0 = await ev('scrollY'), k0 = (await state()).k;
+      await send('Input.synthesizeScrollGesture', { x: tp.x, y: tp.y, xDistance: 0, yDistance: -250, gestureSourceType: 'touch', speed: 800 });
+      await sleep(300);
+      const vy = await ev('scrollY'); st = await state();
+      ok(vy > y0 + 100 && st.k === k0, `${key}: a finger moved up over the cards scrolls the page (${f1(y0)} -> ${f1(vy)}), card ${k0 + 1} stays (${JSON.stringify(st)})`);
+      await send('Emulation.setTouchEmulationEnabled', { enabled: false });
+    }
+    if (!touch) {
+      // Reduce Motion: a swipe switches cards at once, no glide.
+      await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+      await load();
+      await ev(`scrollTo(0, __t.sec.getBoundingClientRect().top + scrollY - 120)`); await sleep(400);
+      await ev('__t.setT(0)'); await frames();
+      await swipe(await spot(0, 'right'), -big);
+      await frames(); st = await state();
+      ok(st.k === 1 && !st.held && st.xs.every((x) => near(x / step, Math.round(x / step), 0.002)), `${key} reduced motion: a swipe shows the next card at once, no glide (${JSON.stringify(st)})`);
+      await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 2, y: 2 });
+      await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }] });
+    }
   }
   ws.close();
 } catch (e) {
