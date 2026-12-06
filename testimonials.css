@@ -1,14 +1,14 @@
 /* AFMBP-2740 — the home page's testimonial band (Figma 3027:2394 desktop, 3033:2722 phone), between
    the hero and the trust section: three photo cards in a row that holds each card 6s, then slides one
    card left over 1s, looping 1-2-3-1 (testimonials.js adds the copies that close the loop, starts it
-   when the band is on screen, and lets a visitor swipe the cards, AFMBP-2754). On white (AFMBP-2754: its
-   background video is gone). Each card is the 980x536 master card (3023:2279) scaled by its own
+   when the band is on screen, and lets a visitor swipe the cards, AFMBP-2754). Over the owner's background
+   video (AFMBP-2756), on white until it plays. Each card is the 980x536 master card (3023:2279) scaled by its own
    width: 1 Figma px = var(--u) = the card's width / 980; on phones, Figma's mobile card (AFMBP-2743,
    the block below the logos). The hero phone never touches a card. */
 
-/* The hero fades to white at its bottom (Figma 3030:2719), into the band's white: 17% -> 100% white
-   over 46px, then solid white for the hero's last 77px. Over the hero's video, under its text, button
-   and phone. Only on a page with the band (hero__bg is on the trade pages too). */
+/* The hero fades to white at its bottom (Figma 3030:2719), into the band's white (its video, AFMBP-2756,
+   plays over that white): 17% -> 100% white over 46px, then solid white for the hero's last 77px. Over the
+   hero's video, under its text, button and phone. Only on a page with the band (hero__bg is on the trade pages too). */
 .hero:has(+ .testimonials) .hero__bg::after {
   content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 123px; pointer-events: none;
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.17) 0, #fff 46px);
@@ -22,13 +22,13 @@
   --inset: max(11px, 0.9375vw);
   --step: calc(var(--cw) + var(--gap));
   --u: calc(var(--cw) / 980);       /* 1 Figma px of the card */
-  position: relative;               /* no z-index: its white lies under the hero (whose phone hangs into it), its cards over it */
+  position: relative;               /* no z-index: its white and its video lie under the hero (whose phone hangs into it), its cards over it */
   /* On a computer the cards start 55px below the hero phone's lowest pixel (the owner, AFMBP-2748: 2.5x
      Figma's 22px): the phone hangs 87px below the hero (styles.css .hero__media img, -100px), so 142px.
-     Tablets and phones keep Figma's 22px (the last rule in this file). */
+     Tablets and phones keep Figma's 22px (the last rule in this file). --pt also places the band's video. */
   --pt: 142px;
   padding: var(--pt) 0 0;
-  background: #fff;                 /* the owner, AFMBP-2754: white #ffffff (no background video) */
+  background: #fff;                 /* white #ffffff (the owner, AFMBP-2754), under the video until it plays */
   overflow: hidden; overflow: clip; /* the row runs off the page's right edge; clip: never a scroll box */
   pointer-events: none;             /* the band's top sits over the phone; only the cards take taps */
 }
@@ -54,6 +54,20 @@
   @supports (width: round(1.5px, 1px)) {
     .testimonials { --inset: round(calc(max(0px, (100% - 1620px) / 2) + var(--pad) + clamp(30px, 3.375vw, 42px) * 23 / 357), 1px); }
   }
+}
+/* AFMBP-2756 (owner): the band's background video, Streamable wt9pys, on computers and phones (AFMBP-2749's
+   build, which AFMBP-2754 took out with its video). The 16:9 frame is centered on the cards' middle (--pt
+   plus half a 980x536 card), as the owner wanted the first video (AFMBP-2749), tall enough to reach the
+   band's top from there (twice that distance) and at least as wide as the band; the band crops the rest,
+   and its height doesn't change: on a phone the band is about 16:9 itself, so nearly all of the video shows;
+   on a computer, a strip through its middle. It lies under the hero (z 1 < 2), so the hero phone, which hangs
+   into the band on a computer, stays on top of it, and under the cards (z 3). Until it plays, or if it can't
+   load, the band's white shows. */
+.testimonials__bg { position: absolute; inset: 0; z-index: 1; overflow: hidden; }
+.testimonials__vidframe {
+  position: absolute; left: 50%; top: calc(var(--pt) + var(--cw) * 268 / 980); transform: translate(-50%, -50%);
+  min-width: 100%; min-height: calc(2 * var(--pt) + var(--cw) * 536 / 980);
+  width: auto; height: auto; aspect-ratio: 16 / 9; border: 0; pointer-events: none;
 }
 /* The cards stack over the hero (z 3 > 2): the hero phone's shadow passes under them. */
 .testimonials__row { position: relative; z-index: 3; }
