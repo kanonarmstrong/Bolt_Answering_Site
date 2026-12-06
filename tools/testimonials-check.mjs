@@ -43,6 +43,11 @@
 //     the Sierra card's and the third card's text word for word; each card's text starts 24px under its
 //     title, and on a computer, where the cards stand side by side, cards whose titles take as many lines
 //     start their text level (a title wraps where its card is too narrow for it);
+//   - the trust section's background video (the owner, AFMBP-2758): Streamable s8ny9j in place of the photo,
+//     muted, no controls, first in the section and decorative (aria-hidden, tabindex -1, no title, no pointer
+//     events), lazy, behind the heading and the cards (z -1); it takes no space (the section as tall with it as
+//     without), its box is the section's, and the 16:9 frame covers it, centered, at least 1px past each edge
+//     (one exactly the section's size left a white hairline in iPhone Safari); the section white under it;
 //   - the loop: a copy of the three cards after them, hidden from screen readers and the Tab key
 //     (aria-hidden, links tabindex -1, never tabbable) but not inert: half the time a copy is the card in
 //     view, and it takes taps and swipes (AFMBP-2754).
@@ -70,7 +75,8 @@
 //      phoneplace | phoneig | phonebreak | period | noperiod | oldgap | edge | logobox | oldgrows |
 //      growmarker | oldpro | promarker | oldsierra | oldeasy | oldbiz | conmarker | noclip | overphone |
 //      bandz | novideo | oldvideo | snippet | unmuted | eager | bandcenter | oldfigure | titlesize |
-//      titlegap | oldrelax | seamjump | hoverall | noswipe | nowheel | inertcopy | norestart | noscroll
+//      titlegap | oldrelax | seamjump | hoverall | noswipe | nowheel | inertcopy | norestart | noscroll |
+//      trustnovideo | trustflow | trustunmuted | trusteager | trustphoto | trusttop | trustover | trustexact
 //      — negative controls on the SERVED copy; each must FAIL.
 // Nothing leaves the machine: Chrome resolves no host but 127.0.0.1; every other request is answered locally.
 import { spawn } from 'node:child_process';
@@ -138,6 +144,23 @@ const MUTATE = {
   unmuted: ['index.html', 'wt9pys?autoplay=1&amp;muted=1&amp;nocontrols=1', 'wt9pys?autoplay=1&amp;nocontrols=1'],
   // The video centered on the band, not on the cards (the owner's place for the first video, AFMBP-2749).
   bandcenter: ['testimonials.css', 'top: calc(var(--pt) + var(--cw) * 268 / 980);', 'top: 50%;'],
+  // The trust section without its video (the photo gone, AFMBP-2758): white only.
+  trustnovideo: ['index.html', '<iframe class="trust__vidframe" tabindex="-1" title="" allow="autoplay; fullscreen" loading="lazy" src="https://streamable.com/e/s8ny9j?autoplay=1&amp;muted=1&amp;nocontrols=1"></iframe>', ''],
+  // The trust video in the section's flow, the owner's "do not change the height of the band" broken.
+  trustflow: ['styles.css', '.trust__bg{position:absolute;inset:0;', '.trust__bg{position:relative;inset:0;'],
+  // The trust video not muted: browsers won't autoplay it.
+  trustunmuted: ['index.html', 's8ny9j?autoplay=1&amp;muted=1&amp;nocontrols=1', 's8ny9j?autoplay=1&amp;nocontrols=1'],
+  // The trust video loaded with the page, not as it nears the screen.
+  trusteager: ['index.html', ' loading="lazy" src="https://streamable.com/e/s8ny9j', ' src="https://streamable.com/e/s8ny9j'],
+  // The photo back under the video (the owner replaced it).
+  trustphoto: ['styles.css', '.trust{padding-bottom:clamp(40px,5vw,60px);position:relative;z-index:1;background:#fff}', ".trust{padding-bottom:clamp(40px,5vw,60px);position:relative;z-index:1;background:#fff url('assets/trust-bg.jpg') no-repeat center top;background-size:cover}"],
+  // The trust video's frame hung from the section's top edge: its lower part uncovered.
+  trusttop: ['styles.css', '.trust__vidframe{position:absolute;top:50%;', '.trust__vidframe{position:absolute;top:0;'],
+  // The trust video's frame exactly the section's size, not 1px past each edge: in iPhone Safari it can round a
+  // fraction of a pixel short and leave a white hairline above the next band (the owner's catch, AFMBP-2758).
+  trustexact: ['styles.css', 'min-width:calc(100% + 2px);min-height:calc(100% + 2px);width:auto;height:auto;aspect-ratio:16/9;border:0;pointer-events:none}', 'min-width:100%;min-height:100%;width:auto;height:auto;aspect-ratio:16/9;border:0;pointer-events:none}'],
+  // The trust video over the heading and the cards.
+  trustover: ['styles.css', '.trust__bg{position:absolute;inset:0;z-index:-1;', '.trust__bg{position:absolute;inset:0;z-index:2;'],
   // Loaded with the page, not as it nears the screen.
   eager: ['index.html', ' loading="lazy" src="https://streamable.com/e/wt9pys', ' src="https://streamable.com/e/wt9pys'],
   // The last slide of the ring two cards long, so the loop's end jumps back a card on screen (the flicker's kind).
@@ -273,6 +296,8 @@ const LOGO_INK = (() => {
 })();
 // The band's background video (the owner, AFMBP-2756): their Streamable id, muted so it can autoplay (as the hero's).
 const BAND_VIDEO = 'https://streamable.com/e/wt9pys?autoplay=1&muted=1&nocontrols=1';
+// The trust section's background video (the owner, AFMBP-2758), muted so it can autoplay.
+const TRUST_VIDEO = 'https://streamable.com/e/s8ny9j?autoplay=1&muted=1&nocontrols=1';
 // The trust cards' words (the owner, AFMBP-2748; the third card's title and text AFMBP-2753; the first two
 // titles AFMBP-2755).
 const TRUST = {
@@ -450,6 +475,26 @@ try {
       `${key}: trust card titles ${JSON.stringify(tc.cards.map((c) => c.title))}, marker words ${JSON.stringify(tc.cards.map((c) => c.marks))}, Permanent Marker loaded: ${tc.font}; want ${JSON.stringify(TRUST.titles)} with ${JSON.stringify(TRUST.marks)}`);
     ok(tc.cards[1] && tc.cards[1].body === TRUST.sierra, `${key}: the Sierra card reads "${tc.cards[1] && tc.cards[1].body}"`);
     ok(tc.cards[2] && tc.cards[2].body === TRUST.contractors, `${key}: the third card reads "${tc.cards[2] && tc.cards[2].body}"`);
+    // ---- the trust section's background video (AFMBP-2758): s8ny9j in place of the photo, taking no space
+    const tv = await ev(`(() => {
+      const s = document.querySelector('section.trust'), bg = s && s.querySelector(':scope > .trust__bg'), f = bg && bg.querySelector('iframe');
+      if (!bg || !f) return null;
+      const r = (e) => { const b = e.getBoundingClientRect(); return { x: b.left, y: b.top + scrollY, w: b.width, h: b.height }; };
+      const h1 = s.getBoundingClientRect().height; bg.style.display = 'none'; const h0 = s.getBoundingClientRect().height; bg.style.display = '';
+      return { first: s.firstElementChild === bg, hidden: bg.getAttribute('aria-hidden'), media: s.querySelectorAll('iframe, video').length, src: f.getAttribute('src'),
+        cls: f.className, tab: f.getAttribute('tabindex'), title: f.getAttribute('title'), allow: f.getAttribute('allow'), loading: f.getAttribute('loading'),
+        pe: getComputedStyle(f).pointerEvents, z: getComputedStyle(bg).zIndex, img: getComputedStyle(s).backgroundImage, color: getComputedStyle(s).backgroundColor,
+        sec: r(s), bg: r(bg), f: r(f), h1, h0 };
+    })()`);
+    ok(tv && tv.first && tv.hidden === 'true' && tv.media === 1 && tv.src === TRUST_VIDEO && tv.cls === 'trust__vidframe' && tv.tab === '-1' && tv.title === '' && /\bautoplay\b/.test(tv.allow) && tv.loading === 'lazy' && tv.pe === 'none' && tv.z === '-1' && tv.img === 'none' && tv.color === 'rgb(255, 255, 255)',
+      `${key}: the trust section's background video ${JSON.stringify(tv && { first: tv.first, hidden: tv.hidden, media: tv.media, src: tv.src, tab: tv.tab, title: tv.title, allow: tv.allow, loading: tv.loading, pe: tv.pe, z: tv.z, img: tv.img, color: tv.color })}, want ${TRUST_VIDEO}, first in the section and its only video, decorative, lazy, behind the heading and the cards (z -1), the photo gone, white under it`);
+    if (tv) {
+      const same = (a, b) => ['x', 'y', 'w', 'h'].every((k) => near(a[k], b[k], 0.5));
+      ok(near(tv.h1, tv.h0, 0.01) && same(tv.bg, tv.sec), `${key}: the trust video takes no space: the section ${f1(tv.h1)}px tall with it, ${f1(tv.h0)}px without; its box is the section's (${f1(tv.bg.w)}x${f1(tv.bg.h)})`);
+      ok(near(tv.f.w / tv.f.h, 16 / 9, 0.01) && tv.f.x <= tv.sec.x - 0.75 && tv.f.x + tv.f.w >= tv.sec.x + tv.sec.w + 0.75 && tv.f.y <= tv.sec.y - 0.75 && tv.f.y + tv.f.h >= tv.sec.y + tv.sec.h + 0.75
+        && near(tv.f.x + tv.f.w / 2, tv.sec.x + tv.sec.w / 2, 0.5) && near(tv.f.y + tv.f.h / 2, tv.sec.y + tv.sec.h / 2, 0.5),
+        `${key}: the 16:9 trust video (${f1(tv.f.w)}x${f1(tv.f.h)}) covers the section (${f1(tv.sec.w)}x${f1(tv.sec.h)}), centered and at least 1px past each edge: ${f1(tv.sec.y - tv.f.y)}px cropped above and below, ${f1(tv.sec.x - tv.f.x)}px at each side`);
+    }
     ok(tc.cards.length === 3 && tc.cards.every((c) => near(c.under, 24, 0.5) && near(c.titleTop, tc.cards[0].titleTop, 0.5)),
       `${key}: each trust card's title starts at the same place in its card (${tc.cards.map((c) => f1(c.titleTop)).join(' / ')}px) and its text 24px under it (${tc.cards.map((c) => f1(c.under)).join(' / ')}px)`);
     if (desk) {

@@ -146,7 +146,7 @@
   <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter.woff2" crossorigin />
   <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/permanent-marker-400.woff2" crossorigin />
   <link rel="stylesheet" href="/assets/fonts.css?v=1" />
-  <link rel="stylesheet" href="styles.css?v=58" />
+  <link rel="stylesheet" href="styles.css?v=59" />
   <link rel="stylesheet" href="demo.css?v=44" />
   <link rel="stylesheet" href="hiw-phone.css?v=10" />
   <link rel="stylesheet" href="hero-phone.css?v=4" />
@@ -291,6 +291,12 @@
 
   <!-- ===================== TRUST ===================== -->
   <section class="trust" id="trust" data-reveal>
+    <!-- AFMBP-2758 (owner): the section's background is their video (Streamable s8ny9j) in place of the photo
+         assets/trust-bg.jpg, built like the hero's: muted so it can autoplay, decorative, loaded as it nears the
+         screen. It takes no space: the section's height doesn't change. -->
+    <div class="trust__bg" aria-hidden="true">
+      <iframe class="trust__vidframe" tabindex="-1" title="" allow="autoplay; fullscreen" loading="lazy" src="https://streamable.com/e/s8ny9j?autoplay=1&amp;muted=1&amp;nocontrols=1"></iframe>
+    </div>
     <div class="section__head">
       <h2 class="trust__heading rv"><span class="th-word">Why</span><span class="th-slot"><img class="switcher-video" src="assets/switcher.webp?v=1" loading="lazy" decoding="async" fetchpriority="low" alt="independent, HVAC, plumbing, electrical, handyman" /></span><span class="th-word">pros trust Bolt</span></h2>
       <p class="section__sub rv" style="color:#180A53">Your assistant takes calls and sorts real opportunities from spam so nothing falls through the cracks and your business grows.</p>
