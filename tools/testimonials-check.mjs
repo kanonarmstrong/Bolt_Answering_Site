@@ -37,11 +37,11 @@
 //     mobile card has one, the computer card not);
 //   - copy word for word (Jamie's "lets", the owner's fix), the trust heading 48-57px under the cards
 //     (Figma's 57 at 1920);
-//   - the trust cards (the owner, AFMBP-2748 and AFMBP-2752): titles "Grows your Business", "Sound like a
-//     pro" ("pro" in Permanent Marker, loaded) and "For independent businesses" ("businesses" in Permanent
-//     Marker), the Sierra card word for word; each card's text starts 24px under its title, and on a
-//     computer, where the cards stand side by side, cards whose titles take as many lines start their text
-//     level (a title wraps where its card is too narrow for it);
+//   - the trust cards (the owner, AFMBP-2748 and AFMBP-2753): titles "Grows your Business", "Sound like a
+//     pro" ("pro" in Permanent Marker, loaded) and "For contractors" ("contractors" in Permanent Marker),
+//     the Sierra card's and the third card's text word for word; each card's text starts 24px under its
+//     title, and on a computer, where the cards stand side by side, cards whose titles take as many lines
+//     start their text level (a title wraps where its card is too narrow for it);
 //   - the loop: a hidden copy of the three cards (aria-hidden, inert, never focusable) after them.
 // At FULL sizes it also drives the row's animation frame by frame (Element.getAnimations()):
 //   - it waits until the band is on screen (390x844 loads with the band below the fold), runs while it
@@ -55,8 +55,8 @@
 //      NC=figmagap | tabletgap | under | nofade | graybg | narrow | figmastars | goldyoungs | lets |
 //      quoteweight | iglink | trustgap | noloop | autostart | nohover | slidemotion | phonequote |
 //      phoneplace | phoneig | phonebreak | period | noperiod | oldgap | edge | logobox | oldpro |
-//      promarker | oldsierra | oldeasy | bizmarker | noclip | overphone | bandz | novideo | snippet | unmuted |
-//      eager | bandcenter | oldfigure | titlesize | titlegap
+//      promarker | oldsierra | oldeasy | oldbiz | conmarker | noclip | overphone | bandz | novideo | snippet | unmuted |
+//      eager | bandcenter | oldfigure | titlesize | titlegap | oldrelax
 //      — negative controls on the SERVED copy; each must FAIL.
 // Nothing leaves the machine: Chrome resolves no host but 127.0.0.1; every other request is answered locally.
 import { spawn } from 'node:child_process';
@@ -89,13 +89,18 @@ const MUTATE = {
   promarker: ['index.html', 'Sound like a <span class="marker">pro</span>', 'Sound like a pro'],
   // The old Sierra card.
   oldsierra: ['index.html', 'Sierra is a warm, friendly professional 24/7 receptionist that takes late night calls, speaks over 70 languages (Spanish, Portuguese, etc.), and is always in a good mood.', 'Sierra is a warm, friendly female that speaks over 70 languages (Spanish, Portuguese, etc.). A professional 24/7 receptionist that will take late night calls and is always in a good mood.'],
-  // The old third title (before the owner's AFMBP-2752).
-  oldeasy: ['index.html', '<h3 class="card__title">For independent <span class="marker">businesses</span></h3>', '<h3 class="card__title">Easy. Simple.<span class="marker"></span></h3>'],
-  // "businesses" in the title's own font, not Permanent Marker.
-  bizmarker: ['index.html', 'For independent <span class="marker">businesses</span>', 'For independent businesses'],
-  // The first card's marker word larger: its one-line title is taller than the Sierra card's, so on a computer
-  // (below ~1500px, where both titles take one line) their text no longer starts level.
-  titlesize: ['styles.css', '.card__title .marker{color:inherit;font-size:clamp(23px,1.9vw,26px)}', '.card__title .marker{color:inherit;font-size:clamp(23px,1.9vw,26px)}.trust__cards .card:first-child .card__title .marker{font-size:30px}'],
+  // The third title before the owner's AFMBP-2752.
+  oldeasy: ['index.html', '<h3 class="card__title">For <span class="marker">contractors</span></h3>', '<h3 class="card__title">Easy. Simple.<span class="marker"></span></h3>'],
+  // The third title before the owner's AFMBP-2753.
+  oldbiz: ['index.html', '<h3 class="card__title">For <span class="marker">contractors</span></h3>', '<h3 class="card__title">For independent <span class="marker">businesses</span></h3>'],
+  // "contractors" in the title's own font, not Permanent Marker.
+  conmarker: ['index.html', 'For <span class="marker">contractors</span>', 'For contractors'],
+  // The third card's text before the owner's AFMBP-2753.
+  oldrelax: ['index.html', 'Tap for details while you recharge.</p>', 'Tap for details via text messages or app notifications while you relax with family and friends.</p>'],
+  // The first card's marker word 1px larger: its one-line title is taller than the other two, so on a computer
+  // (below ~1500px, where all three titles take one line) their text no longer starts level. (At 30px, as
+  // before AFMBP-2753, the title wraps at 1440 and no card is left with as many lines to compare.)
+  titlesize: ['styles.css', '.card__title .marker{color:inherit;font-size:clamp(23px,1.9vw,26px)}', '.card__title .marker{color:inherit;font-size:clamp(23px,1.9vw,26px)}.trust__cards .card:first-child .card__title .marker{font-size:27px}'],
   // The trust cards' text 20px under their titles, not 24.
   titlegap: ['styles.css', 'line-height:1.25;margin-bottom:24px;', 'line-height:1.25;margin-bottom:20px;'],
   // On a computer the row not cut at the 'b': the card that slid out shows at the left in every later turn.
@@ -233,11 +238,12 @@ const LOGO_INK = (() => {
 })();
 // The band's background video (the owner, AFMBP-2749): their Streamable id, muted so it can autoplay (as the hero's).
 const BAND_VIDEO = 'https://streamable.com/e/v0xyx2?autoplay=1&muted=1&nocontrols=1';
-// The trust cards' words (the owner, AFMBP-2748; the third title AFMBP-2752).
+// The trust cards' words (the owner, AFMBP-2748; the third card's title and text AFMBP-2753).
 const TRUST = {
-  titles: ['Grows your Business', 'Sound like a pro', 'For independent businesses'],
-  marks: [[['Business', 'Permanent Marker', 'uppercase']], [['pro', 'Permanent Marker', 'uppercase']], [['businesses', 'Permanent Marker', 'uppercase']]],
+  titles: ['Grows your Business', 'Sound like a pro', 'For contractors'],
+  marks: [[['Business', 'Permanent Marker', 'uppercase']], [['pro', 'Permanent Marker', 'uppercase']], [['contractors', 'Permanent Marker', 'uppercase']]],
   sierra: 'Sierra is a warm, friendly professional 24/7 receptionist that takes late night calls, speaks over 70 languages (Spanish, Portuguese, etc.), and is always in a good mood.',
+  contractors: 'You worked your ass off all day. The last thing you need is to sit behind a computer, listen to voicemails, and put information into an app. Get alerts for real opportunities. Tap for details while you recharge.',
 };
 
 const PROFILE = mkdtempSync(join(tmpdir(), 'cdp-2740-'));
@@ -401,6 +407,7 @@ try {
     ok(JSON.stringify(tc.cards.map((c) => c.title)) === JSON.stringify(TRUST.titles) && JSON.stringify(tc.cards.map((c) => c.marks)) === JSON.stringify(TRUST.marks) && tc.font,
       `${key}: trust card titles ${JSON.stringify(tc.cards.map((c) => c.title))}, marker words ${JSON.stringify(tc.cards.map((c) => c.marks))}, Permanent Marker loaded: ${tc.font}; want ${JSON.stringify(TRUST.titles)} with ${JSON.stringify(TRUST.marks)}`);
     ok(tc.cards[1] && tc.cards[1].body === TRUST.sierra, `${key}: the Sierra card reads "${tc.cards[1] && tc.cards[1].body}"`);
+    ok(tc.cards[2] && tc.cards[2].body === TRUST.contractors, `${key}: the third card reads "${tc.cards[2] && tc.cards[2].body}"`);
     ok(tc.cards.length === 3 && tc.cards.every((c) => near(c.under, 24, 0.5) && near(c.titleTop, tc.cards[0].titleTop, 0.5)),
       `${key}: each trust card's title starts at the same place in its card (${tc.cards.map((c) => f1(c.titleTop)).join(' / ')}px) and its text 24px under it (${tc.cards.map((c) => f1(c.under)).join(' / ')}px)`);
     if (desk) {
