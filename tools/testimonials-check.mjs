@@ -37,10 +37,11 @@
 //     mobile card has one, the computer card not);
 //   - copy word for word (Jamie's "lets", the owner's fix), the trust heading 48-57px under the cards
 //     (Figma's 57 at 1920);
-//   - the trust cards (the owner, AFMBP-2748): titles "Grows your Business", "Sound like a pro" ("pro" in
-//     Permanent Marker, loaded) and "Easy. Simple." (no marker word), the Sierra card word for word; on a
-//     computer, where the cards stand side by side, those two cards' text starts level (the first card's
-//     title takes two lines on wide screens, as before);
+//   - the trust cards (the owner, AFMBP-2748 and AFMBP-2752): titles "Grows your Business", "Sound like a
+//     pro" ("pro" in Permanent Marker, loaded) and "For independent businesses" ("businesses" in Permanent
+//     Marker), the Sierra card word for word; each card's text starts 24px under its title, and on a
+//     computer, where the cards stand side by side, cards whose titles take as many lines start their text
+//     level (a title wraps where its card is too narrow for it);
 //   - the loop: a hidden copy of the three cards (aria-hidden, inert, never focusable) after them.
 // At FULL sizes it also drives the row's animation frame by frame (Element.getAnimations()):
 //   - it waits until the band is on screen (390x844 loads with the band below the fold), runs while it
@@ -54,8 +55,8 @@
 //      NC=figmagap | tabletgap | under | nofade | graybg | narrow | figmastars | goldyoungs | lets |
 //      quoteweight | iglink | trustgap | noloop | autostart | nohover | slidemotion | phonequote |
 //      phoneplace | phoneig | phonebreak | period | noperiod | oldgap | edge | logobox | oldpro |
-//      promarker | oldsierra | easy | strut | noclip | overphone | bandz | novideo | snippet | unmuted |
-//      eager | bandcenter | oldfigure
+//      promarker | oldsierra | oldeasy | bizmarker | noclip | overphone | bandz | novideo | snippet | unmuted |
+//      eager | bandcenter | oldfigure | titlesize | titlegap
 //      — negative controls on the SERVED copy; each must FAIL.
 // Nothing leaves the machine: Chrome resolves no host but 127.0.0.1; every other request is answered locally.
 import { spawn } from 'node:child_process';
@@ -88,10 +89,15 @@ const MUTATE = {
   promarker: ['index.html', 'Sound like a <span class="marker">pro</span>', 'Sound like a pro'],
   // The old Sierra card.
   oldsierra: ['index.html', 'Sierra is a warm, friendly professional 24/7 receptionist that takes late night calls, speaks over 70 languages (Spanish, Portuguese, etc.), and is always in a good mood.', 'Sierra is a warm, friendly female that speaks over 70 languages (Spanish, Portuguese, etc.). A professional 24/7 receptionist that will take late night calls and is always in a good mood.'],
-  // The old third title.
-  easy: ['index.html', '<h3 class="card__title">Easy. Simple.<span class="marker"></span></h3>', '<h3 class="card__title">Fits your <span class="marker">Work</span></h3>'],
-  // "Easy. Simple." without its empty marker span: its line is shorter, so that card's text starts higher.
-  strut: ['index.html', 'Easy. Simple.<span class="marker"></span>', 'Easy. Simple.'],
+  // The old third title (before the owner's AFMBP-2752).
+  oldeasy: ['index.html', '<h3 class="card__title">For independent <span class="marker">businesses</span></h3>', '<h3 class="card__title">Easy. Simple.<span class="marker"></span></h3>'],
+  // "businesses" in the title's own font, not Permanent Marker.
+  bizmarker: ['index.html', 'For independent <span class="marker">businesses</span>', 'For independent businesses'],
+  // The first card's marker word larger: its one-line title is taller than the Sierra card's, so on a computer
+  // (below ~1500px, where both titles take one line) their text no longer starts level.
+  titlesize: ['styles.css', '.card__title .marker{color:inherit;font-size:clamp(23px,1.9vw,26px)}', '.card__title .marker{color:inherit;font-size:clamp(23px,1.9vw,26px)}.trust__cards .card:first-child .card__title .marker{font-size:30px}'],
+  // The trust cards' text 20px under their titles, not 24.
+  titlegap: ['styles.css', 'line-height:1.25;margin-bottom:24px;', 'line-height:1.25;margin-bottom:20px;'],
   // On a computer the row not cut at the 'b': the card that slid out shows at the left in every later turn.
   noclip: ['testimonials.css', '  .testimonials__row { clip-path: inset(0 0 0 var(--inset)); }\n', ''],
   // The band's video over the hero: it hides the bottom of the hero phone (AFMBP-2749).
@@ -227,10 +233,10 @@ const LOGO_INK = (() => {
 })();
 // The band's background video (the owner, AFMBP-2749): their Streamable id, muted so it can autoplay (as the hero's).
 const BAND_VIDEO = 'https://streamable.com/e/v0xyx2?autoplay=1&muted=1&nocontrols=1';
-// The trust cards' words (the owner, AFMBP-2748).
+// The trust cards' words (the owner, AFMBP-2748; the third title AFMBP-2752).
 const TRUST = {
-  titles: ['Grows your Business', 'Sound like a pro', 'Easy. Simple.'],
-  marks: [[['Business', 'Permanent Marker', 'uppercase']], [['pro', 'Permanent Marker', 'uppercase']], []],
+  titles: ['Grows your Business', 'Sound like a pro', 'For independent businesses'],
+  marks: [[['Business', 'Permanent Marker', 'uppercase']], [['pro', 'Permanent Marker', 'uppercase']], [['businesses', 'Permanent Marker', 'uppercase']]],
   sierra: 'Sierra is a warm, friendly professional 24/7 receptionist that takes late night calls, speaks over 70 languages (Spanish, Portuguese, etc.), and is always in a good mood.',
 };
 
@@ -386,13 +392,22 @@ try {
       return { font: [...document.fonts].some((f) => f.family.replace(/["']/g, '') === 'Permanent Marker' && f.status === 'loaded'),
         side: cards.length === 3 && new Set(cards.map((c) => c.offsetTop)).size === 1,
         cards: cards.map((c) => { const t = c.querySelector('.card__title'), b = c.querySelector('.card__body');
-          return { title: t.textContent, body: b.textContent, textTop: b.getBoundingClientRect().top - c.getBoundingClientRect().top,
+          const tr = t.getBoundingClientRect(), cr = c.getBoundingClientRect();
+          return { title: t.textContent, body: b.textContent, textTop: b.getBoundingClientRect().top - cr.top, titleTop: tr.top - cr.top, under: b.getBoundingClientRect().top - tr.bottom,
+            // Lines: the title's height over its own line height (a line holding the larger marker word is a little taller, never 1.5 lines).
+            lines: Math.round(tr.height / parseFloat(getComputedStyle(t).lineHeight)),
             marks: [...t.querySelectorAll('.marker')].filter((s) => s.textContent).map((s) => { const cs = getComputedStyle(s); return [s.textContent, cs.fontFamily.split(',')[0].replace(/["']/g, '').trim(), cs.textTransform]; }) }; }) };
     })()`);
     ok(JSON.stringify(tc.cards.map((c) => c.title)) === JSON.stringify(TRUST.titles) && JSON.stringify(tc.cards.map((c) => c.marks)) === JSON.stringify(TRUST.marks) && tc.font,
       `${key}: trust card titles ${JSON.stringify(tc.cards.map((c) => c.title))}, marker words ${JSON.stringify(tc.cards.map((c) => c.marks))}, Permanent Marker loaded: ${tc.font}; want ${JSON.stringify(TRUST.titles)} with ${JSON.stringify(TRUST.marks)}`);
     ok(tc.cards[1] && tc.cards[1].body === TRUST.sierra, `${key}: the Sierra card reads "${tc.cards[1] && tc.cards[1].body}"`);
-    if (desk) ok(tc.side && near(tc.cards[1].textTop, tc.cards[2].textTop, 0.5), `${key}: the trust cards stand side by side (${tc.side}); the "Sound like a pro" and "Easy. Simple." cards' text starts level (${tc.cards.map((c) => f1(c.textTop)).join(' / ')}px into each card)`);
+    ok(tc.cards.length === 3 && tc.cards.every((c) => near(c.under, 24, 0.5) && near(c.titleTop, tc.cards[0].titleTop, 0.5)),
+      `${key}: each trust card's title starts at the same place in its card (${tc.cards.map((c) => f1(c.titleTop)).join(' / ')}px) and its text 24px under it (${tc.cards.map((c) => f1(c.under)).join(' / ')}px)`);
+    if (desk) {
+      const pairs = [[0, 1], [0, 2], [1, 2]].filter(([a, b]) => tc.cards[a].lines === tc.cards[b].lines);
+      ok(tc.side && pairs.every(([a, b]) => near(tc.cards[a].textTop, tc.cards[b].textTop, 0.5)),
+        `${key}: the trust cards stand side by side (${tc.side}); titles take ${tc.cards.map((c) => c.lines).join(' / ')} lines, text starts ${tc.cards.map((c) => f1(c.textTop)).join(' / ')}px into each card; cards with as many title lines start level (${pairs.map(([a, b]) => `${a + 1}=${b + 1}`).join(', ') || 'none alike'})`);
+    }
 
     const phone = W <= 630; // the cards take the phone frame's proportions: Figma's mobile card (3033:2722)
     const P = phone ? PHONE : DESK;
