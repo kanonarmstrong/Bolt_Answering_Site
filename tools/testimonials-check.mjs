@@ -34,8 +34,8 @@
 //     mobile card has one, the computer card not);
 //   - copy word for word (Jamie's "lets", the owner's fix), the trust heading 48-57px under the cards
 //     (Figma's 57 at 1920);
-//   - the trust cards (the owner, AFMBP-2748 and AFMBP-2753): titles "Grows your Business", "Sound like a
-//     pro" ("pro" in Permanent Marker, loaded) and "For contractors" ("contractors" in Permanent Marker),
+//   - the trust cards (the owner, AFMBP-2748, AFMBP-2753 and AFMBP-2755): titles "For growth", "For busy
+//     pros" and "For contractors" ("growth", "pros" and "contractors" in Permanent Marker, loaded),
 //     the Sierra card's and the third card's text word for word; each card's text starts 24px under its
 //     title, and on a computer, where the cards stand side by side, cards whose titles take as many lines
 //     start their text level (a title wraps where its card is too narrow for it);
@@ -63,9 +63,10 @@
 //      SIZES=1920x1080,390x844 runs only those.
 //      NC=figmagap | tabletgap | under | nofade | graybg | narrow | figmastars | goldyoungs | lets |
 //      quoteweight | iglink | trustgap | noloop | autostart | nohover | slidemotion | phonequote |
-//      phoneplace | phoneig | phonebreak | period | noperiod | oldgap | edge | logobox | oldpro |
-//      promarker | oldsierra | oldeasy | oldbiz | conmarker | noclip | bandz | video | oldfigure | titlesize |
-//      titlegap | oldrelax | seamjump | hoverall | noswipe | nowheel | inertcopy | norestart | noscroll
+//      phoneplace | phoneig | phonebreak | period | noperiod | oldgap | edge | logobox | oldgrows |
+//      growmarker | oldpro | promarker | oldsierra | oldeasy | oldbiz | conmarker | noclip | bandz | video |
+//      oldfigure | titlesize | titlegap | oldrelax | seamjump | hoverall | noswipe | nowheel | inertcopy |
+//      norestart | noscroll
 //      — negative controls on the SERVED copy; each must FAIL.
 // Nothing leaves the machine: Chrome resolves no host but 127.0.0.1; every other request is answered locally.
 import { spawn } from 'node:child_process';
@@ -92,10 +93,14 @@ const MUTATE = {
   edge: ['testimonials.css', '@media (min-width: 1025px) {', '@media (min-width: 99999px) {'],
   // Under the logo's box instead of its 'b' (the logo image has 23 of 793 columns before the 'b'): 2-3px off.
   logobox: ['testimonials.css', ' + clamp(30px, 3.375vw, 42px) * 23 / 357), 1px); }', '), 1px); }'],
-  // The old trust card title.
-  oldpro: ['index.html', '<h3 class="card__title">Sound like a <span class="marker">pro</span></h3>', '<h3 class="card__title">Sounds <span class="marker">Professional</span></h3>'],
-  // "pro" in the title's own font, not Permanent Marker.
-  promarker: ['index.html', 'Sound like a <span class="marker">pro</span>', 'Sound like a pro'],
+  // The first title before the owner's AFMBP-2755.
+  oldgrows: ['index.html', '<h3 class="card__title">For <span class="marker">growth</span></h3>', '<h3 class="card__title">Grows your <span class="marker">Business</span></h3>'],
+  // "growth" in the title's own font, not Permanent Marker.
+  growmarker: ['index.html', 'For <span class="marker">growth</span>', 'For growth'],
+  // The second title before the owner's AFMBP-2755.
+  oldpro: ['index.html', '<h3 class="card__title">For busy <span class="marker">pros</span></h3>', '<h3 class="card__title">Sound like a <span class="marker">pro</span></h3>'],
+  // "pros" in the title's own font, not Permanent Marker.
+  promarker: ['index.html', 'For busy <span class="marker">pros</span>', 'For busy pros'],
   // The old Sierra card.
   oldsierra: ['index.html', 'Sierra is a warm, friendly professional 24/7 receptionist that takes late night calls, speaks over 70 languages (Spanish, Portuguese, etc.), and is always in a good mood.', 'Sierra is a warm, friendly female that speaks over 70 languages (Spanish, Portuguese, etc.). A professional 24/7 receptionist that will take late night calls and is always in a good mood.'],
   // The third title before the owner's AFMBP-2752.
@@ -107,8 +112,9 @@ const MUTATE = {
   // The third card's text before the owner's AFMBP-2753.
   oldrelax: ['index.html', 'Tap for details while you recharge.</p>', 'Tap for details via text messages or app notifications while you relax with family and friends.</p>'],
   // The first card's marker word 1px larger: its one-line title is taller than the other two, so on a computer
-  // (below ~1500px, where all three titles take one line) their text no longer starts level. (At 30px, as
-  // before AFMBP-2753, the title wraps at 1440 and no card is left with as many lines to compare.)
+  // (cards side by side; every title takes one line there since AFMBP-2755) their text no longer starts level.
+  // (At 30px, as before AFMBP-2753, the old first title wrapped at 1440 and no card was left with as many lines
+  // to compare.)
   titlesize: ['styles.css', '.card__title .marker{color:inherit;font-size:clamp(23px,1.9vw,26px)}', '.card__title .marker{color:inherit;font-size:clamp(23px,1.9vw,26px)}.trust__cards .card:first-child .card__title .marker{font-size:27px}'],
   // The trust cards' text 20px under their titles, not 24.
   titlegap: ['styles.css', 'line-height:1.25;margin-bottom:24px;', 'line-height:1.25;margin-bottom:20px;'],
@@ -249,10 +255,11 @@ const LOGO_INK = (() => {
   for (let x = 0; x < w; x++) for (let y = 0; y < h; y++) if (px[(y * w + x) * 4 + 3] >= 128) return x / w;
   throw new Error(`${LOGO_FILE}: no ink`);
 })();
-// The trust cards' words (the owner, AFMBP-2748; the third card's title and text AFMBP-2753).
+// The trust cards' words (the owner, AFMBP-2748; the third card's title and text AFMBP-2753; the first two
+// titles AFMBP-2755).
 const TRUST = {
-  titles: ['Grows your Business', 'Sound like a pro', 'For contractors'],
-  marks: [[['Business', 'Permanent Marker', 'uppercase']], [['pro', 'Permanent Marker', 'uppercase']], [['contractors', 'Permanent Marker', 'uppercase']]],
+  titles: ['For growth', 'For busy pros', 'For contractors'],
+  marks: [[['growth', 'Permanent Marker', 'uppercase']], [['pros', 'Permanent Marker', 'uppercase']], [['contractors', 'Permanent Marker', 'uppercase']]],
   sierra: 'Sierra is a warm, friendly professional 24/7 receptionist that takes late night calls, speaks over 70 languages (Spanish, Portuguese, etc.), and is always in a good mood.',
   contractors: 'You worked your ass off all day. The last thing you need is to sit behind a computer, listen to voicemails, and put information into an app. Get alerts for real opportunities. Tap for details while you recharge.',
 };
