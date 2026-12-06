@@ -220,7 +220,15 @@ ul,ol{list-style:none}
 /* ============================================================
    TRUST
    ============================================================ */
-.trust{padding-bottom:clamp(40px,5vw,60px);position:relative;z-index:1;background:#fff url('assets/trust-bg.jpg') no-repeat center top;background-size:cover}
+.trust{padding-bottom:clamp(40px,5vw,60px);position:relative;z-index:1;background:#fff}
+/* AFMBP-2758 (owner): the trust section's background is their video (Streamable s8ny9j) in place of the photo
+   assets/trust-bg.jpg. Its height doesn't change: the video takes no space (absolute, behind the heading and the
+   cards at z -1 in the section's own layer), covers the section like the hero's video (16:9, centered both ways),
+   and the section crops it. The frame runs 1px past each edge (100% + 2px): one exactly the section's size can
+   round a fraction of a pixel short (Safari on an iPhone: a white hairline above the next band, the owner's
+   catch). White until it plays, or if it can't load. */
+.trust__bg{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.trust__vidframe{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);min-width:calc(100% + 2px);min-height:calc(100% + 2px);width:auto;height:auto;aspect-ratio:16/9;border:0;pointer-events:none}
 .trust__heading{
   font-weight:500;color:var(--navy);letter-spacing:-.5px;
   font-size:clamp(28px,3.1vw,40px);line-height:1.15;
