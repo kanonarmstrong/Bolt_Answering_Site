@@ -151,7 +151,7 @@
   <link rel="stylesheet" href="hiw-phone.css?v=10" />
   <link rel="stylesheet" href="hero-phone.css?v=4" />
   <link rel="stylesheet" href="review-carousel.css?v=14" />
-  <link rel="stylesheet" href="testimonials.css?v=5" />
+  <link rel="stylesheet" href="testimonials.css?v=6" />
   <noscript><style>.reviews .rq { animation-play-state: running !important; }</style></noscript>
   <!-- AFMBP-2113: fetch the 3D phone's code while the hero picture loads, at low
        priority so the picture (the page's largest paint) still goes first. -->
@@ -205,8 +205,10 @@
 
   <!-- ===================== HERO ===================== -->
   <section class="hero">
+    <!-- AFMBP-2757 (owner): the hero's background video is their new confetti, Streamable l9ff38 (was 26u25l,
+         AFMBP-2182), on computers and phones: muted so it can autoplay; the hero's size doesn't change. -->
     <div class="hero__bg" aria-hidden="true">
-      <iframe class="hero__vidframe" tabindex="-1" title="" allow="autoplay; fullscreen" src="https://streamable.com/e/26u25l?autoplay=1&amp;muted=1&amp;nocontrols=1"></iframe>
+      <iframe class="hero__vidframe" tabindex="-1" title="" allow="autoplay; fullscreen" src="https://streamable.com/e/l9ff38?autoplay=1&amp;muted=1&amp;nocontrols=1"></iframe>
     </div>
     <div class="hero__inner">
       <div class="hero__copy">
@@ -232,9 +234,16 @@
   <!-- ===================== TESTIMONIALS ===================== -->
   <!-- AFMBP-2740: the owner's testimonial band (Figma 3027:2394 desktop, 3033:2722 phone): three pros'
        cards in a row that slides one card left every 7s, the hero phone never touching a card.
-       AFMBP-2754 (owner): on white (its background video is gone), and the cards swipe left and right.
+       AFMBP-2754 (owner): the cards swipe left and right. AFMBP-2756 (owner): a new background video,
+       on computers and phones, over the band's white (AFMBP-2754).
        testimonials.css + testimonials.js (which adds the copies that close the loop, and the swiping). -->
   <section class="testimonials" id="testimonials" aria-label="Testimonials">
+    <!-- AFMBP-2756 (owner): the band's background video (Streamable wt9pys), cropped to the band's height and
+         built like the hero's (and AFMBP-2749's): muted so it can autoplay, decorative, loaded as it nears
+         the screen. -->
+    <div class="testimonials__bg" aria-hidden="true">
+      <iframe class="testimonials__vidframe" tabindex="-1" title="" allow="autoplay; fullscreen" loading="lazy" src="https://streamable.com/e/wt9pys?autoplay=1&amp;muted=1&amp;nocontrols=1"></iframe>
+    </div>
     <div class="testimonials__row">
       <ul class="testimonials__track" role="list">
         <li class="tslide">

@@ -1,5 +1,6 @@
 // AFMBP-2182 — the home hero's background video (a Streamable iframe in .hero__bg) changes by id
-// only. Owner rule: the hero band's dimensions never change. At 1440x900, 1280x800, 768x1024 and
+// only (AFMBP-2757: the owner's new confetti, l9ff38, was 26u25l). Owner rule: the hero band's
+// dimensions never change. At 1440x900, 1280x800, 768x1024 and
 // 390x844 this proves that:
 //   - the iframe loads VIDEO (the expected id with autoplay, muted and no controls) and keeps its
 //     other attributes: class, tabindex -1, the empty title, allow, no pointer events, inside the
@@ -26,14 +27,14 @@ const BASE = process.env.BASE || 'origin/main';
 const NC = process.env.NC || '';
 const LIVE = process.env.VIDEO === 'live';
 const SHOTS = process.env.SHOTS || '';
-const VIDEO = 'https://streamable.com/e/26u25l?autoplay=1&muted=1&nocontrols=1';
+const VIDEO = 'https://streamable.com/e/l9ff38?autoplay=1&muted=1&nocontrols=1';
 const SIZES = [[1440, 900], [1280, 800], [768, 1024], [390, 844]];
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.json': 'application/json', '.woff2': 'font/woff2', '.webp': 'image/webp', '.mp4': 'video/mp4' };
 
 const MUTATE = {
-  old_id: (s) => s.replace('streamable.com/e/26u25l?', 'streamable.com/e/wyg0wg?'),
+  old_id: (s) => s.replace('streamable.com/e/l9ff38?', 'streamable.com/e/26u25l?'),
   band: (s) => s.replace('</head>', '<style>.hero{padding-bottom:24px}</style></head>'),
-  wrapper: (s) => s.replace(/<iframe class="hero__vidframe"[^>]*><\/iframe>/, '<div style="position:relative; width:100%; height:0px; padding-bottom:56.250%"><iframe allow="fullscreen;autoplay" allowfullscreen height="100%" src="https://streamable.com/e/26u25l?autoplay=1&amp;muted=1&amp;nocontrols=1" width="100%" style="border:none; width:100%; height:100%; position:absolute; left:0px; top:0px; overflow:hidden;"></iframe></div>'),
+  wrapper: (s) => s.replace(/<iframe class="hero__vidframe"[^>]*><\/iframe>/, '<div style="position:relative; width:100%; height:0px; padding-bottom:56.250%"><iframe allow="fullscreen;autoplay" allowfullscreen height="100%" src="https://streamable.com/e/l9ff38?autoplay=1&amp;muted=1&amp;nocontrols=1" width="100%" style="border:none; width:100%; height:100%; position:absolute; left:0px; top:0px; overflow:hidden;"></iframe></div>'),
 };
 if (NC && !MUTATE[NC]) throw new Error(`unknown NC "${NC}"; one of ${Object.keys(MUTATE).join(', ')}`);
 
@@ -108,7 +109,7 @@ try {
       allow: f && f.getAttribute('allow'), pe: f && getComputedStyle(f).pointerEvents, hidden: bg && bg.getAttribute('aria-hidden'),
       sw: document.documentElement.scrollWidth, vw: innerWidth };
   })()`;
-  const PLAYER = "(() => { const v = document.querySelector('video'); return v ? { t: v.currentTime, paused: v.paused, src: (v.currentSrc || '').split('?')[0], w: v.videoWidth, h: v.videoHeight } : null; })()";
+  const PLAYER = "(() => { const v = document.querySelector('video'); return v ? { t: v.currentTime, paused: v.paused, src: (v.currentSrc || '').split('?')[0], w: v.videoWidth, h: v.videoHeight, loc: location.pathname } : null; })()";
   const visit = async (origin, w, h) => {
     await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: w <= 768 ? 2 : 1, mobile: w <= 768 });
     players.length = 0;
@@ -119,9 +120,11 @@ try {
     for (let i = 0; i < 10; i++) { await sleep(300); const b = await ev(MEASURE); if (JSON.stringify(a) === JSON.stringify(b)) break; a = b; }
     return a;
   };
-  const play = async () => {
+  // The hero's own player: the home page has a second Streamable video, the testimonial band's (AFMBP-2756).
+  const play = async (src) => {
+    const id = src && src.includes('/e/') ? src.split('/e/')[1].split('?')[0] : '';
     for (let i = 0; i < 120; i++) {
-      for (const s of players.slice().reverse()) { const v = await ev(PLAYER, s).catch(() => null); if (v && v.t >= 2 && !v.paused) return v; }
+      for (const s of players.slice().reverse()) { const v = await ev(PLAYER, s).catch(() => null); if (v && v.t >= 2 && !v.paused && (!id || v.loc === `/e/${id}`)) return v; }
       await sleep(250);
     }
     return null;
@@ -140,10 +143,10 @@ try {
     console.log(`${w}x${h}`);
     const b = await visit(base.origin, w, h);
     let bv = null;
-    if (LIVE) { bv = await play(); if (SHOTS && bv) await shoot(`base-${w}x${h}.png`, b.band, h); }
+    if (LIVE) { bv = await play(b.src); if (SHOTS && bv) await shoot(`base-${w}x${h}.png`, b.band, h); }
     const n = await visit(head.origin, w, h);
     let nv = null;
-    if (LIVE) { nv = await play(); if (SHOTS && nv) await shoot(`head-${w}x${h}.png`, n.band, h); }
+    if (LIVE) { nv = await play(n.src); if (SHOTS && nv) await shoot(`head-${w}x${h}.png`, n.band, h); }
     console.log(`  band ${fmt(n.band)} (base ${fmt(b.band)}) · video box ${fmt(n.frame)} (base ${fmt(b.frame)})`);
     ok(n.frames === 1, `${w}: ${n.frames} iframes in .hero__bg, want 1`);
     ok(n.src === VIDEO, `${w}: iframe src ${n.src}, want ${VIDEO}`);
