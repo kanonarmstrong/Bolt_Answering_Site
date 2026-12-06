@@ -55,7 +55,7 @@
 //      quoteweight | iglink | trustgap | noloop | autostart | nohover | slidemotion | phonequote |
 //      phoneplace | phoneig | phonebreak | period | noperiod | oldgap | edge | logobox | oldpro |
 //      promarker | oldsierra | easy | strut | noclip | overphone | bandz | novideo | snippet | unmuted |
-//      eager | bandcenter
+//      eager | bandcenter | oldfigure
 //      — negative controls on the SERVED copy; each must FAIL.
 // Nothing leaves the machine: Chrome resolves no host but 127.0.0.1; every other request is answered locally.
 import { spawn } from 'node:child_process';
@@ -128,6 +128,8 @@ const MUTATE = {
   quoteweight: ['testimonials.css', '.tcard__quote .tcard__b7 { font-weight: 700; }', '.tcard__quote .tcard__b7 { font-weight: 600; }'],
   // Obie's link off by a character.
   iglink: ['index.html', 'href="https://www.instagram.com/obieandsons/"', 'href="https://www.instagram.com/obieandsons"'],
+  // Obie's old figure (the owner changed it to $186,440, AFMBP-2751).
+  oldfigure: ['index.html', 'project worth $186,440', 'project worth $5,600'],
   // The trust heading at its old 90px under the cards.
   trustgap: ['testimonials.css', '.testimonials + .trust .section__head { padding-top: clamp(48px, 2.97vw, 57px); }', ''],
   // No copy of the cards: after card 3 the row slides into empty space.
@@ -158,9 +160,10 @@ if (NC) {
 
 // What each card says (Figma's master cards, line by line), and where each card's Figma copy puts its logo
 // (logo: the computer card; phoneLogo: the mobile card 3033:2722; phoneLines: where the mobile card's words differ).
+// Obie's figure is the owner's, not Figma's: $186,440 (AFMBP-2751; it was $5,600).
 const CARDS = [
-  { id: 'obie', lines: ['Bolt answered 10 calls last week', 'while I was on jobs. One turned', 'into a project worth $5,600.'],
-    bold: [['project worth $5,600', '600']], name: 'Obie & Sons', trade: 'General Contracting', stars: 'assets/reviews/stars-5.svg',
+  { id: 'obie', lines: ['Bolt answered 10 calls last week', 'while I was on jobs. One turned', 'into a project worth $186,440.'],
+    bold: [['project worth $186,440', '600']], name: 'Obie & Sons', trade: 'General Contracting', stars: 'assets/reviews/stars-5.svg',
     ig: 'https://www.instagram.com/obieandsons/', label: 'Obie & Sons General Contracting on Instagram', logo: [818.5, 402, 96.58], phoneLogo: [807.62, 391.73, 107.44] },
   { id: 'youngs', lines: ['It’s like a receptionist in my pocket.', 'It sorts real leads from spam and', 'helps me focus.'],
     bold: [['real leads', '600'], ['focus', '700']], name: 'Young’s', trade: 'Plumbing & Services', stars: 'assets/testimonials/stars-5-white.svg',
