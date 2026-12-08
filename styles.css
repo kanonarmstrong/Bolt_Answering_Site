@@ -606,7 +606,22 @@ ul,ol{list-style:none}
 .mchev__partner{color:var(--yellow);font-weight:600;font-size:15px;margin-bottom:6px}
 .mchev__price{font-size:15px;font-weight:400}
 .mchev__amt{font-size:34px;font-weight:600}
-.mchev__fine{text-align:left;display:inline-block;margin:12px auto 0;font-size:10.5px;color:rgba(255,255,255,.82);line-height:1.45}
+/* AFMBP-2766 (owner): the monthly price (the figure the pricing feed writes, "$59") glows white, pulsing:
+   brighter and back once every 2s; only the figure, not the rest of its line. Stacked shadows (one wide
+   blur alone spreads a thin glyph too thin to see), in em so they scale with the figure (34px on phones,
+   46px on computers), at most .7em wide so the glow stays clear of the chevron's notch. Reduce Motion: a
+   steady glow. The markup can't change: tools/pricing-sync.mjs and pricing.test.mjs pin
+   <span class="mchev__amt">$59</span>. */
+.mchev__amt{text-shadow:0 0 .05em rgba(255,255,255,.5),0 0 .15em rgba(255,255,255,.25);animation:mchev-glow 2s ease-in-out infinite}
+@keyframes mchev-glow{
+  0%,100%{text-shadow:0 0 .05em rgba(255,255,255,.5),0 0 .15em rgba(255,255,255,.25)}
+  50%{text-shadow:0 0 .05em #fff,0 0 .15em #fff,0 0 .3em rgba(255,255,255,.9),0 0 .5em rgba(255,255,255,.7),0 0 .7em rgba(255,255,255,.5)}
+}
+@media (prefers-reduced-motion:reduce){
+  .mchev__amt{animation:none;text-shadow:0 0 .05em #fff,0 0 .15em rgba(255,255,255,.8),0 0 .35em rgba(255,255,255,.5)}
+}
+/* AFMBP-2767 (owner): the two fine-print lines 20% larger (10.5px before; 12.5px -> 15px on computers, below). */
+.mchev__fine{text-align:left;display:inline-block;margin:12px auto 0;font-size:12.6px;color:rgba(255,255,255,.82);line-height:1.45}
 .mchev__fine li{position:relative;padding-left:14px;margin:4px 0}
 .mchev__fine li::before{content:'•';position:absolute;left:3px}
 
@@ -667,7 +682,7 @@ ul,ol{list-style:none}
   .mchev__partner{font-size:19px;margin-bottom:10px}
   .mchev__price{font-size:21px}
   .mchev__amt{font-size:46px;margin-right:2px}
-  .mchev__fine{margin-top:16px;font-size:12.5px;max-width:560px}
+  .mchev__fine{margin-top:16px;font-size:15px;max-width:560px}
   .mchev__fine li{margin:6px 0;padding-left:16px}
 }
 
