@@ -25,9 +25,10 @@
   position: relative;               /* no z-index: its white and its video lie under the hero (whose phone hangs into it), its cards over it */
   /* On a computer the cards start 55px below the hero phone's lowest pixel (the owner, AFMBP-2748: 2.5x
      Figma's 22px): the phone hangs 87px below the hero (styles.css .hero__media img, -100px), so 142px.
-     Tablets and phones keep Figma's 22px (the last rule in this file). --pt also places the band's video. */
+     Tablets and phones keep Figma's 22px (the last rule in this file). The same again under the cards (the
+     owner, AFMBP-2765: a bottom margin, so the cards and the video sit centered top to bottom in the band). */
   --pt: 142px;
-  padding: var(--pt) 0 0;
+  padding: var(--pt) 0;
   background: #fff;                 /* white #ffffff (the owner, AFMBP-2754), under the video until it plays */
   overflow: hidden; overflow: clip; /* the row runs off the page's right edge; clip: never a scroll box */
   pointer-events: none;             /* the band's top sits over the phone; only the cards take taps */
@@ -56,17 +57,18 @@
   }
 }
 /* AFMBP-2756 (owner): the band's background video, Streamable wt9pys, on computers and phones (AFMBP-2749's
-   build, which AFMBP-2754 took out with its video). The 16:9 frame is centered on the cards' middle (--pt
-   plus half a 980x536 card), as the owner wanted the first video (AFMBP-2749), tall enough to reach the
-   band's top from there (twice that distance) and at least as wide as the band; the band crops the rest,
-   and its height doesn't change: on a phone the band is about 16:9 itself, so nearly all of the video shows;
-   on a computer, a strip through its middle. It lies under the hero (z 1 < 2), so the hero phone, which hangs
-   into the band on a computer, stays on top of it, and under the cards (z 3). Until it plays, or if it can't
-   load, the band's white shows. */
+   build, which AFMBP-2754 took out with its video). The 16:9 frame is centered on the band, top to bottom
+   and side to side (AFMBP-2765: the band's middle is the cards' middle, as the owner wanted the first video,
+   AFMBP-2749), and covers it; the band crops the rest, and its height doesn't change: on a phone the band
+   is about 16:9 itself, so nearly all of the video shows; on a computer, a strip through its middle. The
+   frame runs 1px past each edge: at exactly the band's size iPhone Safari can round it a device pixel short
+   and leave a white line (the trust section's video, AFMBP-2758). It lies under the hero (z 1 < 2), so the
+   hero phone, which hangs into the band on a computer, stays on top of it, and under the cards (z 3). Until
+   it plays, or if it can't load, the band's white shows. */
 .testimonials__bg { position: absolute; inset: 0; z-index: 1; overflow: hidden; }
 .testimonials__vidframe {
-  position: absolute; left: 50%; top: calc(var(--pt) + var(--cw) * 268 / 980); transform: translate(-50%, -50%);
-  min-width: 100%; min-height: calc(2 * var(--pt) + var(--cw) * 536 / 980);
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  min-width: calc(100% + 2px); min-height: calc(100% + 2px);
   width: auto; height: auto; aspect-ratio: 16 / 9; border: 0; pointer-events: none;
 }
 /* The cards stack over the hero (z 3 > 2): the hero phone's shadow passes under them. */
@@ -225,12 +227,12 @@
   .tcard--jamie { --lx: 826.48; --ly: 392.94; --ls: 106.84; }
 }
 
-/* The trust section's heading sits Figma's 57px under the cards on a 1920 screen (48px at most
-   widths: the trust section's own phone spacing). */
+/* The trust section's heading sits Figma's 57px under the band on a 1920 screen (48px at most
+   widths: the trust section's own phone spacing); the band's bottom margin (AFMBP-2765) is above it. */
 .testimonials + .trust .section__head { padding-top: clamp(48px, 2.97vw, 57px); }
 
 /* Tablets and phones: the hero phone sits inside the hero, its lowest pixel 11px above the hero's
-   bottom, so the cards start 11px below the hero. */
+   bottom, so the cards start 11px below the hero, and the band ends 11px below them (AFMBP-2765). */
 @media (max-width: 1024px) {
   .testimonials { --pt: 11px; }
 }
