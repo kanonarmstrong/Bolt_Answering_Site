@@ -10,8 +10,9 @@
 //     over the hero, so the phone's shadow passes under them;
 //   - the band's background video (the owner, AFMBP-2756, built as AFMBP-2749's): Streamable wt9pys,
 //     muted, no controls, first in the band and decorative (aria-hidden, tabindex -1, no title, no pointer
-//     events), lazy, the band's only video; its box is the band's box, whose height doesn't change (its
-//     top space + the cards), and the 16:9 frame covers it, its middle on the cards' middle; the band's
+//     events), lazy, the band's only video; its box is the band's box: the cards with the same space above
+//     and below them (the owner, AFMBP-2765: a bottom margin, the cards centered top to bottom), and the
+//     16:9 frame covers it, centered on it (on the cards' middle too), at least 1px past each edge; the band's
 //     white (AFMBP-2754) under it until it plays; it lies under the hero and the cards over it (the band is
 //     no layer of its own), and on a computer, where the phone hangs into the band, the phone draws over
 //     the video (the video's box painted a test colour around the phone's lowest pixel);
@@ -36,7 +37,7 @@
 //     31.72 on y 446.76, clear of the icon and the logo; the Instagram icon 72x72 at (74.8, 416.6); no
 //     place line; each logo where the mobile card has it; Jamie's quote ends with a period there (the
 //     mobile card has one, the computer card not);
-//   - copy word for word (Jamie's "lets", the owner's fix), the trust heading 48-57px under the cards
+//   - copy word for word (Jamie's "lets", the owner's fix), the trust heading 48-57px under the band
 //     (Figma's 57 at 1920);
 //   - the trust cards (the owner, AFMBP-2748, AFMBP-2753 and AFMBP-2755): titles "For growth", "For busy
 //     pros" and "For contractors" ("growth", "pros" and "contractors" in Permanent Marker, loaded),
@@ -74,7 +75,8 @@
 //      quoteweight | iglink | trustgap | noloop | autostart | nohover | slidemotion | phonequote |
 //      phoneplace | phoneig | phonebreak | period | noperiod | oldgap | edge | logobox | oldgrows |
 //      growmarker | oldpro | promarker | oldsierra | oldeasy | oldbiz | conmarker | noclip | overphone |
-//      bandz | novideo | oldvideo | snippet | unmuted | eager | bandcenter | oldfigure | titlesize |
+//      bandz | novideo | oldvideo | snippet | unmuted | eager | nobottom | thinbottom | videotop |
+//      videoexact | oldfigure | titlesize |
 //      titlegap | oldrelax | seamjump | hoverall | noswipe | nowheel | inertcopy | norestart | noscroll |
 //      trustnovideo | trustflow | trustunmuted | trusteager | trustphoto | trusttop | trustover | trustexact
 //      — negative controls on the SERVED copy; each must FAIL.
@@ -142,8 +144,14 @@ const MUTATE = {
   snippet: ['index.html', '<iframe class="testimonials__vidframe" tabindex="-1" title="" allow="autoplay; fullscreen" loading="lazy" src="https://streamable.com/e/wt9pys?autoplay=1&amp;muted=1&amp;nocontrols=1"></iframe>', '<div style="position:relative; width:100%; height:0px; padding-bottom:56.250%"><iframe allow="fullscreen;autoplay" allowfullscreen height="100%" src="https://streamable.com/e/wt9pys?autoplay=1&nocontrols=1" width="100%" style="border:none; width:100%; height:100%; position:absolute; left:0px; top:0px; overflow:hidden;"></iframe></div>'],
   // Not muted: browsers won't autoplay it.
   unmuted: ['index.html', 'wt9pys?autoplay=1&amp;muted=1&amp;nocontrols=1', 'wt9pys?autoplay=1&amp;nocontrols=1'],
-  // The video centered on the band, not on the cards (the owner's place for the first video, AFMBP-2749).
-  bandcenter: ['testimonials.css', 'top: calc(var(--pt) + var(--cw) * 268 / 980);', 'top: 50%;'],
+  // No bottom margin (before the owner's AFMBP-2765): the cards at the bottom of the band.
+  nobottom: ['testimonials.css', '  padding: var(--pt) 0;\n', '  padding: var(--pt) 0 0;\n'],
+  // A bottom margin half the top one: the cards not centered top to bottom.
+  thinbottom: ['testimonials.css', '  padding: var(--pt) 0;\n', '  padding: var(--pt) 0 calc(var(--pt) / 2);\n'],
+  // The video's frame hung from the band's top edge, not centered on it.
+  videotop: ['testimonials.css', 'position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);', 'position: absolute; left: 50%; top: 0; transform: translate(-50%, 0);'],
+  // The video's frame exactly the band's size, not 1px past each edge (iPhone Safari's white hairline, AFMBP-2758).
+  videoexact: ['testimonials.css', '  min-width: calc(100% + 2px); min-height: calc(100% + 2px);', '  min-width: 100%; min-height: 100%;'],
   // The trust section without its video (the photo gone, AFMBP-2758): white only.
   trustnovideo: ['index.html', '<iframe class="trust__vidframe" tabindex="-1" title="" allow="autoplay; fullscreen" loading="lazy" src="https://streamable.com/e/s8ny9j?autoplay=1&amp;muted=1&amp;nocontrols=1"></iframe>', ''],
   // The trust video in the section's flow, the owner's "do not change the height of the band" broken.
@@ -436,8 +444,12 @@ try {
     ok(g.all.length === 6 && g.all.every((c, k) => near(c.x, c0.x + [0, 1, 2, 3, 4, -1][k] * (cw + gap), 0.05) && near(c.y, c0.y, 0.5)), `${key}: cards ${gap}px apart in one row on whole pixels, the copy of card 3 just gone at the left (x ${g.all.map((c) => f1(c.x)).join(', ')})`);
     if (W === 1920) ok(near(c0.w, 812, 1) && near(c0.h, 444, 1) && [233, 1104, 1975].every((x, k) => near(g.all[k].x, x, 1.5)), `${key}: Figma's 812x444 cards, the first under the logo's 'b', at x 233 / 1104 / 1975 (have ${g.all.slice(0, 3).map((c) => f1(c.x)).join(' / ')})`);
     if (W === 390) ok(near(c0.w, 346, 1) && near(c0.h, 189, 1) && near(g.all[0].x, 11, 1) && near(g.all[1].x, 382.7, 1.5), `${key}: the phone frame's 346x189 cards at x 11 / 382.7 (have ${f1(g.all[0].x)} / ${f1(g.all[1].x)})`);
-    const want = Math.min(57, Math.max(48, 0.0297 * W));
-    ok(near(g.headTop - (c0.y + c0.h), want, 1.5), `${key}: trust heading ${f1(g.headTop - (c0.y + c0.h))}px under the cards, want ${f1(want)}`);
+    // The owner's bottom margin (AFMBP-2765): as much band under the cards as above them (142px on a computer,
+    // 11px on tablets and phones), so they sit centered top to bottom.
+    const spaceAbove = c0.y - g.band.y, spaceBelow = g.band.y + g.band.h - (c0.y + c0.h), wantPad = desk ? 142 : 11;
+    ok(near(spaceAbove, wantPad, 0.5) && near(spaceBelow, wantPad, 0.5), `${key}: ${f1(spaceAbove)}px of band above the cards and ${f1(spaceBelow)}px under them, want ${wantPad} both (centered top to bottom, AFMBP-2765)`);
+    const want = Math.min(57, Math.max(48, 0.0297 * W)), bandEnd = g.band.y + g.band.h;
+    ok(near(g.headTop - bandEnd, want, 1.5), `${key}: trust heading ${f1(g.headTop - bandEnd)}px under the band, want ${f1(want)}`);
     // ---- the band's background video (AFMBP-2756): Streamable wt9pys, cropped to the band, whose height doesn't change
     const vd = await ev(`(() => {
       const { sec } = __t, bg = sec.querySelector('.testimonials__bg'), f = bg && bg.querySelector('iframe');
@@ -445,18 +457,20 @@ try {
       const r = (e) => { const b = e.getBoundingClientRect(); return { x: b.left, y: b.top + scrollY, w: b.width, h: b.height }; };
       return { first: sec.firstElementChild === bg, hidden: bg.getAttribute('aria-hidden'), frames: bg.querySelectorAll('iframe').length, media: sec.querySelectorAll('iframe, video').length, src: f.getAttribute('src'),
         cls: f.className, tab: f.getAttribute('tabindex'), title: f.getAttribute('title'), allow: f.getAttribute('allow'), loading: f.getAttribute('loading'),
-        pe: getComputedStyle(f).pointerEvents, band: r(sec), bg: r(bg), f: r(f), pad: parseFloat(getComputedStyle(sec).paddingTop) };
+        pe: getComputedStyle(f).pointerEvents, band: r(sec), bg: r(bg), f: r(f), pad: parseFloat(getComputedStyle(sec).paddingTop), padB: parseFloat(getComputedStyle(sec).paddingBottom) };
     })()`);
     ok(vd && vd.first && vd.hidden === 'true' && vd.frames === 1 && vd.media === 1 && vd.src === BAND_VIDEO && vd.cls === 'testimonials__vidframe' && vd.tab === '-1' && vd.title === '' && /\bautoplay\b/.test(vd.allow) && vd.loading === 'lazy' && vd.pe === 'none',
       `${key}: the band's background video ${JSON.stringify(vd && { first: vd.first, hidden: vd.hidden, frames: vd.frames, media: vd.media, src: vd.src, tab: vd.tab, title: vd.title, allow: vd.allow, loading: vd.loading, pe: vd.pe })}, want ${BAND_VIDEO}, first in the band and its only video, decorative (aria-hidden, tabindex -1, empty title, no pointer events), lazy`);
     if (vd) {
       const same = (a, b) => ['x', 'y', 'w', 'h'].every((k) => near(a[k], b[k], 0.5));
-      ok(same(vd.bg, vd.band) && near(vd.pad, desk ? 142 : 11, 0.01) && near(vd.band.h, vd.pad + c0.h, 0.5),
-        `${key}: the video's box is the band's (${f1(vd.bg.w)}x${f1(vd.bg.h)} at y ${f1(vd.bg.y)}, the band ${f1(vd.band.w)}x${f1(vd.band.h)} at y ${f1(vd.band.y)}), as tall as before: its top space ${f1(vd.pad)}px + the cards ${f1(c0.h)}px`);
-      const mid = c0.y + c0.h / 2; // the cards' middle: the owner's place for the band's video (AFMBP-2749)
-      ok(near(vd.f.w / vd.f.h, 16 / 9, 0.01) && vd.f.x <= vd.band.x + 0.5 && vd.f.x + vd.f.w >= vd.band.x + vd.band.w - 0.5 && vd.f.y <= vd.band.y + 0.5 && vd.f.y + vd.f.h >= vd.band.y + vd.band.h - 0.5
-        && near(vd.f.x + vd.f.w / 2, vd.band.x + vd.band.w / 2, 0.5) && near(vd.f.y + vd.f.h / 2, mid, 0.5),
-        `${key}: the 16:9 video (${f1(vd.f.w)}x${f1(vd.f.h)}) covers the band (${f1(vd.band.w)}x${f1(vd.band.h)}), its middle at y ${f1(vd.f.y + vd.f.h / 2)} on the cards' middle ${f1(mid)}: ${f1(vd.band.y - vd.f.y)}px cropped above the band, ${f1(vd.f.y + vd.f.h - vd.band.y - vd.band.h)}px below, ${f1(vd.band.x - vd.f.x)}px at each side`);
+      ok(same(vd.bg, vd.band) && near(vd.pad, desk ? 142 : 11, 0.01) && near(vd.padB, vd.pad, 0.01) && near(vd.band.h, vd.pad + c0.h + vd.padB, 0.5),
+        `${key}: the video's box is the band's (${f1(vd.bg.w)}x${f1(vd.bg.h)} at y ${f1(vd.bg.y)}, the band ${f1(vd.band.w)}x${f1(vd.band.h)} at y ${f1(vd.band.y)}): its top space ${f1(vd.pad)}px + the cards ${f1(c0.h)}px + the same space under them (${f1(vd.padB)}px, AFMBP-2765)`);
+      // Centered on the band, whose middle is the cards' middle (AFMBP-2765; the owner's place for the band's video
+      // since AFMBP-2749), and at least 1px past each edge (an exact fit can leave a white hairline in iPhone Safari).
+      const mid = vd.band.y + vd.band.h / 2, cmid = c0.y + c0.h / 2;
+      ok(near(vd.f.w / vd.f.h, 16 / 9, 0.01) && vd.f.x <= vd.band.x - 0.75 && vd.f.x + vd.f.w >= vd.band.x + vd.band.w + 0.75 && vd.f.y <= vd.band.y - 0.75 && vd.f.y + vd.f.h >= vd.band.y + vd.band.h + 0.75
+        && near(vd.f.x + vd.f.w / 2, vd.band.x + vd.band.w / 2, 0.5) && near(vd.f.y + vd.f.h / 2, mid, 0.5) && near(cmid, mid, 0.5),
+        `${key}: the 16:9 video (${f1(vd.f.w)}x${f1(vd.f.h)}) covers the band (${f1(vd.band.w)}x${f1(vd.band.h)}), at least 1px past each edge, its middle at y ${f1(vd.f.y + vd.f.h / 2)} on the band's ${f1(mid)} and the cards' ${f1(cmid)}: ${f1(vd.band.y - vd.f.y)}px cropped above the band, ${f1(vd.f.y + vd.f.h - vd.band.y - vd.band.h)}px below, ${f1(vd.band.x - vd.f.x)}px at each side`);
     }
     // The trust cards (AFMBP-2748). They slide in as they reach the screen (reveal.js): the row from offsets, the
     // text's place within its own card (which moves with it).
