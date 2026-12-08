@@ -1,0 +1,101 @@
+<!doctype html>
+<!-- AFMBP-2777: the home hero phone's Call detail screen, rebuilt from the app's updated design
+     (Figma App file rquTOdqjFp5Q6qMN9U2aTk, node 2210:9643 "Call Detail Screen, voicemail playing"),
+     at the screen's 402x874 points. tools/hero-detail-screen.mjs renders it at 2x into
+     assets/hero-phone/s3-detail.webp; hero-phone.js lays that on the phone's display.
+
+     Built as the node draws it, with three differences, all on purpose:
+     - No status bar or Dynamic Island: the hero phone draws its own, fixed above every screen.
+     - No Urgent pill: it is its own layer (assets/hero-phone/detail-urgent.svg, the node's vector),
+       so hero-phone.js can pop it in. ?pill=1 draws it here too, for comparing with the node.
+     - The node's call summary and suggested reply are placeholder text (lorem ipsum); SUMMARY and
+       REPLY below are drafts written to match "Basement Flooding" and wait for the owner's words.
+     Every other string is the node's, verbatim. Positions are the node's (get_metadata), in points. -->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Hero phone: Call detail (Figma App 2210:9643)</title>
+<style>
+  @font-face { font-family: 'Inter'; font-style: normal; font-weight: 100 900; src: url('/assets/fonts/inter.woff2') format('woff2'); }
+  html, body { margin: 0; padding: 0; background: transparent; }
+  #screen {
+    position: relative; width: 402px; height: 874px; overflow: hidden; background: #fff;
+    font-family: 'Inter', sans-serif; font-style: normal; color: #180a53;
+    -webkit-font-smoothing: antialiased;
+  }
+  #screen * { position: absolute; margin: 0; box-sizing: border-box; }
+  #screen p, #screen span.t { line-height: normal; }
+  .one { white-space: nowrap; }
+  .mid { display: flex; align-items: center; }           /* text centred top to bottom in its node box */
+  .end { display: flex; align-items: flex-end; }         /* text at the bottom of its node box */
+  .gray { color: #787888; }
+  .b { font-weight: 700; }
+  .m { font-weight: 500; }
+  img { display: block; }
+  img.pill { display: none; }
+  body.show-pill img.pill { display: block; }
+</style>
+</head>
+<body>
+<div id="screen">
+  <!-- back button (2210:9647): 37.335 box; the vector runs past it for its shadow -->
+  <img src="back.svg" alt="" style="left:16.331px;top:50.998px;width:45.335px;height:45.335px" />
+  <p class="one mid gray" style="left:293px;top:65px;height:16px;font-size:13.478px">Report Issue</p>
+
+  <!-- Call detail header (2210:9743) -->
+  <p class="one mid b" style="left:24px;top:112px;height:22.948px;font-size:13.478px">10:12am </p>
+  <p class="one mid b" style="left:85.195px;top:115.278px;height:16px;font-size:13.478px">Today</p>
+  <p class="one mid b" style="left:24px;top:135.676px;height:22.948px;font-size:20.763px">Basement Flooding </p>
+  <img class="pill" src="pill-urgent.svg" alt="" style="left:313.584px;top:131.670px;width:64.474px;height:26.591px" />
+  <p class="one mid b" style="left:24.365px;top:187.036px;height:19.67px;font-size:17.484px">123 Main Street, Ste. 600</p>
+  <p class="one gray" style="left:24px;top:212.17px;font-size:13.113px">Mia Wright</p>
+  <p class="one end gray" style="left:24px;top:228.197px;height:16.027px;font-size:13.113px">(518)483-3820</p>
+  <p class="one end gray" style="left:24px;top:244.588px;height:15.663px;font-size:13.113px">Malone, NY 12953</p>
+  <img src="callbtn.svg" alt="" style="left:340.176px;top:199.057px;width:36.794px;height:36.796px" />
+
+  <!-- Call summary (2210:9741). DRAFT: the node's text is lorem ipsum. -->
+  <p id="summary" style="left:24px;top:282.04px;width:354px;font-size:16.392px;color:#160a53">Caller reports water coming up through the basement floor drain after last night’s storm. About two inches standing near the furnace. Wants someone out today.</p>
+
+  <!-- voicemail player (2210:9652) -->
+  <div style="left:25px;top:383px;width:340px;height:51px">
+    <div style="left:0;top:0;width:340px;height:51px;border-radius:11px;background:#f2f3f5"></div>
+    <div style="left:10px;top:9px;width:30px;height:30px;border-radius:5px;background:#180a53">
+      <div style="left:10px;top:9px;width:2.75px;height:11px;border-radius:45px;background:#fff"></div>
+      <div style="left:16.5px;top:9px;width:2.75px;height:11px;border-radius:45px;background:#fff"></div>
+    </div>
+    <img src="soundwave.svg" alt="" style="left:49px;top:14px;width:236px;height:19px" />
+    <p class="one" style="left:305px;top:13.332px;width:23px;font-size:10px">0:28</p>
+    <p class="one" style="left:305px;top:25.332px;width:23px;font-size:10px;color:#c0c0d0">2:01</p>
+  </div>
+
+  <!-- Quick Reply (2210:9774) and its two buttons (2210:9763, 2210:9757) -->
+  <p class="one mid b" style="left:23.365px;top:459.863px;height:16px;font-size:13.113px">Quick Reply</p>
+  <div style="left:24.365px;top:484.27px;width:179.215px;height:41.525px">
+    <div style="left:0;top:0;width:173.751px;height:41.525px;border-radius:19.67px;background:#83b5ff"></div>
+    <img src="like.svg" alt="" style="left:32.782px;top:10.93px;width:21.56px;height:18.73px" />
+    <p class="one mid b" style="left:56.823px;top:13.115px;width:88.514px;height:19px;justify-content:center;font-size:15.299px;color:#fff">On my way</p>
+  </div>
+  <div style="left:204.136px;top:484.27px;width:173.751px;height:41.525px">
+    <div style="left:0;top:0;width:173.751px;height:41.525px;border-radius:19.67px;background:#2b7ffd"></div>
+    <img src="phone.svg" alt="" style="left:39.341px;top:12.02px;width:17.484px;height:17.484px" />
+    <p class="one mid b" style="left:63.382px;top:12.02px;height:19px;font-size:15.299px;color:#fff">I’ll call you</p>
+  </div>
+
+  <!-- suggested reply (2210:9770). DRAFT: the node's text is lorem ipsum. -->
+  <div style="left:24px;top:544px;width:354px;height:106px">
+    <img src="qr-field.svg" alt="" style="left:0;top:0;width:354px;height:106px" />
+    <img src="sms-icon.svg" alt="" style="left:299.176px;top:36.797px;width:35.702px;height:28.776px" />
+    <p id="reply" class="m" style="left:18.942px;top:10.936px;width:266.636px;font-size:16.756px">Hi Mia, sorry about the flooding. I can be there by 11:30 to pump out the water and check the floor drain.</p>
+  </div>
+
+  <!-- Transcript, collapsed (2210:9753) -->
+  <div style="left:24px;top:672px;width:354px;height:35px;border-radius:6.557px;background:#f2f3f5;box-shadow:0 1px 4px 0 rgba(12,12,13,0.05)"></div>
+  <p class="one mid b" style="left:40px;top:681px;height:16px;font-size:13.113px">Transcript</p>
+  <img src="dropdown.svg" alt="" style="left:333.480px;top:684.702px;width:14.753px;height:11.474px" />
+</div>
+<script>
+  if (/[?&]pill=1(&|$)/.test(location.search)) document.body.classList.add('show-pill');
+  document.fonts.ready.then(function () { document.body.setAttribute('data-ready', '1'); });
+</script>
+</body>
+</html>
