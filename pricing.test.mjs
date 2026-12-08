@@ -12,7 +12,7 @@ const P = require('./pricing.js');
 /* A tiny stand-in for the chevron's DOM: just the hooks pricing.js writes. */
 function fakeDoc() {
   const el = (text) => ({ textContent: text, attrs: {}, setAttribute(k, v) { this.attrs[k] = v; } });
-  const li = [el('After promo period, price increases to $79 / month'), el('Includes 750 messages …')];
+  const li = [el('After promo period, increases to $79 / month'), el('Includes 750 messages …')];
   const nodes = {
     '.mchev__amt': [el('$59')],
     '.js-pm': [el('1')],
@@ -37,7 +37,7 @@ test('the feed reaches every hook: price, promo LENGTH, trial, allowances, aria'
   assert.equal(text(doc, '.mchev__amt'), '$39.99');
   assert.equal(String(text(doc, '.js-pm')), '6');
   assert.equal(String(text(doc, '.js-td')), '14');
-  assert.equal(doc.li[0].textContent, 'After promo period, price increases to $59.99 / month');
+  assert.equal(doc.li[0].textContent, 'After promo period, increases to $59.99 / month');
   assert.equal(
     doc.li[1].textContent,
     'Includes 900 messages and 500 minutes per cycle, and only $0.12 / minute and $0.01/message beyond budget',
@@ -134,7 +134,7 @@ test('feed down: the fallback stays and nothing throws', async () => {
   // AFMBP-1935: feed down shows the published Solo price, never $0.
   assert.equal(text(doc, '.mchev__amt'), P.money(F.promoPriceUsd));
   assert.ok(F.promoPriceUsd > 0 && F.retailPriceUsd > 0, 'the fallback is a real price, never the $0 placeholder');
-  assert.equal(doc.li[0].textContent, `After promo period, price increases to ${P.money(F.retailPriceUsd)} / month`);
+  assert.equal(doc.li[0].textContent, `After promo period, increases to ${P.money(F.retailPriceUsd)} / month`);
 });
 
 test('feed up: run() applies plans.solo from GET /api/public/pricing', async () => {
