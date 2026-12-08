@@ -7,7 +7,8 @@
    The screen is real DOM laid onto the display with a perspective (matrix3d)
    transform computed from the projected display corners. Five app screens
    (Figma 2648:1483 Home, 1371 Calls, 1200 Call detail, 1102 Schedule, 1266
-   Customers) swipe on a loop; each shows for 2s — 0.5s settle, a 1s on-screen
+   Customers; Call detail now follows the app's App-file node 2210:9643,
+   AFMBP-2777) swipe on a loop; each shows for 2s — 0.5s settle, a 1s on-screen
    animation, 0.5s hold — then swipes (0.45s) to the next. The status bar and
    Dynamic Island stay fixed above the sliding screens, as on a real phone.
    Every frame is a pure function of loop time, so any moment can be rendered
@@ -76,7 +77,7 @@ import { THREE, clamp, buildPhone, createRenderer, PHONE_LOOK, faceAspectForScre
 
     // ---------- helpers ----------
     var A = "assets/hero-phone/"
-    var V = "?v=3" // AFMBP-2582: new avatar photo on Home, Calls, Schedule and Customers
+    var V = "?v=4" // AFMBP-2582: new avatar photo on Home, Calls, Schedule and Customers; AFMBP-2777: new Call detail
     function el(cls, parent, box) {
         var e = document.createElement("div")
         e.className = cls
@@ -183,9 +184,11 @@ import { THREE, clamp, buildPhone, createRenderer, PHONE_LOOK, faceAspectForScre
     var callsRest = layer(1, list, { x: 0, y: 86, w: 384, h: 440.667 }, "calls-rest.webp")
     var callsRow = layer(1, list, { x: 0, y: 0, w: 384, h: 86 }, "calls-row.webp")
 
-    // 3 · Call detail (2648:1200)
+    // 3 · Call detail: the app's updated screen, Figma App file node 2210:9643 (AFMBP-2777; was the
+    // Website file's 2648:1200). tools/hero-detail-check.mjs renders it from tools/hero-detail/screen.html;
+    // the Urgent pill is the node's own vector, at the node's box, so it can pop in.
     var sDetail = slide(2, "s3-detail.webp")
-    var urgent = layer(2, sDetail, { x: 310.667, y: 119.333, w: 61, h: 26.333 }, "detail-urgent.webp")
+    var urgent = layer(2, sDetail, { x: 313.584, y: 131.67, w: 64.474, h: 26.591 }, "detail-urgent.svg")
 
     // 4 · Schedule (2648:1102)
     var sSched = slide(3, "s4-schedule.webp")
