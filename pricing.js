@@ -153,7 +153,8 @@
     each(doc, '.mchev__fine', function (ul) {
       var li = ul.querySelectorAll('li');
       if (li[0]) {
-        li[0].textContent = 'After promo period, price increases to ' + retail + ' / month';
+        // AFMBP-2772 (owner): "After promo period, increases to $79 / month" ("price" dropped).
+        li[0].textContent = 'After promo period, increases to ' + retail + ' / month';
       }
       if (li[1]) {
         li[1].textContent = 'Includes ' + messages + ' messages and ' + minutes + ' minutes per cycle, and only ' +

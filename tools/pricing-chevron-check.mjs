@@ -18,14 +18,14 @@
 //   - Reduce Motion: no animation on the figure, a steady white glow (between the dim and the bright point);
 //   - the two fine-print lines (.mchev__fine) 20% larger (the owner, AFMBP-2767): 15px on computers and tablets
 //     (12.5px before), 12.6px on phones (10.5px before); their words as the pricing feed's fallback writes them
-//     ("After promo period, price increases to …", "Includes … beyond budget"); every line of both inside the
+//     ("After promo period, increases to …", AFMBP-2772, "Includes … beyond budget"); every line of both inside the
 //     navy panel's shape (clip-path included: the phone card's rounded point, the computer chevron's notch and
 //     point); the chevron never makes the page scroll sideways (the page as wide with it as without it, or no
 //     wider than the window).
 // Run: node tools/pricing-chevron-check.mjs [siteRoot]     SHOTS=<dir> saves the chevron at its dim and bright point.
 //      SIZES=1440x900,390x844 runs only those; PAGES=index.html,hvac.html only those pages.
 //      NC=noglow | nopulse | glowline | rmpulse | yellowglow | finedesk | finephone | fastpulse | fullglow |
-//      halfopacity | dimfull | rmfull — negative controls on the SERVED copy; each must FAIL.
+//      halfopacity | dimfull | rmfull | oldfine — negative controls on the SERVED copy; each must FAIL.
 // Nothing leaves the machine: Chrome resolves no host but 127.0.0.1, so the pricing feed (GET /api/public/pricing)
 // never answers and pricing.js keeps its fallback numbers.
 import { spawn } from 'node:child_process';
@@ -71,6 +71,8 @@ const MUTATE = {
   finephone: ['styles.css', 'display:inline-block;margin:12px auto 0;font-size:12.6px;', 'display:inline-block;margin:12px auto 0;font-size:10.5px;'],
   // The pulse back at AFMBP-2766's speed: once every 2s.
   fastpulse: ['styles.css', 'animation:mchev-glow 4s ease-in-out infinite}', 'animation:mchev-glow 2s ease-in-out infinite}'],
+  // The fine print's first line as it was before the owner's AFMBP-2772 ("price increases to").
+  oldfine: ['pricing.js', "'After promo period, increases to '", "'After promo period, price increases to '"],
   // The bright point back at AFMBP-2766's full glow.
   fullglow: ['styles.css', LINE_BRIGHT, `  50%{text-shadow:${GLOW_2766.bright}}`],
   // The bright point with every shadow at half AFMBP-2766's opacity: 58% of its light, not half.
@@ -225,7 +227,7 @@ try {
       // The fine print (AFMBP-2767).
       const want = desk ? '15px' : '12.6px';
       ok(dim.fineFs === want && dim.lines.length === 2 && dim.lines.every((l) => l.fs === want), `${at}: the fine print ${dim.fineFs} (lines ${dim.lines.map((l) => l.fs).join(', ')}), want ${want}`);
-      ok(dim.lines.length === 2 && /^After promo period, price increases to \$\d[\d,.]* \/ month$/.test(dim.lines[0].text) && /^Includes \d+ messages and \d+ minutes per cycle, and only \$[\d.]+ \/ minute and \$[\d.]+\/message beyond budget$/.test(dim.lines[1].text),
+      ok(dim.lines.length === 2 && /^After promo period, increases to \$\d[\d,.]* \/ month$/.test(dim.lines[0].text) && /^Includes \d+ messages and \d+ minutes per cycle, and only \$[\d.]+ \/ minute and \$[\d.]+\/message beyond budget$/.test(dim.lines[1].text),
         `${at}: the fine print's words: ${JSON.stringify(dim.lines.map((l) => l.text))}`);
       const outside = dim.lines.flatMap((l) => l.rects).filter((q) => ![[q.x, q.y], [q.r, q.y], [q.x, q.b], [q.r, q.b]].every(([x, y]) => inPanel(dim.bot, desk, x, y)));
       ok(dim.lines.length === 2 && outside.length === 0, `${at}: every line of the fine print inside the navy panel (${dim.lines.map((l) => l.rects.length).join(' + ')} lines; outside: ${JSON.stringify(outside.map((q) => [f1(q.x), f1(q.y), f1(q.r), f1(q.b)]))})`);
