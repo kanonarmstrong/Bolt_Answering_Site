@@ -151,7 +151,7 @@
   <link rel="stylesheet" href="hiw-phone.css?v=10" />
   <link rel="stylesheet" href="hero-phone.css?v=4" />
   <link rel="stylesheet" href="review-carousel.css?v=14" />
-  <link rel="stylesheet" href="testimonials.css?v=8" />
+  <link rel="stylesheet" href="testimonials.css?v=9" />
   <noscript><style>.reviews .rq { animation-play-state: running !important; }</style></noscript>
   <!-- AFMBP-2113: fetch the 3D phone's code while the hero picture loads, at low
        priority so the picture (the page's largest paint) still goes first. -->
@@ -235,15 +235,17 @@
   <!-- AFMBP-2740: the owner's testimonial band (Figma 3027:2394 desktop, 3033:2722 phone): three pros'
        cards in a row that slides one card left every 7s, the hero phone never touching a card.
        AFMBP-2754 (owner): the cards swipe left and right. AFMBP-2756 (owner): a new background video,
-       on computers and phones, over the band's white (AFMBP-2754).
+       on computers and phones, over the band's white (AFMBP-2754). AFMBP-2774 (owner, Figma 3057:1015): the
+       band's title, its section heading.
        testimonials.css + testimonials.js (which adds the copies that close the loop, and the swiping). -->
-  <section class="testimonials" id="testimonials" aria-label="Testimonials">
+  <section class="testimonials" id="testimonials" aria-labelledby="testimonials-title">
     <!-- AFMBP-2756 (owner): the band's background video (Streamable wt9pys), cropped to the band's height and
          built like the hero's (and AFMBP-2749's): muted so it can autoplay, decorative, loaded as it nears
          the screen. -->
     <div class="testimonials__bg" aria-hidden="true">
       <iframe class="testimonials__vidframe" tabindex="-1" title="" allow="autoplay; fullscreen" loading="lazy" src="https://streamable.com/e/wt9pys?autoplay=1&amp;muted=1&amp;nocontrols=1"></iframe>
     </div>
+    <h2 class="testimonials__title" id="testimonials-title">What Pros <span class="marker">in your area</span> are saying...</h2>
     <div class="testimonials__row">
       <ul class="testimonials__track" role="list">
         <li class="tslide">
@@ -298,7 +300,7 @@
       <iframe class="trust__vidframe" tabindex="-1" title="" allow="autoplay; fullscreen" loading="lazy" src="https://streamable.com/e/s8ny9j?autoplay=1&amp;muted=1&amp;nocontrols=1"></iframe>
     </div>
     <div class="section__head">
-      <h2 class="trust__heading rv"><span class="th-word">Why</span><span class="th-slot"><img class="switcher-video" src="assets/switcher.webp?v=1" loading="lazy" decoding="async" fetchpriority="low" alt="independent, HVAC, plumbing, electrical, handyman" /></span><span class="th-word">pros trust Bolt</span></h2>
+      <h2 class="trust__heading rv"><span class="th-word">Why</span><span class="th-slot"><img class="switcher-video" src="assets/switcher.webp?v=1" loading="lazy" decoding="async" fetchpriority="low" alt="independent, HVAC, plumbing, electrical, handyman" /></span><span class="th-word">Pros trust Bolt</span></h2>
       <p class="section__sub rv" style="color:#180A53">Your assistant takes calls and sorts real opportunities from spam so nothing falls through the cracks and your business grows.</p>
     </div>
     <!-- AFMBP-2755 (owner): "For growth" (was "Grows your Business") and "For busy pros" (was "Sound like a pro",
