@@ -71,6 +71,13 @@
   min-width: calc(100% + 2px); min-height: calc(100% + 2px);
   width: auto; height: auto; aspect-ratio: 16 / 9; border: 0; pointer-events: none;
 }
+/* AFMBP-2770 (owner): on phones (the band's phone layout, 630px and narrower: the cards follow Figma's mobile
+   frame, below) the video zoomed in 500%: drawn 5x the size that covers the band, around the band's middle,
+   so a phone shows the middle fifth, each way, of what it showed. The band crops the rest (its overflow);
+   its size, its cards and computers don't change. */
+@media (max-width: 630px) {
+  .testimonials__vidframe { transform: translate(-50%, -50%) scale(5); }
+}
 /* The cards stack over the hero (z 3 > 2): the hero phone's shadow passes under them. */
 .testimonials__row { position: relative; z-index: 3; }
 /* AFMBP-2754: the six cards (the three and their copies, testimonials.js) share card 1's place, each
