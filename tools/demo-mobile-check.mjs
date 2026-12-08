@@ -16,6 +16,12 @@
 //   - success: the call's own transcript, counted once; the green CTA and its event;
 //   - failure: iPhone / Android help articles (the support center's, never swapped), each
 //     tap counted by platform; Continue places the call again;
+//   - AFMBP-2773 (the owner hung up before talking and got the success card with an empty
+//     transcript): a call that never connected (the server's failed "not answered", or 0 seconds)
+//     and one the caller hung up before saying a word (its transcript in, no caller line) end on
+//     the failure card, counted as demo_call_failed with the reason, never as finished or shown;
+//     a call whose transcript is late keeps the Calling card up to 15s after it ends, then the
+//     success card waits for the transcript as before;
 //   - "You call us": the card shows THIS session's code, the same after the page is hidden
 //     and shown again, with no second code fetched.
 // AFMBP-2596 (the owner's 11-12 update; nodes 2657:1639 empty, 2891:986 filled, 2894:1135 /
@@ -41,7 +47,8 @@
 //      NC=swap_help | NC=no_help_event | NC=old_inbound | NC=old_sub_size | NC=old_sub_color |
 //      NC=old_dy | NC=old_recap_label | NC=recap_tall | NC=old_field_size |
 //      NC=no_zoom_floor | NC=no_x | NC=code_x_off | NC=x_dead | NC=regular_btns | NC=flat_cta |
-//      NC=old_success_pitch | NC=old_figure | NC=no_never | NC=big_help | NC=no_tel — negative controls on the
+//      NC=old_success_pitch | NC=old_figure | NC=no_never | NC=big_help | NC=no_tel |
+//      NC=answered_any | NC=silent_ok | NC=no_wait — negative controls on the
 //      SERVED copy only; each must FAIL.
 // AFMBP-2576 (owner, 2026-11-12): the text in the form's three fields is 20% smaller: 16.8px on
 // a phone (the node's 21px), 17.6px on a computer (22px), placeholders with it; where the phone
@@ -71,6 +78,12 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
 
 const cut = (s, from, to) => { if (!s.includes(from)) throw new Error(`NC anchor missing: ${from}`); return s.split(from).join(to); };
 const MUTATE = {
+  // AFMBP-2773: a call of 0 seconds (never connected) treated as answered: the success card, empty.
+  answered_any: ['demo.js', (x) => cut(x, "var never = d.durationSec === 0;", "var never = false;")],
+  // AFMBP-2773: a call the caller never spoke in treated as a conversation: the success card.
+  silent_ok: ['demo.js', (x) => cut(x, "var silent = (turns.length > 0 || d.transcriptReady === true) && !turns.some(function (t) { return !t.assistant; });", "var silent = false;")],
+  // AFMBP-2773: no wait for a late transcript: the success card at once, with an empty transcript.
+  no_wait: ['demo.js', (x) => cut(x, "Date.now() - endedAt < 15000", "Date.now() - endedAt < 0")],
   // Continue turns blue on anything typed again (the rule before AFMBP-2150).
   loose_gate: ['demo-format.js', (s) => cut(s, "return validPhone(str(v.phone)) && str(v.business).trim() !== '';", "return str(v.phone).trim() !== '' && str(v.business).trim() !== '';")],
   // Enter in a field sends the form on a phone too.
@@ -503,6 +516,47 @@ try {
   ok(await waitScreen('calling', 6000), 'failure: Continue places the call again -> Calling');
   await sleep(500);
   ok(sent('/api/demo/call').length === before + 1, `failure: exactly one more call (${sent('/api/demo/call').length - before})`);
+
+  // ================= AFMBP-2773: no conversation, no success card =================
+  console.log('[phone] AFMBP-2773: never connected or the caller never spoke -> the failure card; a late transcript keeps Calling up to 15s');
+  const callFor = async (recap) => {
+    reset();
+    await load('/hvac.html?talk=form');
+    await waitScreen('phone');
+    await type('#demo-phone', '4155551234');
+    await ev('document.activeElement && document.activeElement.blur(); 1');
+    await tap('.demo-backdrop.open .demo-btn', 600);
+    await ev("document.querySelectorAll('.demo-code input')[0].focus(); 1");
+    await send('Input.insertText', { text: '123456' });
+    const up = await waitScreen('calling', 6000);
+    api.recap = recap;
+    return up;
+  };
+  const ASSISTANT_ONLY = [{ role: 'assistant', content: 'Hi, you’ve reached QA Test Co. How can I help?' }];
+  for (const [name, recap, reason] of [
+    ['the server says not answered (no-answer)', { status: 'failed', error: 'not answered (no-answer)', durationSec: 0 }, 'not_answered'],
+    ['completed in 0 seconds (the phone never picked up; before the server change)', { status: 'completed', durationSec: 0, transcript: null }, 'not_answered'],
+    ['the caller hung up during the greeting (only the assistant spoke)', { status: 'completed', durationSec: 4, transcript: ASSISTANT_ONLY, transcriptReady: true }, 'caller_silent'],
+    ['nobody spoke (the transcript is in, empty)', { status: 'completed', durationSec: 2, transcript: [], transcriptReady: true }, 'caller_silent'],
+  ]) {
+    ok(await callFor(recap), `no conversation, ${name}: the Calling card first`);
+    ok(await waitScreen('fail', 8000), `no conversation, ${name}: the failure card (have ${await screen()})`);
+    await sleep(3500);   // more answers would arrive: nothing changes, nothing more is counted
+    ok((await screen()) === 'fail' && (await text('.demo-failcard__title2')) === 'OOPs!', `no conversation, ${name}: it stays on the failure card`);
+    ok(evs('demo_call_failed', (d) => d.call_id === 'out-1' && d.reason === reason && d.stage === 'call_status').length === 1 && evs('demo_call_finished').length === 0 && evs('demo_transcript_shown').length === 0,
+      `no conversation, ${name}: demo_call_failed once with reason ${reason}, no demo_call_finished or demo_transcript_shown (${JSON.stringify(api.events.filter((e) => /^demo_(call_failed|call_finished|transcript_shown)$/.test(e.type)).map((e) => [e.type, e.data.reason]))})`);
+  }
+  // A real call whose transcript is late: Calling stays up for 15s after the end, then the success card waits for it.
+  ok(await callFor({ status: 'completed', durationSec: 40, transcript: null, transcriptReady: false }), 'late transcript: the Calling card first');
+  const lateT0 = Date.now();
+  await sleep(9000);
+  ok((await screen()) === 'calling', `late transcript: 9s after the call ended the Calling card is still up (have ${await screen()})`);
+  ok(await waitScreen('recap', 12000), `late transcript: the success card after about 15s (${((Date.now() - lateT0) / 1000).toFixed(1)}s)`);
+  ok((Date.now() - lateT0) >= 13000 && (await text('.demo-chat__empty')) === 'Your call transcript will appear here in a moment.', `late transcript: not before 13s (${((Date.now() - lateT0) / 1000).toFixed(1)}s), its transcript "will appear here in a moment"`);
+  api.recap = { status: 'completed', durationSec: 40, transcript: TRANSCRIPT, transcriptReady: true };
+  let lateShown = false;
+  for (let i = 0; i < 60 && !lateShown; i++) { lateShown = (await ev("document.querySelectorAll('.demo-chat .demo-bubble').length")) === TRANSCRIPT.length; if (!lateShown) await sleep(150); }
+  ok(lateShown && evs('demo_transcript_shown', (d) => d.call_id === 'out-1').length === 1 && evs('demo_call_failed').length === 0, `late transcript: it fills in when it lands, counted once, never as failed (${evs('demo_transcript_shown').length}, ${evs('demo_call_failed').length})`);
 
   // ================= "You call us": the code stays this session's =================
   // (Its call card is 2891:1090 since the 11-13 update, AFMBP-2597.)
