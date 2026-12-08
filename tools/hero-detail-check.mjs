@@ -2,13 +2,13 @@
 // updated design: Figma App file rquTOdqjFp5Q6qMN9U2aTk, node 2210:9643 ("Call Detail Screen, voicemail
 // playing"), rebuilt as tools/hero-detail/screen.html with the node's own vectors and the site's Inter.
 //
-//   node tools/hero-detail-screen.mjs render   writes assets/hero-phone/s3-detail.webp (the screen, 804x1748 = 2x)
+//   node tools/hero-detail-check.mjs render   writes assets/hero-phone/s3-detail.webp (the screen, 804x1748 = 2x)
 //                                              and assets/hero-phone/detail-urgent.svg (the node's Urgent pill)
-//   node tools/hero-detail-screen.mjs check    proves the hero shows that screen: the files are what the generator
+//   node tools/hero-detail-check.mjs check    proves the hero shows that screen: the files are what the generator
 //                                              draws, hero-phone.js lays the pill where the node has it, the screen
 //                                              carries the node's words and no placeholder text, and the running
 //                                              phone shows it, pill and all, at desktop and phone sizes
-//   NC=old_screen|old_pill_box|lorem|no_bump node tools/hero-detail-screen.mjs check   — negative controls (must FAIL)
+//   NC=old_screen|old_pill_box|lorem|no_bump node tools/hero-detail-check.mjs check   — negative controls (must FAIL)
 //
 // Re-render after any change to tools/hero-detail/ (e.g. the owner's words for the summary or the reply).
 // OUT=<dir> also saves the phone at the Call detail screen (desktop + phone) as PNGs, for a look.
@@ -128,7 +128,7 @@ try {
     writeFileSync(join(ROOT, 'assets/hero-phone/detail-urgent.svg'), readFileSync(join(ROOT, 'tools/hero-detail/pill-urgent.svg')));
     console.log('    wrote assets/hero-phone/detail-urgent.svg (the node\'s Urgent pill vector)');
   } else if (MODE === 'pillshot') {
-    // OUT=<dir> node tools/hero-detail-screen.mjs pillshot: the whole screen, pill included, to set beside the node's
+    // OUT=<dir> node tools/hero-detail-check.mjs pillshot: the whole screen, pill included, to set beside the node's
     // own render. Its own Chrome run: a second capture in the same run came out blank.
     if (!OUT) throw new Error('pillshot needs OUT=<dir>');
     mkdirSync(OUT, { recursive: true });
