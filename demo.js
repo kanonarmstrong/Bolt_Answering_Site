@@ -1296,10 +1296,35 @@
           watch.failedChecks = 0;
           // Bail if the user closed the modal or moved to another screen.
           if (!backdrop || !backdrop.classList.contains('open')) { stopRecap(); return; }
-          if (d && d.status === 'failed') { stopRecap(); track('demo_call_failed', modeProps({ stage: 'call_status', call_id: callId })); settled(); return onFailed(); }
+          if (d && d.status === 'failed') {
+            stopRecap();
+            // AFMBP-2773: the server ends a call that never connected as failed, "not answered (<status>)".
+            var fp = { stage: 'call_status', call_id: callId };
+            if (typeof d.error === 'string' && /^not answered/.test(d.error)) fp.reason = 'not_answered';
+            track('demo_call_failed', modeProps(fp)); settled(); return onFailed();
+          }
           if (d && d.status === 'completed') {
             if (!endedAt) endedAt = Date.now();
             watch.phase = 'transcript';
+            var turns = normTurns(d.transcript);
+            // AFMBP-2773 (the owner): the "We'll call you" demo ends on its success screen
+            // only for a conversation. A call that never connected (0 seconds: the phone
+            // never picked up) ends on the failure screen, as a failed one does, and so
+            // does a call the caller hung up before saying a word: its transcript, once in
+            // (transcriptReady), has no caller line. Until the transcript is in, the Calling
+            // card stays up, for at most 15s after the call ended; then the recap shows as
+            // before (a real call whose transcript is late). The demo-line branch (mode
+            // inbound) is unchanged.
+            if (!opts.mode && !recapShown) {
+              var never = d.durationSec === 0;
+              var silent = (turns.length > 0 || d.transcriptReady === true) && !turns.some(function (t) { return !t.assistant; });
+              if (never || silent) {
+                stopRecap(); settled();
+                track('demo_call_failed', { stage: 'call_status', reason: never ? 'not_answered' : 'caller_silent', call_id: callId });
+                return onFailed();
+              }
+              if (!turns.length && Date.now() - endedAt < 15000) { recapTimer = setTimeout(tick, 3000); return; }
+            }
             settled();
             if (finishedFor !== callId) {
               finishedFor = callId;
@@ -1307,7 +1332,7 @@
               // few polls later; demo_transcript_shown marks a real conversation.
               track('demo_call_finished', modeProps({ call_id: callId }));
             }
-            if (normTurns(d.transcript).length > 0) { stopRecap(); track('demo_transcript_shown', modeProps({ call_id: callId })); return renderRecap(d); }
+            if (turns.length > 0) { stopRecap(); track('demo_transcript_shown', modeProps({ call_id: callId })); return renderRecap(d); }
             // Completed, but the transcript isn't back yet (the server is still
             // pulling it from Telnyx). Switch to the recap now, keep polling.
             if (!recapShown) { recapShown = true; renderRecap(d); }
