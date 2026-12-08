@@ -185,7 +185,7 @@ import { THREE, clamp, buildPhone, createRenderer, PHONE_LOOK, faceAspectForScre
     var callsRow = layer(1, list, { x: 0, y: 0, w: 384, h: 86 }, "calls-row.webp")
 
     // 3 · Call detail: the app's updated screen, Figma App file node 2210:9643 (AFMBP-2777; was the
-    // Website file's 2648:1200). tools/hero-detail-screen.mjs renders it from tools/hero-detail/screen.html;
+    // Website file's 2648:1200). tools/hero-detail-check.mjs renders it from tools/hero-detail/screen.html;
     // the Urgent pill is the node's own vector, at the node's box, so it can pop in.
     var sDetail = slide(2, "s3-detail.webp")
     var urgent = layer(2, sDetail, { x: 313.584, y: 131.67, w: 64.474, h: 26.591 }, "detail-urgent.svg")
