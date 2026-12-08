@@ -40,7 +40,16 @@
 //     place line; each logo where the mobile card has it; Jamie's quote ends with a period there (the
 //     mobile card has one, the computer card not);
 //   - copy word for word (Jamie's "lets", the owner's fix), the trust heading 48-57px under the band
-//     (Figma's 57 at 1920);
+//     (Figma's 57 at 1920), and it reads "Why … Pros trust Bolt" (the owner capitalized "Pros", AFMBP-2775);
+//   - the band's title (the owner, AFMBP-2774, Figma 3057:1015): the section's h2 (its label), "What Pros in
+//     your area are saying..." on one line in Inter Medium 40/33.8, letter-spacing -0.5, navy, "in your area" in
+//     Permanent Marker 58, black, in its own lowercase letters (Figma's; the shared .marker class uppercases),
+//     in Figma px of the band frame (the card's width / 811.79); its 41-tall box at the cards' left edge, 47
+//     above them; its ink, drawn alone, within ~2.5 Figma px of Figma's (measured on Figma's 1:1 render of the
+//     frame: x 1 to 773, y -81 to -37 from the first card's top left); the hero phone never draws near it. On
+//     a computer it sits in the band's top space beside the phone; on tablets and phones the band's top and
+//     bottom space each grow by its room (41 + 47), the cards stay centered, and the phone's lowest pixel is
+//     18-26px above the title (Figma's 22) instead of the cards;
 //   - the trust cards (the owner, AFMBP-2748, AFMBP-2753 and AFMBP-2755): titles "For growth", "For busy
 //     pros" and "For contractors" ("growth", "pros" and "contractors" in Permanent Marker, loaded),
 //     the Sierra card's and the third card's text word for word; each card's text starts 24px under its
@@ -78,7 +87,8 @@
 //      phoneplace | phoneig | phonebreak | period | noperiod | oldgap | edge | logobox | oldgrows |
 //      growmarker | oldpro | promarker | oldsierra | oldeasy | oldbiz | conmarker | noclip | overphone |
 //      bandz | novideo | oldvideo | snippet | unmuted | eager | nobottom | thinbottom | videotop |
-//      videoexact | nozoom | zoomall | zoom4 | zoomcorner | oldfigure | titlesize |
+//      videoexact | nozoom | zoomall | zoom4 | zoomcorner | oldfigure | titlesize | notitle | titleupper |
+//      titlefont | titleedge | titlehigh | titleroom | titleblack | lowpros |
 //      titlegap | oldrelax | seamjump | hoverall | noswipe | nowheel | inertcopy | norestart | noscroll |
 //      trustnovideo | trustflow | trustunmuted | trusteager | trustphoto | trusttop | trustover | trustexact
 //      — negative controls on the SERVED copy; each must FAIL.
@@ -195,8 +205,24 @@ const MUTATE = {
   norestart: ['testimonials.js', '    startAt(k);\n    slides.forEach', '    slides.forEach'],
   // A finger moving up or down over the cards doesn't scroll the page.
   noscroll: ['testimonials.css', '  touch-action: pan-y;', '  touch-action: none;'],
-  // Tablets and phones: the cards right under the hero, 11px from the phone.
-  tabletgap: ['testimonials.css', '  .testimonials { --pt: 11px; }', '  .testimonials { --pt: 0px; }'],
+  // Tablets and phones: the band's content (the title, AFMBP-2774) right under the hero, 11px nearer the phone.
+  tabletgap: ['testimonials.css', '    .testimonials { --pt: round(calc(11px + var(--tr)), 1px); }', '    .testimonials { --pt: round(calc(0px + var(--tr)), 1px); }'],
+  // AFMBP-2774: no band title.
+  notitle: ['index.html', '    <h2 class="testimonials__title" id="testimonials-title">What Pros <span class="marker">in your area</span> are saying...</h2>\n', ''],
+  // The marker words uppercased like the shared .marker class: Figma sets Permanent Marker's own lowercase letters.
+  titleupper: ['testimonials.css', 'letter-spacing: inherit; text-transform: none; color: #000; }', 'letter-spacing: inherit; color: #000; }'],
+  // The title 10% smaller than Figma's 40.
+  titlefont: ['testimonials.css', '  font-size: calc(40 * var(--tu)); line-height: calc(33.8 * var(--tu)); font-weight: 500;', '  font-size: calc(36 * var(--tu)); line-height: calc(33.8 * var(--tu)); font-weight: 500;'],
+  // The title at the page's left edge, not the cards'.
+  titleedge: ['testimonials.css', '  position: absolute; z-index: 3; left: var(--inset); top: calc(var(--pt) - var(--tr));', '  position: absolute; z-index: 3; left: 0; top: calc(var(--pt) - var(--tr));'],
+  // The line centered in Figma's 41 box (the first build): its ink 8.5 Figma px above Figma's.
+  titlehigh: ['testimonials.css', 'padding-top: calc(12.1 * var(--tu));', 'padding-top: calc(3.6 * var(--tu));'],
+  // Tablets and phones without the title's room: the title up into the hero, the cards 11px under it.
+  titleroom: ['testimonials.css', '    .testimonials { --pt: round(calc(11px + var(--tr)), 1px); }', '    .testimonials { --pt: 11px; }'],
+  // "in your area" in the title's navy, not Figma's black.
+  titleblack: ['testimonials.css', 'text-transform: none; color: #000; }', 'text-transform: none; color: var(--navy); }'],
+  // The trust heading's "pros" lowercase again (the owner capitalized it, AFMBP-2775).
+  lowpros: ['index.html', '<span class="th-word">Pros trust Bolt</span>', '<span class="th-word">pros trust Bolt</span>'],
   // The cards under the hero: the phone's shadow over them.
   under: ['testimonials.css', '.testimonials__row { position: relative; z-index: 3; }', '.testimonials__row { position: relative; z-index: 1; }'],
   // No fade at the hero's bottom.
@@ -456,10 +482,48 @@ try {
     if (W === 390) ok(near(c0.w, 346, 1) && near(c0.h, 189, 1) && near(g.all[0].x, 11, 1) && near(g.all[1].x, 382.7, 1.5), `${key}: the phone frame's 346x189 cards at x 11 / 382.7 (have ${f1(g.all[0].x)} / ${f1(g.all[1].x)})`);
     // The owner's bottom margin (AFMBP-2765): as much band under the cards as above them (142px on a computer,
     // 11px on tablets and phones), so they sit centered top to bottom.
-    const spaceAbove = c0.y - g.band.y, spaceBelow = g.band.y + g.band.h - (c0.y + c0.h), wantPad = desk ? 142 : 11;
-    ok(near(spaceAbove, wantPad, 0.5) && near(spaceBelow, wantPad, 0.5), `${key}: ${f1(spaceAbove)}px of band above the cards and ${f1(spaceBelow)}px under them, want ${wantPad} both (centered top to bottom, AFMBP-2765)`);
+    // AFMBP-2774: on tablets and phones that space grows by the band title's room (41 + 47 Figma px of the band frame,
+    // 1 = the card's width / 811.79), on a whole pixel.
+    const tu = cw / 811.79, tr = 88 * tu;
+    const spaceAbove = c0.y - g.band.y, spaceBelow = g.band.y + g.band.h - (c0.y + c0.h), wantPad = desk ? 142 : Math.round(11 + tr);
+    ok(near(spaceAbove, wantPad, 0.5) && near(spaceBelow, wantPad, 0.5), `${key}: ${f1(spaceAbove)}px of band above the cards and ${f1(spaceBelow)}px under them, want ${wantPad} both (centered top to bottom, AFMBP-2765${desk ? '' : "; 11 + the title's room, AFMBP-2774"})`);
     const want = Math.min(57, Math.max(48, 0.0297 * W)), bandEnd = g.band.y + g.band.h;
     ok(near(g.headTop - bandEnd, want, 1.5), `${key}: trust heading ${f1(g.headTop - bandEnd)}px under the band, want ${f1(want)}`);
+    // ---- the band's title (AFMBP-2774, Figma 3057:1015) and the trust heading's "Pros" (AFMBP-2775)
+    const bt = await ev(`(() => {
+      const { sec, rect } = __t, ti = sec.querySelector(':scope > .testimonials__title'), mk = ti && ti.querySelector('.marker');
+      const th = [...document.querySelectorAll('.trust__heading .th-word')].pop();
+      if (!ti || !mk) return { trust: th && th.textContent };
+      const cs = getComputedStyle(ti), ms = getComputedStyle(mk);
+      const g = document.createRange(); g.selectNodeContents(ti); const rs = [...g.getClientRects()].filter((q) => q.width > 0);
+      return { tag: ti.tagName, id: ti.id, label: sec.getAttribute('aria-labelledby'), aria: sec.getAttribute('aria-label'), text: ti.textContent, mark: mk.textContent,
+        box: rect(ti), first: rs[0].top, last: rs[rs.length - 1].top, z: cs.zIndex, pos: cs.position, ws: cs.whiteSpace,
+        fs: parseFloat(cs.fontSize), lh: parseFloat(cs.lineHeight), fw: cs.fontWeight, ls: parseFloat(cs.letterSpacing), pt: parseFloat(cs.paddingTop), color: cs.color, family: cs.fontFamily,
+        mfs: parseFloat(ms.fontSize), mfamily: ms.fontFamily, mcolor: ms.color, mtt: ms.textTransform, mls: parseFloat(ms.letterSpacing),
+        mfont: [...document.fonts].some((f) => f.family.replace(/["']/g, '') === 'Permanent Marker' && f.status === 'loaded'), trust: th && th.textContent };
+    })()`);
+    ok(bt.trust === 'Pros trust Bolt', `${key}: the trust heading ends "${bt.trust}", want "Pros trust Bolt" (the owner capitalized "Pros", AFMBP-2775)`);
+    ok(bt.tag === 'H2' && bt.id === 'testimonials-title' && bt.label === 'testimonials-title' && bt.aria === null && bt.text === 'What Pros in your area are saying...' && bt.mark === 'in your area',
+      `${key}: the band's title ${JSON.stringify({ tag: bt.tag, id: bt.id, label: bt.label, aria: bt.aria, text: bt.text, mark: bt.mark })}, want the section's h2 (its label) "What Pros in your area are saying..." with "in your area" marked (AFMBP-2774)`);
+    if (bt.tag) {
+      ok(/^Inter\b/.test(bt.family) && bt.fw === '500' && near(bt.fs, 40 * tu, 0.05) && near(bt.lh, 33.8 * tu, 0.05) && near(bt.ls, -0.5 * tu, 0.02) && bt.color === 'rgb(24, 10, 83)'
+        && /^"?Permanent Marker"?/.test(bt.mfamily) && bt.mfont && near(bt.mfs, 58 * tu, 0.05) && bt.mtt === 'none' && bt.mcolor === 'rgb(0, 0, 0)' && near(bt.mls, -0.5 * tu, 0.02),
+        `${key}: title type Inter ${bt.fw} ${f1(bt.fs)}/${f1(bt.lh)}px, letter-spacing ${bt.ls.toFixed(2)}, ${bt.color}; marker ${bt.mfamily.split(',')[0]} ${f1(bt.mfs)}px, ${bt.mtt}, ${bt.mcolor} (loaded: ${bt.mfont}); want Figma's Inter 500 40/33.8 -0.5 navy and Permanent Marker 58 black, not uppercased, at ${tu.toFixed(3)}px per Figma px`);
+      ok(near(bt.box.x, c0.x, 0.5) && near(bt.box.y, c0.y - tr, 0.5) && near(bt.box.h, 41 * tu, 0.5) && near(bt.pt, 12.1 * tu, 0.05) && bt.ws === 'nowrap' && near(bt.first, bt.last, 1) && bt.box.x + bt.box.w <= W - 11 && bt.z === '3' && bt.pos === 'absolute',
+        `${key}: the title's box at (${f1(bt.box.x)}, ${f1(bt.box.y)}), ${f1(bt.box.w)}x${f1(bt.box.h)}, one line (${f1(bt.first)} / ${f1(bt.last)}), z ${bt.z}; want at the cards' left edge ${f1(c0.x)}, ${f1(tr)}px above them (Figma's 41 + 47), on screen, over the video`);
+      // Its ink, drawn alone (the cards, the band's video, the hero phone, the header hidden), against Figma's.
+      await ev(`(() => { const s = document.createElement('style'); s.id = '__ink'; s.textContent = '.testimonials__row, .testimonials__bg, header, .floating-cta, .hero__media img, .heroPhone { visibility: hidden !important; }'; document.head.append(s); })()`);
+      await ev(`scrollTo(0, ${Math.max(0, Math.floor(bt.box.y - 120))})`); await frames(); await sleep(120);
+      const ik = await view();
+      const ix0 = Math.max(0, Math.floor(c0.x - 12)), ix1 = Math.min(W, Math.ceil(c0.x + 800 * tu)), iy0 = Math.floor(bt.box.y - 30 * tu), iy1 = Math.floor(c0.y - 2);
+      let ink = null;
+      for (let y = Math.max(iy0, ik.sy); y < Math.min(iy1, ik.sy + ik.h); y++) for (let x = ix0; x < ix1; x++) { const [r, gg, b] = ik.doc(x, y); if (765 - r - gg - b >= 200) ink = ink ? [Math.min(ink[0], x), Math.min(ink[1], y), Math.max(ink[2], x), Math.max(ink[3], y)] : [x, y, x, y]; }
+      await ev(`document.getElementById('__ink').remove()`);
+      const FIG_INK = [1, -81, 773, -37], fu = ink && [(ink[0] - c0.x) / tu, (ink[1] - c0.y) / tu, (ink[2] - c0.x) / tu, (ink[3] - c0.y) / tu], tol = Math.max(2.5, 1.6 / tu), tolR = Math.max(5, 2 / tu);
+      ok(fu && near(fu[0], FIG_INK[0], tol) && near(fu[1], FIG_INK[1], tol) && near(fu[2], FIG_INK[2], tolR) && near(fu[3], FIG_INK[3], tol),
+        `${key}: the title's ink at [${fu ? fu.map(f1).join(', ') : 'none'}] Figma px from the first card's top left, want Figma's [${FIG_INK.join(', ')}] within ${f1(tol)} (right edge ${f1(tolR)})`);
+      bt.ink = ink;
+    }
     // ---- the band's background video (AFMBP-2756): Streamable wt9pys, cropped to the band, whose height doesn't change
     const vd = await ev(`(() => {
       const { sec } = __t, bg = sec.querySelector('.testimonials__bg'), f = bg && bg.querySelector('iframe');
@@ -473,7 +537,7 @@ try {
       `${key}: the band's background video ${JSON.stringify(vd && { first: vd.first, hidden: vd.hidden, frames: vd.frames, media: vd.media, src: vd.src, tab: vd.tab, title: vd.title, allow: vd.allow, loading: vd.loading, pe: vd.pe })}, want ${BAND_VIDEO}, first in the band and its only video, decorative (aria-hidden, tabindex -1, empty title, no pointer events), lazy`);
     if (vd) {
       const same = (a, b) => ['x', 'y', 'w', 'h'].every((k) => near(a[k], b[k], 0.5));
-      ok(same(vd.bg, vd.band) && near(vd.pad, desk ? 142 : 11, 0.01) && near(vd.padB, vd.pad, 0.01) && near(vd.band.h, vd.pad + c0.h + vd.padB, 0.5),
+      ok(same(vd.bg, vd.band) && near(vd.pad, wantPad, 0.01) && near(vd.padB, vd.pad, 0.01) && near(vd.band.h, vd.pad + c0.h + vd.padB, 0.5),
         `${key}: the video's box is the band's (${f1(vd.bg.w)}x${f1(vd.bg.h)} at y ${f1(vd.bg.y)}, the band ${f1(vd.band.w)}x${f1(vd.band.h)} at y ${f1(vd.band.y)}): its top space ${f1(vd.pad)}px + the cards ${f1(c0.h)}px + the same space under them (${f1(vd.padB)}px, AFMBP-2765)`);
       // Centered on the band, whose middle is the cards' middle (AFMBP-2765; the owner's place for the band's video
       // since AFMBP-2749), and at least 1px past each edge (an exact fit can leave a white hairline in iPhone Safari).
@@ -574,8 +638,19 @@ try {
     let low = -1;
     for (let y = Math.min(y1, img.sy + img.h - 1); y >= Math.max(y0, img.sy) && low < 0; y--) for (let x = x0; x < x1; x++) { const [r, gg, b] = img.doc(x, y); if (Math.min(r, gg, b) < 200) { low = y; break; } }
     await ev(`document.getElementById('__scan').remove()`);
-    const wantGap = desk ? 55 : 22;
-    ok(low > 0 && near(cardsTop - low - 1, wantGap, 4), `${key}: the hero phone's lowest pixel at y ${low}, the cards from y ${f1(cardsTop)}: ${f1(cardsTop - low - 1)}px apart, want ${wantGap - 4}-${wantGap + 4} (${desk ? "2.5x Figma's 22, AFMBP-2748" : 'Figma 22'})`);
+    // On tablets and phones the band's title comes first (AFMBP-2774): Figma's 22px is the phone's to the title.
+    const wantGap = desk ? 55 : 22, gapTo = desk || !bt.box ? cardsTop : bt.box.y;
+    ok(low > 0 && near(gapTo - low - 1, wantGap, 4), `${key}: the hero phone's lowest pixel at y ${low}, ${desk || !bt.box ? 'the cards' : "the band's title"} from y ${f1(gapTo)}: ${f1(gapTo - low - 1)}px apart, want ${wantGap - 4}-${wantGap + 4} (${desk ? "2.5x Figma's 22, AFMBP-2748" : 'Figma 22'})`);
+    // The hero phone never draws within 6px of the title's ink (the band, title included, hidden: only the phone draws).
+    if (bt.ink) {
+      await ev(`(() => { const s = document.createElement('style'); s.id = '__scan2'; s.textContent = 'section.testimonials, header, .floating-cta { visibility: hidden !important; } .hero__bg { display: none !important; } .hero__media img, .heroPhone { filter: none !important; }'; document.head.append(s); })()`);
+      await ev(`scrollTo(0, ${Math.max(0, bt.ink[1] - 150)})`); await frames(); await sleep(120);
+      const pim = await view();
+      let hits = 0;
+      for (let y = bt.ink[1] - 6; y <= bt.ink[3] + 6; y++) for (let x = Math.max(0, bt.ink[0] - 6); x <= Math.min(W - 1, bt.ink[2] + 6); x++) { if (y < pim.sy || y >= pim.sy + pim.h) continue; const [r, gg, b] = pim.doc(x, y); if (Math.min(r, gg, b) < 200) hits++; }
+      await ev(`document.getElementById('__scan2').remove()`);
+      ok(hits === 0, `${key}: the hero phone draws ${hits} pixels within 6px of the band title's ink (x ${bt.ink[0]}-${bt.ink[2]}, y ${bt.ink[1]}-${bt.ink[3]}), want none`);
+    }
     // On a computer the phone hangs into the band: it draws over the band's video (and its white). The video's box
     // painted magenta, the video and the cards hidden: 2px above the phone's lowest pixel its dark frame shows, 4px
     // below it the box.
