@@ -72,11 +72,11 @@
   width: auto; height: auto; aspect-ratio: 16 / 9; border: 0; pointer-events: none;
 }
 /* AFMBP-2770 (owner): on phones (the band's phone layout, 630px and narrower: the cards follow Figma's mobile
-   frame, below) the video zoomed in 500%: drawn 5x the size that covers the band, around the band's middle,
-   so a phone shows the middle fifth, each way, of what it showed. The band crops the rest (its overflow);
-   its size, its cards and computers don't change. */
+   frame, below) the video zoomed in, around the band's middle; the band crops the rest (its overflow); its size,
+   its cards and computers don't change. AFMBP-2787 (owner): zoomed out 50%, from 500% to 250%: drawn 2.5x the
+   size that covers the band, so a phone shows the middle 40%, each way, of the whole video (a fifth before). */
 @media (max-width: 630px) {
-  .testimonials__vidframe { transform: translate(-50%, -50%) scale(5); }
+  .testimonials__vidframe { transform: translate(-50%, -50%) scale(2.5); }
 }
 /* The cards stack over the hero (z 3 > 2): the hero phone's shadow passes under them. */
 .testimonials__row { position: relative; z-index: 3; }
