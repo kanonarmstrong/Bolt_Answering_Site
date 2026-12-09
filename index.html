@@ -152,6 +152,7 @@
   <link rel="stylesheet" href="hero-phone.css?v=4" />
   <link rel="stylesheet" href="review-carousel.css?v=14" />
   <link rel="stylesheet" href="testimonials.css?v=9" />
+  <link rel="stylesheet" href="how-it-works.css?v=1" />
   <noscript><style>.reviews .rq { animation-play-state: running !important; }</style></noscript>
   <!-- AFMBP-2113: fetch the 3D phone's code while the hero picture loads, at low
        priority so the picture (the page's largest paint) still goes first. -->
@@ -395,6 +396,18 @@
            overflows into Reviews (above) + Sign-Up (below). Mobile: in-flow below
            the CTA, contained. Decorative (pointer-events:none). -->
       <div class="hiwphone" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <!-- ===================== HOW BOLT WORKS ===================== -->
+  <!-- AFMBP-2780 (owner, Figma Website 3061:1452): their video (Streamable mbeafi, their embed's settings: muted so
+       it can autoplay, no controls), under a 20% shade, with the title "How [logo] works". The video loads as it
+       nears the screen and is decorative: the title names the section. how-it-works.css lays it out. -->
+  <section class="howitworks" id="how-it-works" aria-labelledby="how-it-works-title" data-reveal>
+    <h2 class="howitworks__title rv" id="how-it-works-title"><span class="howitworks__how">How</span> <img class="howitworks__logo" src="assets/how-it-works-logo.png?v=1" alt="Bolt" width="554" height="230" loading="lazy" decoding="async" /> <span class="marker howitworks__works">works</span></h2>
+    <div class="howitworks__bg" aria-hidden="true">
+      <iframe class="howitworks__vidframe" tabindex="-1" title="" allow="autoplay; fullscreen" loading="lazy" src="https://streamable.com/e/mbeafi?autoplay=1&amp;muted=1&amp;nocontrols=1"></iframe>
+      <div class="howitworks__shade"></div>
     </div>
   </section>
 
