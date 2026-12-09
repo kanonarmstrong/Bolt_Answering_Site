@@ -6,15 +6,18 @@
 //     it fades in like the other sections' titles once the section is on screen;
 //   - the owner's video: one frame, the owner's Streamable embed (mbeafi, muted, autoplay, no controls), loaded as
 //     it nears the screen, decorative (aria-hidden, not focusable, takes no clicks), 16:9, covering its box with
-//     1px to spare on each side and centered both ways, under a 20% black shade the size of that box;
+//     1px to spare on each side and centered both ways, nothing over it (the owner took Figma's 20% shade off,
+//     AFMBP-2788): the frame is all its box holds;
 //   - 861px and wider (where the band's phone hangs over the section, as in Figma): the section has the Figma
 //     frame's shape (1919 x 886) at the page's width, the video covers it all, the title's box is Figma's
 //     (102, 687.7, logo-tall) and the ink of "How", the logo and "works" lands where Figma's does (scaled), within
 //     max(2.2 Figma px, 2 px);
-//   - 860px and narrower (the owner's phone layout): the title stands above the video (no overlap), its ink
-//     centered on the page and inside its side padding, "How" at 28px (smaller only where the title would not
-//     fit), its three parts placed as in Figma's title; the video zoomed in: a square box the page's width that it
-//     covers top to bottom, its crop showing every word and arrow the video draws (CALLOUTS, with 1% to spare);
+//   - 860px and narrower (the owner's phone layout): the video zoomed in: a square box the page's width that it
+//     covers top to bottom, its crop showing every word and arrow the video draws (CALLOUTS, with 1% to spare), the
+//     section nothing but that square, right under the band (AFMBP-2786: no white strip); the title over the video
+//     in the square's bottom-right corner (its letters 3.6% of the square in from the right and the bottom), sized
+//     with the square (1 Figma px = the square / 933.6: "How" 22px at 390), its three parts placed as in Figma's
+//     title, and its top below everything the video draws under it over the whole loop (SKY), by 2% of the square;
 //   - the section stays under the band (the band's phone is drawn over it) and nothing in it reaches past the window.
 // Run: node tools/how-it-works-check.mjs [siteRoot]      SIZES=1440x900,390x844 runs only those.
 //      NC=<name> mutates the SERVED copy (see MUTATE); each must FAIL.
@@ -43,10 +46,16 @@ const LOGO_SHA = '3f9bfaffa4f183830a4fda5581d34427d4980ac0a3cb819db77d65a54664d4
 const FRAME = { w: 1919, h: 886 };
 const TITLE = { x: 102, y: 687.698, h: 66.833 };
 const INK = { how: [106, 709, 212, 748], logo: [227, 688, 387, 754], works: [401, 700, 642, 750] };
-const PHONE_HOW = 28;   // px: "How" on a phone (the site's section titles there)
 // Where the video's words and arrows reach, as shares of its width, over its whole loop (frames 0.25 s apart, its
 // phone's spins included; dark or callout-blue ink): the phone layout's square crop must show all of it.
 const CALLOUTS = [0.2672, 0.7859], SPARE = 0.01;
+// The lowest the video draws anything (its phone's outline and screen, the words and arrows: dark or callout-blue ink)
+// over its whole loop, in the phone layout's square, per 10px band of a 390px square (band i = x 10i..10i+9), as y
+// in px of that square (0: nothing): frames 0.25 s apart, the crop the CSS gives (24.68%-80.64% of the video's width).
+const SKY = [0, 169.0, 167.9, 180.9, 210.2, 211.2, 211.2, 211.2, 299.0, 304.4, 307.7, 318.5, 321.8, 325.0, 327.2, 329.3, 330.4,
+  331.5, 331.5, 329.3, 318.5, 284.9, 280.6, 289.2, 289.2, 288.2, 288.2, 288.2, 288.2, 287.1, 242.7, 234.0, 234.0, 235.1, 235.1,
+  230.8, 230.8, 225.3, 0];
+const sky = (x0, x1, S) => { let m = 0; for (let i = 0; i < SKY.length; i++) if (10 * (i + 1) * S / 390 > x0 && 10 * i * S / 390 < x1) m = Math.max(m, SKY[i] * S / 390); return m; };
 const pct = (v) => `${(v * 100).toFixed(1)}%`;
 const WIDE = 861;       // from here up, Figma's frame (the band's computer layout starts here too)
 
@@ -60,10 +69,8 @@ const MUTATE = {
   eager: ['index.html', 'loading="lazy" src="https://streamable.com/e/mbeafi', 'src="https://streamable.com/e/mbeafi'],
   // The owner's snippet pasted as is: a 16:9 box in the flow, so the section grows and the title sits under it.
   snippet: ['index.html', '<iframe class="howitworks__vidframe" tabindex="-1" title="" allow="autoplay; fullscreen" loading="lazy" src="https://streamable.com/e/mbeafi?autoplay=1&amp;muted=1&amp;nocontrols=1"></iframe>', '<div style="position:relative; width:100%; height:0px; padding-bottom:56.250%"><iframe allow="fullscreen;autoplay" allowfullscreen height="100%" src="https://streamable.com/e/mbeafi?autoplay=1&muted=1&nocontrols=1" width="100%" style="border:none; width:100%; height:100%; position:absolute; left:0px; top:0px; overflow:hidden;"></iframe></div>'],
-  // No shade over the video.
-  noshade: ['index.html', '<div class="howitworks__shade"></div>', ''],
-  // A darker shade.
-  shade: ['how-it-works.css', 'background: rgba(0, 0, 0, .2); }', 'background: rgba(0, 0, 0, .35); }'],
+  // Figma's 20% black shade back over the video (before the owner's AFMBP-2788).
+  shade: ['index.html', 'nocontrols=1"></iframe>', 'nocontrols=1"></iframe><div class="howitworks__shade" style="position:absolute;inset:0;background:rgba(0,0,0,.2)"></div>'],
   // The section in the video's own shape (16:9) on a computer: taller than Figma's frame.
   ratio: ['how-it-works.css', 'aspect-ratio: 1919 / 886; overflow: hidden;', 'aspect-ratio: 16 / 9; overflow: hidden;'],
   // The frame exactly the section's size (no 1px to spare: Safari can leave a hairline).
@@ -88,10 +95,14 @@ const MUTATE = {
   midcrop: ['how-it-works.css', 'transform: translate(-52.66%, -50%);', 'transform: translate(-50%, -50%);'],
   // Phones: a closer crop (4:5): side words cut.
   closer: ['how-it-works.css', '.howitworks__bg { position: relative; overflow: hidden; aspect-ratio: 1 / 1;', '.howitworks__bg { position: relative; overflow: hidden; aspect-ratio: 4 / 5;'],
-  // Phones: the title at the left, not centered.
-  leftalign: ['how-it-works.css', 'clamp(18px, 5vw, 28px) var(--pad); text-align: center;', 'clamp(18px, 5vw, 28px) var(--pad);'],
-  // Phones: the line's box centered, not its ink ("works" draws past its box): the title sits right of center.
-  boxcenter: ['how-it-works.css', 'calc(var(--pad) + 14 * var(--tu)) clamp(18px', 'var(--pad) clamp(18px'],
+  // Phones: the title back above the video, on a white strip under the band (before AFMBP-2786).
+  strip: ['how-it-works.css', 'position: absolute; z-index: 1; right: calc(3.6cqw + 8.9 * var(--tu)); bottom: 3.6cqw; margin: 0;', 'position: static; padding: 32px 20px 20px; text-align: center; margin: 0;'],
+  // Phones: the title in the bottom-left corner.
+  leftcorner: ['how-it-works.css', 'right: calc(3.6cqw + 8.9 * var(--tu)); bottom: 3.6cqw;', 'left: 3.6cqw; bottom: 3.6cqw;'],
+  // Phones: the title raised into the video's phone.
+  high: ['how-it-works.css', 'right: calc(3.6cqw + 8.9 * var(--tu)); bottom: 3.6cqw;', 'right: calc(3.6cqw + 8.9 * var(--tu)); bottom: 16cqw;'],
+  // Phones: the title at its old phone size ("How" 28px), not sized with the square.
+  bigtitle: ['how-it-works.css', '--tu: calc(100cqw / 933.6); }', '--tu: calc(28px / 52.664); }'],
   // The logo without its alt text: the heading reads "How works".
   alt: ['index.html', 'alt="Bolt" width="554"', 'alt="" width="554"'],
   // The section over the band: the band's phone goes under it.
@@ -175,7 +186,7 @@ try {
     const shown = [...document.querySelectorAll('body > section, main > section')].filter((s) => getComputedStyle(s).display !== 'none' && s.getBoundingClientRect().height > 0);
     const i = shown.indexOf(sec);
     const h2 = sec && sec.querySelector('h2'), how = sec && sec.querySelector('.howitworks__how'), logo = sec && sec.querySelector('.howitworks__logo'), works = sec && sec.querySelector('.howitworks__works');
-    const bg = sec && sec.querySelector('.howitworks__bg'), fr = bg ? [...bg.querySelectorAll('iframe')] : [], shade = sec && sec.querySelector('.howitworks__shade');
+    const bg = sec && sec.querySelector('.howitworks__bg'), fr = bg ? [...bg.querySelectorAll('iframe')] : [], kids = bg ? [...bg.children].map((e) => e.tagName + (e.className ? '.' + String(e.className).split(' ')[0] : '')) : [];
     const cs = (e) => e && getComputedStyle(e);
     // The heading's text as a screen reader gets it: text, and each image's alt.
     const said = (e) => [...e.childNodes].map((n) => n.nodeType === 3 ? n.textContent : n.tagName === 'IMG' ? ' ' + (n.getAttribute('alt') || '') + ' ' : said(n)).join('');
@@ -185,7 +196,7 @@ try {
     return {
       vw, sy: scrollY, sec: R(sec), id: sec && sec.id, afterBand: !!band && band.nextElementSibling === sec, next: i >= 0 && shown[i + 1] ? shown[i + 1].className.split(' ')[0] : null,
       nextTop: i >= 0 && shown[i + 1] ? R(shown[i + 1]).y : null, secZ: cs(sec).zIndex, secPos: cs(sec).position, bandZ: band && cs(band).zIndex, bandPos: band && cs(band).position,
-      secOverflow: cs(sec).overflowX, bgOverflow: bg && cs(bg).overflowX,
+      secOverflow: cs(sec).overflowX, bgOverflow: bg && cs(bg).overflowX, bandB: band && R(band).b,
       label: label === h2, h2tag: h2 && h2.tagName, said: h2 && said(h2).replace(/\\s+/g, ' ').trim(), firstChild: sec && sec.firstElementChild === h2,
       h2: R(h2), h2pad: h2 && { l: parseFloat(cs(h2).paddingLeft), r: parseFloat(cs(h2).paddingRight), t: parseFloat(cs(h2).paddingTop), b: parseFloat(cs(h2).paddingBottom) }, h2pos: h2 && cs(h2).position,
       rv: h2 && h2.classList.contains('rv'), rvIn: h2 && h2.classList.contains('rv--in'), opacity: h2 && cs(h2).opacity,
@@ -194,7 +205,7 @@ try {
       logo: R(logo), logoSrc: logo && new URL(logo.currentSrc || logo.src).pathname, logoNat: logo && [logo.naturalWidth, logo.naturalHeight], logoAlt: logo && logo.getAttribute('alt'), logoFit: logo && cs(logo).objectFit,
       bg: R(bg), bgHidden: bg && bg.getAttribute('aria-hidden'), frames: fr.length, frame: R(fr[0]), src: fr[0] && fr[0].getAttribute('src'), lazy: fr[0] && fr[0].getAttribute('loading'),
       tab: fr[0] && fr[0].getAttribute('tabindex'), allow: fr[0] && fr[0].getAttribute('allow'), fpe: fr[0] && cs(fr[0]).pointerEvents, bgpe: bg && cs(bg).pointerEvents,
-      shade: R(shade), shadeBg: shade && cs(shade).backgroundColor, shadeInBg: !!shade && shade.parentElement === bg,
+      kids, over: bg ? [...sec.querySelectorAll('*')].filter((e) => !e.closest('.howitworks__bg') && !e.closest('h2') && e !== bg).map((e) => e.tagName) : [],
       past: all.filter((e) => { const b = e.getBoundingClientRect(); return b.width > 0 && (b.right > vw + 0.5 || b.left < -0.5); }).map((e) => e.className || e.tagName),
       fonts: document.fonts.check('500 20px Inter') && document.fonts.check('20px "Permanent Marker"'),
     };
@@ -271,7 +282,7 @@ try {
           `${key}: the video (16:9, ${f1(F.w)}x${f1(F.h)}) covers its box top to bottom with 1px to spare (past each side: ${[oL, oR, oT, oB].map(f1).join(', ')}) and shows ${pct(vl)}-${pct(vr)} of its width (want every word and arrow, ${pct(CALLOUTS[0])}-${pct(CALLOUTS[1])}, with ${pct(SPARE)} to spare)`);
       }
     } else ok(false, `${key}: no video frame or box`);
-    ok(M.shadeInBg && M.shade && near(M.shade.x, B.x, 0.5) && near(M.shade.y, B.y, 0.5) && near(M.shade.w, B.w, 0.5) && near(M.shade.h, B.h, 0.5) && M.shadeBg === 'rgba(0, 0, 0, 0.2)', `${key}: a 20% black shade covers the video's box (${M.shade ? `${box([M.shade.x, M.shade.y, M.shade.w, M.shade.h])}, ${M.shadeBg}` : 'none'})`);
+    ok(M.kids.length === 1 && M.kids[0] === 'IFRAME.howitworks__vidframe' && !M.over.length, `${key}: nothing over the video but the title: its box holds only the frame (${M.kids.join(', ')}; want IFRAME.howitworks__vidframe, no shade: AFMBP-2788)${M.over.length ? `; other layers ${M.over.join(', ')}` : ''}`);
 
     // Under the band; nothing past the window.
     ok(M.secPos === 'relative' && M.bandPos === 'relative' && +M.secZ < +M.bandZ, `${key}: the section (z ${M.secZ}) stays under the band (z ${M.bandZ}), whose phone hangs over it`);
@@ -292,20 +303,20 @@ try {
         ok(fig && d.every((v) => Math.abs(v) <= tolF(u)), `${key}: "${k}" ink at ${fig ? box(fig) : 'nowhere'} in Figma px (want ${box(INK[k])}, within ${f1(tolF(u))}; off ${d ? box(d) : '-'})`);
       }
     } else {
-      // The title centered above the video, the video zoomed in (a square).
-      const tu = M.howFont.fs / 52.664;
-      const wantTu = Math.min(PHONE_HOW / 52.664, (M.vw - 40) / 546);
-      ok(near(tu, wantTu, 0.002) && near(M.worksFont.fs, 76.362 * tu, 0.05), `${key}: "How" ${f1(M.howFont.fs)}px (want ${f1(52.664 * wantTu)}), "works" ${f1(M.worksFont.fs)}px (Figma's proportion)`);
-      ok(M.h2pos === 'static' && M.firstChild && near(M.h2.y, M.sec.y, 0.5) && near(M.h2.b, B.y, 0.5) && near(B.x, 0, 0.5) && near(B.w, M.vw, 0.5) && near(B.h, B.w, 0.6) && near(M.sec.b, B.b, 0.5),
-        `${key}: the title (${M.h2pos}) stands above the video (title ends ${f1(M.h2.b - M.sec.y)}, video ${box([B.x, B.y - M.sec.y, B.w, B.h])}, section ${f1(M.sec.h)} tall; want a square the page's width, right under the title)`);
+      // AFMBP-2786: the section is the square video right under the band; the title over it, bottom-right.
+      const S = B.w, tu = M.howFont.fs / 52.664, wantTu = S / 933.6;
+      ok(near(tu, wantTu, 0.002) && near(M.worksFont.fs, 76.362 * tu, 0.05), `${key}: "How" ${f1(M.howFont.fs)}px (want ${f1(52.664 * wantTu)}: 1 Figma px = the square / 933.6), "works" ${f1(M.worksFont.fs)}px (Figma's proportion)`);
+      ok(M.h2pos === 'absolute' && near(B.x, 0, 0.5) && near(B.w, M.vw, 0.5) && near(B.h, B.w, 0.6) && near(B.y, M.sec.y, 0.5) && near(M.sec.b, B.b, 0.5) && near(M.bandB, M.sec.y, 0.5),
+        `${key}: the section is the square video (${box([B.x, B.y - M.sec.y, B.w, B.h])}, section ${f1(M.sec.h)} tall), right under the band (the band ends at ${f1(M.bandB)}, the section starts at ${f1(M.sec.y)}): no strip; the title ${M.h2pos} over it`);
       ok(M.bgOverflow === 'hidden', `${key}: the video's box crops the video (overflow ${M.bgOverflow})`);
-      const cx = M.how.x, cy = M.h2.y + M.h2pad.t;   // Figma's title box starts where "How" does
-      ok(near(M.h2.b - cy - M.h2pad.b, TITLE.h * tu, 0.6), `${key}: the title's line is the logo's height (${f1(M.h2.b - cy - M.h2pad.b)}, want ${f1(TITLE.h * tu)})`);
-      const ink = await inkOf({ x: 0, y: Math.ceil(M.h2.y) + 1, width: M.vw, height: Math.floor(M.h2.b) - Math.ceil(M.h2.y) - 2 });
+      const cx = M.how.x, cy = M.h2.y;   // Figma's title box starts where "How" does; the heading's box is the logo's
+      ok(near(M.h2.h, TITLE.h * tu, 0.6), `${key}: the title's line is the logo's height (${f1(M.h2.h)}, want ${f1(TITLE.h * tu)})`);
+      const ink = await inkOf(clipAround(M.h2));
       const xs = Object.values(ink).filter(Boolean);
-      const L = Math.min(...xs.map((q) => q[0])), R = Math.max(...xs.map((q) => q[2]));
-      ok(xs.length === 3 && L >= M.h2pad.l - 0.5 && R <= M.vw - M.h2pad.l + 0.5, `${key}: the title's ink runs ${f1(L)}-${f1(R)}, inside the page's side padding (${f1(M.h2pad.l)}-${f1(M.vw - M.h2pad.l)})`);
-      ok(near((L + R) / 2, M.vw / 2, 1.5), `${key}: the title's ink is centered on the page (its middle at ${f1((L + R) / 2)}, the page's at ${f1(M.vw / 2)}, within 1.5px)`);
+      const L = Math.min(...xs.map((q) => q[0])), R = Math.max(...xs.map((q) => q[2])), T = Math.min(...xs.map((q) => q[1])), Bo = Math.max(...xs.map((q) => q[3]));
+      ok(xs.length === 3 && near(B.r - R, 0.036 * S, 1.5) && near(B.b - Bo, 0.036 * S, 1.5), `${key}: the title's letters sit in the square's bottom-right corner, ${f1(B.r - R)}px in from its right and ${f1(B.b - Bo)}px from its bottom (want 3.6% of the square: ${f1(0.036 * S)})`);
+      const low = sky(L - B.x, R - B.x, S), top = T - B.y;
+      ok(xs.length === 3 && top - low >= 0.02 * S, `${key}: the title's top (${pct(top / S)} of the square) is below everything the video draws over it over its whole loop (lowest ${pct(low / S)}, the phone's tip): ${f1(top - low)}px clear, want at least ${f1(0.02 * S)} (2% of the square)`);
       for (const k of Object.keys(INK)) {
         const q = ink[k], fig = q && [(q[0] - cx) / tu + TITLE.x, (q[1] - cy) / tu + TITLE.y, (q[2] - cx) / tu + TITLE.x, (q[3] - cy) / tu + TITLE.y], d = fig && fig.map((v, j) => v - INK[k][j]);
         ok(fig && d.every((v) => Math.abs(v) <= tolF(tu)), `${key}: "${k}" ink placed as in Figma's title: ${fig ? box(fig) : 'nowhere'} (want ${box(INK[k])}, within ${f1(tolF(tu))}; off ${d ? box(d) : '-'})`);

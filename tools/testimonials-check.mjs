@@ -13,8 +13,8 @@
 //     events), lazy, the band's only video; its box is the band's box: the cards with the same space above
 //     and below them (the owner, AFMBP-2765: a bottom margin, the cards centered top to bottom), and the
 //     16:9 frame covers it, centered on it (on the cards' middle too), at least 1px past each edge, and on
-//     phones (up to 630px) it's zoomed in 500% (the owner, AFMBP-2770): 5x the size that covers the band, still
-//     centered (1x on computers and tablets); the band's
+//     phones (up to 630px) it's zoomed in (the owner, AFMBP-2770), 250% since AFMBP-2787 (500% before): 2.5x the
+//     size that covers the band, still centered (1x on computers and tablets); the band's
 //     white (AFMBP-2754) under it until it plays; it lies under the hero and the cards over it (the band is
 //     no layer of its own), and on a computer, where the phone hangs into the band, the phone draws over
 //     the video (the video's box painted a test colour around the phone's lowest pixel);
@@ -87,7 +87,7 @@
 //      phoneplace | phoneig | phonebreak | period | noperiod | oldgap | edge | logobox | oldgrows |
 //      growmarker | oldpro | promarker | oldsierra | oldeasy | oldbiz | conmarker | noclip | overphone |
 //      bandz | novideo | oldvideo | snippet | unmuted | eager | nobottom | thinbottom | videotop |
-//      videoexact | nozoom | zoomall | zoom4 | zoomcorner | oldfigure | titlesize | notitle | titleupper |
+//      videoexact | nozoom | zoomall | zoom5 | zoomcorner | oldfigure | titlesize | notitle | titleupper |
 //      titlefont | titleedge | titlehigh | titleroom | titleblack | lowpros |
 //      titlegap | oldrelax | seamjump | hoverall | noswipe | nowheel | inertcopy | norestart | noscroll |
 //      trustnovideo | trustflow | trustunmuted | trusteager | trustphoto | trusttop | trustover | trustexact
@@ -165,13 +165,13 @@ const MUTATE = {
   // The video's frame exactly the band's size, not 1px past each edge (iPhone Safari's white hairline, AFMBP-2758).
   videoexact: ['testimonials.css', '  min-width: calc(100% + 2px); min-height: calc(100% + 2px);', '  min-width: 100%; min-height: 100%;'],
   // Phones without the zoom (before the owner's AFMBP-2770): the video at the size that covers the band.
-  nozoom: ['testimonials.css', '  .testimonials__vidframe { transform: translate(-50%, -50%) scale(5); }\n', ''],
+  nozoom: ['testimonials.css', '  .testimonials__vidframe { transform: translate(-50%, -50%) scale(2.5); }\n', ''],
   // The zoom on every screen, computers too.
   zoomall: ['testimonials.css', '@media (max-width: 630px) {\n  .testimonials__vidframe { transform:', '@media (max-width: 100000px) {\n  .testimonials__vidframe { transform:'],
-  // 400%, not 500%.
-  zoom4: ['testimonials.css', 'transform: translate(-50%, -50%) scale(5); }', 'transform: translate(-50%, -50%) scale(4); }'],
+  // Back at 500% (AFMBP-2770's zoom, before the owner's AFMBP-2787 zoomed out 50%).
+  zoom5: ['testimonials.css', 'transform: translate(-50%, -50%) scale(2.5); }', 'transform: translate(-50%, -50%) scale(5); }'],
   // Zoomed around the frame's top left corner, not the band's middle.
-  zoomcorner: ['testimonials.css', 'transform: translate(-50%, -50%) scale(5); }', 'transform: translate(-50%, -50%) scale(5); transform-origin: 0 0; }'],
+  zoomcorner: ['testimonials.css', 'transform: translate(-50%, -50%) scale(2.5); }', 'transform: translate(-50%, -50%) scale(2.5); transform-origin: 0 0; }'],
   // The trust section without its video (the photo gone, AFMBP-2758): white only.
   trustnovideo: ['index.html', '<iframe class="trust__vidframe" tabindex="-1" title="" allow="autoplay; fullscreen" loading="lazy" src="https://streamable.com/e/s8ny9j?autoplay=1&amp;muted=1&amp;nocontrols=1"></iframe>', ''],
   // The trust video in the section's flow, the owner's "do not change the height of the band" broken.
@@ -545,11 +545,12 @@ try {
       ok(near(vd.f.w / vd.f.h, 16 / 9, 0.01) && vd.f.x <= vd.band.x - 0.75 && vd.f.x + vd.f.w >= vd.band.x + vd.band.w + 0.75 && vd.f.y <= vd.band.y - 0.75 && vd.f.y + vd.f.h >= vd.band.y + vd.band.h + 0.75
         && near(vd.f.x + vd.f.w / 2, vd.band.x + vd.band.w / 2, 0.5) && near(vd.f.y + vd.f.h / 2, mid, 0.5) && near(cmid, mid, 0.5),
         `${key}: the 16:9 video (${f1(vd.f.w)}x${f1(vd.f.h)}) covers the band (${f1(vd.band.w)}x${f1(vd.band.h)}), at least 1px past each edge, its middle at y ${f1(vd.f.y + vd.f.h / 2)} on the band's ${f1(mid)} and the cards' ${f1(cmid)}: ${f1(vd.band.y - vd.f.y)}px cropped above the band, ${f1(vd.f.y + vd.f.h - vd.band.y - vd.band.h)}px below, ${f1(vd.band.x - vd.f.x)}px at each side`);
-      // AFMBP-2770 (owner): on phones (up to 630px) zoomed in 500%: 5x the 16:9 frame that covers the band (at least
-      // the band's size + 2px each way), around the band's middle (above); 1x on computers and tablets.
-      const zoom = W <= 630 ? 5 : 1, coverW = Math.max(vd.band.w + 2, (vd.band.h + 2) * 16 / 9);
+      // AFMBP-2770 (owner): on phones (up to 630px) zoomed in, 250% since AFMBP-2787 (500% before): 2.5x the 16:9
+      // frame that covers the band (at least the band's size + 2px each way), around the band's middle (above); 1x on
+      // computers and tablets.
+      const zoom = W <= 630 ? 2.5 : 1, coverW = Math.max(vd.band.w + 2, (vd.band.h + 2) * 16 / 9);
       ok(near(vd.f.w, zoom * coverW, 1) && near(vd.f.h, zoom * coverW * 9 / 16, 1),
-        `${key}: the video drawn ${(vd.f.w / coverW).toFixed(2)}x the size that covers the band (${f1(vd.f.w)}x${f1(vd.f.h)}; covering it: ${f1(coverW)}x${f1(coverW * 9 / 16)}), want ${zoom}x (AFMBP-2770: 500% on phones, up to 630px)`);
+        `${key}: the video drawn ${(vd.f.w / coverW).toFixed(2)}x the size that covers the band (${f1(vd.f.w)}x${f1(vd.f.h)}; covering it: ${f1(coverW)}x${f1(coverW * 9 / 16)}), want ${zoom}x (AFMBP-2787: 250% on phones, up to 630px)`);
     }
     // The trust cards (AFMBP-2748). They slide in as they reach the screen (reveal.js): the row from offsets, the
     // text's place within its own card (which moves with it).
