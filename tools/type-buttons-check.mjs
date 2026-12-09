@@ -38,7 +38,7 @@ const MUTATE = {
   // The bigger label widens the buttons (the minimum width still in the larger em).
   widened: ['styles.css', 'min-width:calc(12.4em / 1.15 + 44px)', 'min-width:calc(12.4em + 44px)'],
   // The band subtitle back at its old size.
-  bandsub: ['styles.css', 'font-size:clamp(16px,1.1vw,20px);line-height:1.4;max-width:660px', 'font-size:clamp(16px,1.35vw,25px);line-height:1.4;max-width:660px'],
+  bandsub: ['styles.css', 'font-size:clamp(17px,1.35vw,25px);line-height:1.4;max-width:660px', 'font-size:clamp(16px,1.1vw,20px);line-height:1.4;max-width:660px'],
   // The pricing line back in gray.
   graysub: ['styles.css', '  color: var(--navy); /* "Our pros say', '  color: var(--gray); /* "Our pros say'],
   // The floating button no longer hides at the pricing section (before AFMBP-2348).
