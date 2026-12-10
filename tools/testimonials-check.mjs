@@ -229,7 +229,8 @@ const MUTATE = {
   // AFMBP-2806: phones: the title back at its small one-line type.
   smalltitle: ['testimonials.css', '  .testimonials__title { height: auto; padding-top: 0; font-size: 28px; line-height: 1.15; letter-spacing: -0.5px; white-space: normal; }\n  .testimonials__title .marker { display: block; font-size: 40.6px; line-height: 1; letter-spacing: -0.5px; }\n', ''],
   // AFMBP-2806: phones: the band back at 11px under the hero.
-  tightband: ['testimonials.css', '--pt: calc(32px + var(--tr)); --tw3:', '--pt: calc(11px + var(--tr)); --tw3:'],
+  // (the whole-pixel declaration, round(), which Chrome takes; the plain one before it is the fallback)
+  tightband: ['testimonials.css', '    .testimonials { --pt: round(calc(32px + var(--tr)), 1px); }', '    .testimonials { --pt: round(calc(11px + var(--tr)), 1px); }'],
   // AFMBP-2803: on tablets and phones the title back at the cards' edge (11px), not under the nav logo's 'b'.
   titlecards: ['testimonials.css', '@media (max-width: 768px) {\n  .testimonials { --tx: calc(var(--pad) + 36px * 23 / 357); }\n}', '@media (max-width: 768px) {\n  .testimonials { --tx: var(--inset); }\n}'],
   // The line centered in Figma's 41 box (the first build): its ink 8.5 Figma px above Figma's.
@@ -525,7 +526,7 @@ try {
     // the band starts 32px under the hero (was 11px).
     const tu = cw / 811.79, phone = W <= 630, tr = phone ? 105 + 47 * tu : 88 * tu;
     const spaceAbove = c0.y - g.band.y, spaceBelow = g.band.y + g.band.h - (c0.y + c0.h), wantPad = desk ? 142 : Math.round((phone ? 32 : 11) + tr);
-    ok(near(spaceAbove, wantPad, 0.5) && near(spaceBelow, wantPad, 0.5), `${key}: ${f1(spaceAbove)}px of band above the cards and ${f1(spaceBelow)}px under them, want ${wantPad} both (centered top to bottom, AFMBP-2765${desk ? '' : "; 11 + the title's room, AFMBP-2774"})`);
+    ok(near(spaceAbove, wantPad, 0.5) && near(spaceBelow, wantPad, 0.5), `${key}: ${f1(spaceAbove)}px of band above the cards and ${f1(spaceBelow)}px under them, want ${wantPad} both (centered top to bottom, AFMBP-2765${desk ? '' : `; ${phone ? '32 (AFMBP-2806)' : '11'} + the title's room, AFMBP-2774`})`);
     const want = Math.min(57, Math.max(48, 0.0297 * W)), bandEnd = g.band.y + g.band.h;
     ok(near(g.headTop - bandEnd, want, 1.5), `${key}: trust heading ${f1(g.headTop - bandEnd)}px under the band, want ${f1(want)}`);
     // ---- the band's title (AFMBP-2774, Figma 3057:1015) and the trust heading's "Pros" (AFMBP-2775)
