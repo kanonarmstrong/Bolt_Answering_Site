@@ -50,6 +50,12 @@
 //     a computer it sits in the band's top space beside the phone; on tablets and phones the band's top and
 //     bottom space each grow by its room (41 + 47), the cards stay centered, and the phone's lowest pixel is
 //     18-26px above the title (Figma's 22) instead of the cards;
+//   - the title's legibility protector (the owner, AFMBP-2789): in the video's layer (under the hero, the title and the
+//     cards), a white 0.6 rounded rectangle blurred whole (820x84 Figma px from 23 left of the title's box and 13 above
+//     it, corners 26, blur 7), so its white fades out on all four sides: its solid part (14 inside its edge) covers the
+//     title's ink with a margin, white 0.6 under every letter; from there out never rising and with no step, gone 28
+//     Figma px out, before the cards; rounded corners; the navy letters and the black marker words 7:1 over the wave's
+//     darkest pixel; not showing on the band's white;
 //   - the trust cards (the owner, AFMBP-2748, AFMBP-2753 and AFMBP-2755): titles "For growth", "For busy
 //     pros" and "For contractors" ("growth", "pros" and "contractors" in Permanent Marker, loaded),
 //     the Sierra card's and the third card's text word for word; each card's text starts 24px under its
@@ -88,7 +94,8 @@
 //      growmarker | oldpro | promarker | oldsierra | oldeasy | oldbiz | conmarker | noclip | overphone |
 //      bandz | novideo | oldvideo | snippet | unmuted | eager | nobottom | thinbottom | videotop |
 //      videoexact | nozoom | zoomall | zoom5 | zoomcorner | oldfigure | titlesize | notitle | titleupper |
-//      titlefont | titleedge | titlehigh | titleroom | titleblack | lowpros |
+//      titlefont | titleedge | titlehigh | titleroom | titleblack | lowpros | noguard | hardedge | thinfade |
+//      faint | heavy | short | squared | widefade | graywhite |
 //      titlegap | oldrelax | seamjump | hoverall | noswipe | nowheel | inertcopy | norestart | noscroll |
 //      trustnovideo | trustflow | trustunmuted | trusteager | trustphoto | trusttop | trustover | trustexact
 //      — negative controls on the SERVED copy; each must FAIL.
@@ -221,6 +228,24 @@ const MUTATE = {
   titleroom: ['testimonials.css', '    .testimonials { --pt: round(calc(11px + var(--tr)), 1px); }', '    .testimonials { --pt: 11px; }'],
   // "in your area" in the title's navy, not Figma's black.
   titleblack: ['testimonials.css', 'text-transform: none; color: #000; }', 'text-transform: none; color: var(--navy); }'],
+  // AFMBP-2789: no legibility protector behind the title.
+  noguard: ['testimonials.css', '.testimonials__bg::after {', '.testimonials__bg::nothing {'],
+  // The protector not blurred: a hard-edged box.
+  hardedge: ['testimonials.css', '  filter: blur(calc(7 * var(--tu)));\n', ''],
+  // Barely blurred: a near-hard edge (a fall of ~5 Figma px).
+  thinfade: ['testimonials.css', 'filter: blur(calc(7 * var(--tu)));', 'filter: blur(calc(2 * var(--tu)));'],
+  // Too faint to protect: white 0.45 (the letters under 7:1 over the wave's darkest pixel).
+  faint: ['testimonials.css', '  background: rgba(255, 255, 255, 0.6);\n  filter: blur', '  background: rgba(255, 255, 255, 0.45);\n  filter: blur'],
+  // Too strong: white 0.8, a box you see (the owner: not too visible).
+  heavy: ['testimonials.css', '  background: rgba(255, 255, 255, 0.6);\n  filter: blur', '  background: rgba(255, 255, 255, 0.8);\n  filter: blur'],
+  // Too short: the descenders and the marker words' bottoms past its solid part.
+  short: ['testimonials.css', 'width: calc(820 * var(--tu)); height: calc(84 * var(--tu));', 'width: calc(820 * var(--tu)); height: calc(68 * var(--tu));'],
+  // Square corners.
+  squared: ['testimonials.css', '  border-radius: calc(26 * var(--tu));\n  background: rgba(255, 255, 255, 0.6);', '  border-radius: 0;\n  background: rgba(255, 255, 255, 0.6);'],
+  // A fade twice as wide: still there 28 Figma px out, into the cards.
+  widefade: ['testimonials.css', 'filter: blur(calc(7 * var(--tu)));', 'filter: blur(calc(15 * var(--tu)));'],
+  // A grayish white: it shows on the band's white.
+  graywhite: ['testimonials.css', '  background: rgba(255, 255, 255, 0.6);\n  filter: blur', '  background: rgba(244, 244, 248, 0.6);\n  filter: blur'],
   // The trust heading's "pros" lowercase again (the owner capitalized it, AFMBP-2775).
   lowpros: ['index.html', '<span class="th-word">Pros trust Bolt</span>', '<span class="th-word">pros trust Bolt</span>'],
   // The cards under the hero: the phone's shadow over them.
@@ -516,13 +541,100 @@ try {
       await ev(`scrollTo(0, ${Math.max(0, Math.floor(bt.box.y - 120))})`); await frames(); await sleep(120);
       const ik = await view();
       const ix0 = Math.max(0, Math.floor(c0.x - 12)), ix1 = Math.min(W, Math.ceil(c0.x + 800 * tu)), iy0 = Math.floor(bt.box.y - 30 * tu), iy1 = Math.floor(c0.y - 2);
-      let ink = null;
-      for (let y = Math.max(iy0, ik.sy); y < Math.min(iy1, ik.sy + ik.h); y++) for (let x = ix0; x < ix1; x++) { const [r, gg, b] = ik.doc(x, y); if (765 - r - gg - b >= 200) ink = ink ? [Math.min(ink[0], x), Math.min(ink[1], y), Math.max(ink[2], x), Math.max(ink[3], y)] : [x, y, x, y]; }
+      let ink = null; const inkPx = [];
+      for (let y = Math.max(iy0, ik.sy); y < Math.min(iy1, ik.sy + ik.h); y++) for (let x = ix0; x < ix1; x++) { const [r, gg, b] = ik.doc(x, y); if (765 - r - gg - b >= 200) { inkPx.push([x, y]); ink = ink ? [Math.min(ink[0], x), Math.min(ink[1], y), Math.max(ink[2], x), Math.max(ink[3], y)] : [x, y, x, y]; } }
       await ev(`document.getElementById('__ink').remove()`);
       const FIG_INK = [1, -81, 773, -37], fu = ink && [(ink[0] - c0.x) / tu, (ink[1] - c0.y) / tu, (ink[2] - c0.x) / tu, (ink[3] - c0.y) / tu], tol = Math.max(2.5, 1.6 / tu), tolR = Math.max(5, 2 / tu);
       ok(fu && near(fu[0], FIG_INK[0], tol) && near(fu[1], FIG_INK[1], tol) && near(fu[2], FIG_INK[2], tolR) && near(fu[3], FIG_INK[3], tol),
         `${key}: the title's ink at [${fu ? fu.map(f1).join(', ') : 'none'}] Figma px from the first card's top left, want Figma's [${FIG_INK.join(', ')}] within ${f1(tol)} (right edge ${f1(tolR)})`);
-      bt.ink = ink;
+      bt.ink = ink; bt.inkPx = inkPx;
+    }
+    // ---- the title's legibility protector (AFMBP-2789, the owner): a see-through white rounded rectangle in the video's
+    // layer, on the title's place, so the wave of pixels never runs through its letters at full strength: one shape,
+    // blurred whole, so its white fades out on all four sides with no line where the fade starts. Its solid part (14 Figma
+    // px inside its edge) covers the title's ink with a margin; it's gone 14 outside its edge, before the cards; white
+    // 0.6, which keeps the navy letters (and the marker words' black) 7:1 over the wave's darkest pixel; it never shows
+    // on white; the hero (its phone and the phone's shadow), the title and the cards draw over it.
+    if (bt.ink) {
+      const pr = await ev(`(() => {
+        const { sec } = __t, bg = sec.querySelector('.testimonials__bg'), ti = sec.querySelector('.testimonials__title');
+        if (!bg || !ti) return null;
+        const ps = getComputedStyle(bg, '::after'), b = bg.getBoundingClientRect();
+        return { content: ps.content, pos: ps.position, pe: ps.pointerEvents, color: ps.backgroundColor, filter: ps.filter, shadow: ps.boxShadow,
+          radii: [ps.borderTopLeftRadius, ps.borderTopRightRadius, ps.borderBottomRightRadius, ps.borderBottomLeftRadius].map(parseFloat),
+          x: b.left + parseFloat(ps.left), y: b.top + scrollY + parseFloat(ps.top), w: parseFloat(ps.width), h: parseFloat(ps.height), bandY: b.top + scrollY,
+          zBg: getComputedStyle(bg).zIndex, zTitle: getComputedStyle(ti).zIndex, zHero: getComputedStyle(document.querySelector('.hero')).zIndex };
+      })()`);
+      const bl = pr && /^blur\(([\d.]+)px\)$/.exec(pr.filter);
+      ok(pr && pr.content === '""' && pr.pos === 'absolute' && pr.pe === 'none' && pr.color === 'rgba(255, 255, 255, 0.6)' && bl && near(+bl[1], 7 * tu, 0.05) && pr.shadow === 'none' && pr.radii.length === 4 && pr.radii.every((r) => near(r, 26 * tu, 0.05)),
+        `${key}: the title's protector ${JSON.stringify(pr && { content: pr.content, pos: pr.pos, pe: pr.pe, color: pr.color, filter: pr.filter, shadow: pr.shadow, radii: pr.radii.map(f1) })}, want white 0.6 with corners of ${f1(26 * tu)}px, blurred ${f1(7 * tu)}px (26 and 7 Figma px), one shape (no shadow), no taps (AFMBP-2789)`);
+      if (pr && pr.w > 0) {
+        const ink = bt.ink, A = 153; // white 0.6 over black
+        const co = { x: pr.x + 14 * tu, y: pr.y + 14 * tu, w: pr.w - 28 * tu, h: pr.h - 28 * tu }; // its solid part, 14 inside its edge
+        ok(near(pr.x, bt.box.x - 23 * tu, 0.5) && near(pr.y, bt.box.y - 13 * tu, 0.5) && near(pr.w, 820 * tu, 0.5) && near(pr.h, 84 * tu, 0.5)
+          && co.x <= ink[0] - 5 * tu && co.x + co.w >= ink[2] + 1 + 5 * tu && co.y <= ink[1] - 3 * tu && co.y + co.h >= ink[3] + 1 + 3 * tu,
+          `${key}: the protector drawn at (${f1(pr.x)}, ${f1(pr.y)}), ${f1(pr.w)}x${f1(pr.h)}; its solid part past the title's ink (x ${ink[0]}-${ink[2]}, y ${ink[1]}-${ink[3]}) by ${f1((ink[0] - co.x) / tu)} / ${f1((co.x + co.w - ink[2] - 1) / tu)} Figma px left / right, ${f1((ink[1] - co.y) / tu)} / ${f1((co.y + co.h - ink[3] - 1) / tu)} above / under; want it drawn 820x84 Figma px from 23 left of the title's box and 13 above it, its solid part (14 inside) at least 5 past the ink each side and 3 above and under`);
+        ok(pr.zBg === '1' && +pr.zHero > +pr.zBg && +pr.zTitle > +pr.zHero && +pg.zRow > +pr.zHero,
+          `${key}: the protector lies in the video's layer (z ${pr.zBg}): under the hero (z ${pr.zHero}: the phone and its shadow draw over it), the title (z ${pr.zTitle}) and the cards (z ${pg.zRow})`);
+        // Drawn alone (the video, the title, the cards, the header and the hero phone hidden) over a paint of the video's box.
+        const paint = async (fill) => {
+          await ev(`(() => { const s = document.getElementById('__prot') || document.head.appendChild(Object.assign(document.createElement('style'), { id: '__prot' }));
+            s.textContent = '.testimonials__vidframe, .testimonials__title, .testimonials__row, header, .floating-cta, .hero__media img, .heroPhone { visibility: hidden !important; } .testimonials__bg { background: ${fill} !important; }'; })()`);
+          await ev(`scrollTo(0, ${Math.max(0, Math.floor(pr.y - 40))})`); await frames(); await sleep(120);
+          return view();
+        };
+        const inBand = (y, k) => y >= pr.bandY && y < c0.y && y >= k.sy && y < k.sy + k.h;
+        // Over black: white 0.6 (153, within 3) under every pixel of the title's letters: the wave behind them at 40%.
+        const k = await paint('#000');
+        let off = 0, n = 0, lo = 255, hi = 0;
+        for (const [x, y] of bt.inkPx) { if (!inBand(y, k)) continue; const p = k.doc(x, y); n++; lo = Math.min(lo, ...p); hi = Math.max(hi, ...p); if (p.some((c) => Math.abs(c - A) > 3)) off++; }
+        ok(n > 0 && off === 0, `${key}: over black the protector is ${lo}-${hi} under the title's letters (${off} of ${n} of their pixels off), want ${A} (white 0.6) under every one`);
+        // From the solid part's edges outwards, through its middle: the white fades out on all four sides, never rising and
+        // with no step (at most 1.6x the steepest step of a 7 Figma px blur: no line where the fade starts), from full
+        // (95%) at the edge to nothing (at most 5 of 255) 28 Figma px out, its 90%-to-10% fall 8-28 Figma px wide;
+        // inside the band, before the cards (the page's edge and the band's top may cut it: the hero's white lies past the top).
+        const steep = A * 0.3989 / (7 * tu), maxStep = 1.6 * steep + 4, L = 28 * tu + 2;
+        const xm = Math.round(co.x + co.w / 2), ym = Math.round(co.y + co.h / 2);
+        const sides = [['left', Math.ceil(co.x), ym, -1, 0], ['right', Math.floor(co.x + co.w) - 1, ym, 1, 0], ['above', xm, Math.ceil(co.y), 0, -1], ['under', xm, Math.floor(co.y + co.h) - 1, 0, 1]];
+        const prof = sides.map(([side, sx, sy, dx, dy]) => {
+          const vals = []; let cut = '';
+          for (let i = 0; ; i++) {
+            const x = sx + dx * i, y = sy + dy * i;
+            if (x < 0 || x >= W) { cut = 'the page edge'; break; }
+            if (y < pr.bandY) { cut = "the band's top"; break; }
+            if (y >= c0.y) { cut = 'the cards'; break; }
+            if (y < k.sy || y >= k.sy + k.h) { cut = 'the screen'; break; }
+            vals.push(k.doc(x, y)[0]); if (i - 1 >= L) break;
+          }
+          let rise = 0, drop = 0; for (let i = 1; i < vals.length; i++) { rise = Math.max(rise, vals[i] - vals[i - 1]); drop = Math.max(drop, vals[i - 1] - vals[i]); }
+          const at90 = vals.findIndex((v) => v <= 0.9 * A), at10 = vals.findIndex((v) => v <= 0.1 * A), width = at90 >= 0 && at10 >= 0 ? (at10 - at90) / tu : null;
+          const reached = vals.length - 2 >= L, endV = vals[vals.length - 1];
+          const good = vals.length > 1 && vals[0] >= 0.95 * A && rise <= 2 && drop <= maxStep && (width === null || (width >= 8 && width <= 28))
+            && (reached ? endV <= 5 : cut === 'the cards' ? endV <= 5 : cut === 'the page edge' || cut === "the band's top");
+          return { side, good, first: vals[0], rise, drop: Math.round(drop), width: width === null ? null : f1(width), end: endV, out: f1((vals.length - 2) / tu), cut: reached ? '' : cut };
+        });
+        ok(prof.every((q) => q.good), `${key}: the protector's fade, solid part outwards, ${prof.map((q) => `${q.side} ${q.first}→${q.end} over ${q.out} Figma px${q.cut ? ` (to ${q.cut})` : ''}, steepest step ${q.drop}, rising ${q.rise}, 90-10% ${q.width ?? '-'}${q.good ? '' : ' ✗'}`).join('; ')}; want from at least ${Math.ceil(0.95 * A)} to at most 5 by 28 Figma px out (or the page edge or the band's top), never rising, no step over ${Math.round(maxStep)}, the fall 8-28 Figma px`);
+        // Rounded: diagonally 14 Figma px out from each corner of the solid part the white is under 15% (a square corner keeps ~25%).
+        const cv = [[co.x, co.y, -1, -1], [co.x + co.w, co.y, 1, -1], [co.x + co.w, co.y + co.h, 1, 1], [co.x, co.y + co.h, -1, 1]]
+          .map(([cx, cy, sx, sy]) => { const x = Math.round(cx + sx * 14 * tu), y = Math.round(cy + sy * 14 * tu); return x >= 0 && x < W && inBand(y, k) ? k.doc(x, y)[0] : null; });
+        ok(cv.some((c) => c !== null) && cv.every((c) => c === null || c <= 0.15 * A),
+          `${key}: diagonally 14 Figma px out from the solid part's corners the white is ${cv.map((c) => c === null ? 'off the band' : c).join(' / ')} of 255, want under ${Math.round(0.15 * A)} (rounded; a square corner keeps ~${Math.round(0.25 * A)})`);
+        // Legibility: over the wave's darkest pixel behind the title (rgb(35, 33, 48), the darkest seen in the video) the
+        // protector's white leaves the title's navy and the marker words' black at least 7:1 (WCAG's top grade).
+        const dk = await paint('rgb(35, 33, 48)'), pc = dk.doc(xm, ym);
+        const lum = (c) => { const l = c.map((v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * l[0] + 0.7152 * l[1] + 0.0722 * l[2]; };
+        const cr = (a, b) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
+        const cNavy = cr(pc, [24, 10, 83]), cBlack = cr(pc, [0, 0, 0]);
+        ok(cNavy >= 7 && cBlack >= 7, `${key}: over the wave's darkest pixel (35, 33, 48) the protector makes it rgb(${pc.join(', ')}): the title's navy at ${cNavy.toFixed(2)}:1, the marker words' black at ${cBlack.toFixed(2)}:1, want at least 7:1`);
+        // On the band's white (the video not playing yet) it doesn't show: white over white.
+        const wv = await paint('transparent');
+        let notWhite = 0, m = 0;
+        for (let y = Math.floor(co.y - 30 * tu); y < Math.ceil(co.y + co.h + 30 * tu); y++) for (let x = Math.max(0, Math.floor(co.x - 30 * tu)); x < Math.min(W, Math.ceil(co.x + co.w + 30 * tu)); x++) {
+          if (!inBand(y, wv)) continue; m++; if (wv.doc(x, y).some((c) => c < 254)) notWhite++;
+        }
+        ok(m > 0 && notWhite === 0, `${key}: on the band's white (no video) the protector doesn't show: ${notWhite} of ${m} pixels around the title not white`);
+        await ev(`document.getElementById('__prot').remove()`); await frames();
+      }
     }
     // ---- the band's background video (AFMBP-2756): Streamable wt9pys, cropped to the band, whose height doesn't change
     const vd = await ev(`(() => {

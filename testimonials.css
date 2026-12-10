@@ -78,6 +78,24 @@
 @media (max-width: 630px) {
   .testimonials__vidframe { transform: translate(-50%, -50%) scale(2.5); }
 }
+/* AFMBP-2789 (owner): the title's "legibility protector", so the video's wave of pixels never runs through its
+   letters at full strength: a see-through white (0.6) rounded rectangle over the video, under the title's letters,
+   its edges blurred so its white fades out on all four sides into the band's white. In the title's units
+   (var(--tu)): drawn 820x84 from 23 left of the title's box and 13 above it, corners 26, blurred 7 (one shape,
+   blurred whole: no line where the fade starts); so it's full white 14 inside its edge, over a solid part that
+   covers all of the title's ink (Figma's: x 1 to 773, y 7 to 51 of the title's box, the marker words and the
+   tail of the y in "saying" too) with a margin (10 each side, 6 above and under), and gone 14 outside its edge,
+   just above the cards. It sits on the title's place, scaling with it, but in the video's layer (z 1): over the
+   video, under the hero (the phone that hangs into the band on a computer, and its shadow, draw over it) and
+   under the title and the cards (z 3). Over the band's white, before the video plays, it doesn't show. */
+.testimonials__bg::after {
+  content: ""; position: absolute; pointer-events: none;
+  left: calc(var(--inset) - 23 * var(--tu)); top: calc(var(--pt) - var(--tr) - 13 * var(--tu));
+  width: calc(820 * var(--tu)); height: calc(84 * var(--tu));
+  border-radius: calc(26 * var(--tu));
+  background: rgba(255, 255, 255, 0.6);
+  filter: blur(calc(7 * var(--tu)));
+}
 /* The cards stack over the hero (z 3 > 2): the hero phone's shadow passes under them. */
 .testimonials__row { position: relative; z-index: 3; }
 /* AFMBP-2774 (owner, Figma 3057:1015): the band's title, "What Pros IN YOUR AREA are saying...". Figma draws it
