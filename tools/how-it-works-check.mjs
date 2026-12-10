@@ -80,6 +80,8 @@ const MUTATE = {
   titletop: ['how-it-works.css', '.howitworks__title { position: absolute; left: calc(102 * var(--u)); bottom: calc(142.53 * var(--u)); padding: 0; text-align: left; }', '.howitworks__title { padding-top: 48px; }'],
   // The title moved right onto the phone on computers.
   titleright: ['how-it-works.css', 'left: calc(102 * var(--u)); bottom: calc(142.53 * var(--u));', 'left: calc(560 * var(--u)); bottom: calc(142.53 * var(--u));'],
+  // AFMBP-2808: computers: the animation back at full size.
+  fullsize: ['how-it-works.css', ' transform: scale(0.8); transform-origin: 50% 50%; }', ' }'],
   // AFMBP-2801: phones: the arrows back at full length.
   arrowfull: ['spin-phone.js', 'const ARROW_COMPACT = 0.5', 'const ARROW_COMPACT = 1'],
   // AFMBP-2802: the title's protector see-through again (white 0.6).
@@ -156,6 +158,21 @@ function decodePng(buf) {
     }
   }
   return { w, h, at: (x, y) => { const o = (y * w + x) * bpp; return [px[o], px[o + 1], px[o + 2]]; } };
+}
+// AFMBP-2808: on computers the stage is drawn at 80% around its center (a CSS transform): its box on the page (the
+// visual one, getBoundingClientRect) is 80% of its layout box, with the same center.
+const layoutBox = (v, k) => { const w = v.w / k, h = v.h / k, cx = v.x + v.w / 2, cy = v.y + v.h / 2; return { x: cx - w / 2, y: cy - h / 2, w, h, r: cx + w / 2, b: cy + h / 2 }; };
+// A reference frame drawn at k around its center on the board's color (bilinear), as the stage now draws it.
+function scaleRef(ref, k, bg) {
+  const cx = ref.w / 2, cy = ref.h / 2;
+  const at = (x, y) => {
+    const rx = cx + (x + 0.5 - cx) / k - 0.5, ry = cy + (y + 0.5 - cy) / k - 0.5;
+    if (rx < 0 || ry < 0 || rx > ref.w - 1 || ry > ref.h - 1) return bg;
+    const x0 = Math.floor(rx), y0 = Math.floor(ry), x1 = Math.min(x0 + 1, ref.w - 1), y1 = Math.min(y0 + 1, ref.h - 1), fx = rx - x0, fy = ry - y0;
+    const a = ref.at(x0, y0), b = ref.at(x1, y0), c = ref.at(x0, y1), d = ref.at(x1, y1);
+    return [0, 1, 2].map((i) => (a[i] * (1 - fx) + b[i] * fx) * (1 - fy) + (c[i] * (1 - fx) + d[i] * fx) * fy);
+  };
+  return { w: ref.w, h: ref.h, at };
 }
 // 4x4 block means (the reference frames are kept at quarter size, made the same way).
 function quarter(im) {
@@ -271,7 +288,9 @@ try {
       logo: R(logo), logoSrc: logo && new URL(logo.currentSrc || logo.src).pathname, logoNat: logo && [logo.naturalWidth, logo.naturalHeight], logoAlt: logo && logo.getAttribute('alt'),
       bgKids: bg ? bg.children.length : -1, bgHidden: bg && bg.getAttribute('aria-hidden'), bg: R(bg), bgpe: bg && cs(bg).pointerEvents,
       vid: (() => { const f = bg && bg.querySelector('iframe'); return f && { src: f.getAttribute('src'), lazy: f.getAttribute('loading'), tab: f.getAttribute('tabindex'), allow: f.getAttribute('allow'), pe: cs(f).pointerEvents, r: R(f) }; })(),
-      stage: R(stage), stageHidden: stage && stage.getAttribute('aria-hidden'), canvases: stage ? stage.querySelectorAll('canvas').length : -1,
+      stage: R(stage), stageScale: stage ? (() => { const t = getComputedStyle(stage).transform; return !t || t === 'none' ? 1 : new DOMMatrix(t).a; })() : 1,
+      stageOrigin: stage && getComputedStyle(stage).transformOrigin, stageBox: stage && { w: stage.offsetWidth, h: stage.offsetHeight },
+      stageHidden: stage && stage.getAttribute('aria-hidden'), canvases: stage ? stage.querySelectorAll('canvas').length : -1,
       feats: feats && { text: feats.textContent.replace(/\\s+/g, ' ').trim(), w: fr.width, h: fr.height, clip: cs(feats).clipPath, items: feats.querySelectorAll('li').length },
       // (inside the stage, the screen's carousel copies and sprites are clipped by the screen, and the background video
       // by its box (overflow hidden): those boxes are what count)
@@ -321,7 +340,7 @@ try {
     const before = await ev(`(() => { const h = document.querySelector('.howitworks__title'); return h ? getComputedStyle(h).opacity : null; })()`);
     ok(before === '0', `${key}: before the section is reached its title is hidden to fade in (opacity ${before}, want 0)`);
     // The stage's height is reserved by the CSS before the spin phone starts (the section is far below).
-    const pre = await ev(`(() => { const s = document.querySelector('.hiw-stage'); return s && { h: s.getBoundingClientRect().height, w: s.getBoundingClientRect().width, started: s.children.length }; })()`);
+    const pre = await ev(`(() => { const s = document.querySelector('.hiw-stage'); return s && { h: s.offsetHeight, w: s.offsetWidth, started: s.children.length }; })()`);
     await ev(`(() => { const s = document.createElement('style'); s.textContent = 'header, .nav, .floating-cta { visibility: hidden !important; }'; document.head.append(s); })()`);
     await toSection();
     const ready = await waitReady();
@@ -402,7 +421,11 @@ try {
     let wantH;
     if (wide) wantH = Math.round(clamp(SW * 0.6, 560, 820));
     else { const fs = clamp(SW * 0.056, 17, 24), zone = Math.round(fs * 5); wantH = Math.round(clamp(SW * 1.12, 360, 600)) + 2 * zone; }
-    ok(near(M.stage.w, SW, 0.6) && near(M.stage.x, (M.vw - SW) / 2, 0.6) && near(M.stage.h, wantH, 0.6) && near(M.stage.b, M.sec.b, 0.5), `${key}: the stage is ${f1(M.stage.w)}x${f1(M.stage.h)} at ${f1(M.stage.x)}, ending the section (want ${f1(SW)}x${wantH}, 16px sides, centered)`);
+    const ks = M.stageScale, SL = layoutBox(M.stage, ks);
+    ok(near(SL.w, SW, 0.6) && near(SL.x, (M.vw - SW) / 2, 0.6) && near(SL.h, wantH, 0.6) && near(SL.b, M.sec.b, 0.5) && near(M.stageBox.w, SW, 0.6) && near(M.stageBox.h, wantH, 0.6), `${key}: the stage is ${f1(SL.w)}x${f1(SL.h)} at ${f1(SL.x)}, ending the section (want ${f1(SW)}x${wantH}, 16px sides, centered)`);
+    // AFMBP-2808 (owner): on computers the whole animation is 20% smaller, around the stage's center.
+    const og = (M.stageOrigin || '').split(' ').map(parseFloat);
+    ok(wide ? near(ks, 0.8, 0.001) && near(og[0], SW / 2, 0.6) && near(og[1], wantH / 2, 0.6) : ks === 1, `${key}: the animation drawn at ${ks} around (${M.stageOrigin}) (want ${wide ? `0.8 around the stage's center, ${f1(SW / 2)}px ${f1(wantH / 2)}px` : '1'})`);
     ok(pre && pre.started === 0 && near(pre.h, wantH, 1.5), `${key}: the CSS reserves the stage's ${wantH}px before the spin phone starts (${pre ? `${f1(pre.h)}px, ${pre.started} layer(s) then` : 'no stage'}): nothing moves when it does`);
     ok(M.stageHidden === 'true' && M.canvases === 1, `${key}: the stage is decoration (aria-hidden ${M.stageHidden}) with its one phone canvas (${M.canvases})`);
 
@@ -410,11 +433,16 @@ try {
     for (let s = 0; s < 4; s++) {
       await ev(`window.__spinPhone.setT(${HOLD[s]})`); await frames();
       const C = await ev(CALLOUTS);
-      const phone = grow(C.quad, 1.045);
+      const phone = grow(C.quad.map(([x, y]) => [x * ks, y * ks]), 1.045);   // the stage's own px -> drawn (at ks)
+      if (wide && s === 0) {
+        // AFMBP-2808 (owner): the phone stays centered in the section, side to side and top to bottom.
+        const qx = C.quad.reduce((a, p) => a + p[0], 0) / 4, qy = C.quad.reduce((a, p) => a + p[1], 0) / 4, px = SL.x + (SL.w - C.L.W * ks) / 2 + qx * ks, py = SL.y + (SL.h - C.L.H * ks) / 2 + qy * ks;
+        ok(Math.abs(px - (M.sec.x + M.sec.w / 2)) <= 0.03 * M.sec.w && Math.abs(py - (M.sec.y + M.sec.h / 2)) <= 0.05 * M.sec.h, `${key}: the phone centered in the section (its screen's middle at ${f1(px - M.sec.x)}, ${f1(py - M.sec.y)} of ${f1(M.sec.w)}x${f1(M.sec.h)})`);
+      }
       const cos = C.cos, n = cos.length, want = wide ? (SCREENS[s] === 'calls' || SCREENS[s] === 'call-detail' ? 3 : 2) : 2;
       ok(C.screen === SCREENS[s] && n === want && cos.every((c) => c.box), `${key} ${SCREENS[s]}: its ${want} call-outs written (screen ${C.screen}, ${n} shown)`);
       const bx = cos.filter((c) => c.box);
-      const out = bx.filter((c) => c.box[0] < -0.5 || c.box[2] > C.L.W + 0.5 || c.box[1] < -0.5 || c.box[3] > C.L.H + 0.5);
+      const out = bx.filter((c) => c.box[0] < -0.5 || c.box[2] > C.L.W * ks + 0.5 || c.box[1] < -0.5 || c.box[3] > C.L.H * ks + 0.5);
       ok(!out.length, `${key} ${SCREENS[s]}: every call-out's words inside the stage${out.length ? ` (out: ${out.map((c) => `${c.id} ${box(c.box)}`).join('; ')})` : ''}`);
       const hits = [];
       for (let i = 0; i < bx.length; i++) for (let j = i + 1; j < bx.length; j++) if (boxesMeet(bx[i].box, bx[j].box)) hits.push(`${bx[i].id} / ${bx[j].id}`);
@@ -471,13 +499,14 @@ try {
     await toSection(); await sleep(400);
     ok(await ev('window.__spinPhone.running'), 'clock: back on screen it runs again');
     // Frames against Claude Design's reference render: the stage alone, the title out of the way.
-    const st = await ev(`(() => { const r = document.querySelector('.hiw-stage').getBoundingClientRect(); return { x: r.left + scrollX, y: r.top + scrollY, w: r.width, h: r.height }; })()`);
+    const stv = await ev(`(() => { const e = document.querySelector('.hiw-stage'), r = e.getBoundingClientRect(), t = getComputedStyle(e).transform; return { x: r.left + scrollX, y: r.top + scrollY, w: r.width, h: r.height, k: !t || t === 'none' ? 1 : new DOMMatrix(t).a }; })()`);
+    const st = layoutBox(stv, stv.k);   // AFMBP-2808: drawn at 0.8: compare the stage's whole box with the reference shrunk to 0.8
     ok(near(st.w, 1888, 0.5) && near(st.h, 820, 0.5), `frames: the stage is the reference's 1888x820 (${f1(st.w)}x${f1(st.h)})`);
     const quarterAt = async (tt) => { await ev(`window.__spinPhone.setT(${tt})`); await frames(); await sleep(40); return quarter(await shot({ x: st.x, y: st.y, width: 1888, height: 820 })); };
     for (const tt of REF_T) {
-      const q = await quarterAt(tt), ref = decodePng(readFileSync(join(ROOT, 'tools/how-it-works/ref', `t${tt}.png`)));
+      const q = await quarterAt(tt), ref = scaleRef(decodePng(readFileSync(join(ROOT, 'tools/how-it-works/ref', `t${tt}.png`))), stv.k, [249, 251, 255]);
       const d = diffStats(q, ref);
-      ok(ref.w === q.w && ref.h === q.h && d.mean <= 2.5 && d.big <= 0.01, `frames: at ${tt}s the stage matches the reference render (mean ${d.mean.toFixed(2)} levels, ${(d.big * 100).toFixed(2)}% off by >40; want <= 2.5 and 1%)`);
+      ok(ref.w === q.w && ref.h === q.h && d.mean <= 2.5 && d.big <= 0.01, `frames: at ${tt}s the stage matches the reference render drawn at ${stv.k} (mean ${d.mean.toFixed(2)} levels, ${(d.big * 100).toFixed(2)}% off by >40; want <= 2.5 and 1%)`);
     }
     const a1 = await quarterAt(9.3); await quarterAt(2.0); const a2 = await quarterAt(9.3);
     let same = 0; for (let i = 0; i < a1.px.length; i++) if (Math.abs(a1.px[i] - a2.px[i]) <= 1) same++;
