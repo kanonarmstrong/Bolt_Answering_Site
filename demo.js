@@ -509,7 +509,11 @@
   // The box records its state for the checks: data-video still / loading / requested / playing,
   // data-video-t0 (when the card opened, page time) and data-video-at, the ms after the card opened
   // when the video was told to play.
-  var SIERRA_VIDEO = 'https://streamable.com/e/9sxyna?autoplay=0&muted=1&nocontrols=1';
+  // AFMBP-2807 (owner, 12-10: "make the sierra video only play once when the card loads"): no loop (loop=0), and the
+  // player paused SIERRA_END_S before its end, so it holds (near) its last frame: never Streamable's end screen or its
+  // replay button, never back to the first frame. Each load of the card plays it once.
+  var SIERRA_VIDEO = 'https://streamable.com/e/9sxyna?autoplay=0&muted=1&nocontrols=1&loop=0';
+  var SIERRA_END_S = 0.25;
   var SIERRA_DELAY_MS = 2000;
   var STREAMABLE_ORIGIN = 'https://streamable.com';
   function reducedMotion() {
@@ -529,7 +533,7 @@
     f.setAttribute('aria-hidden', 'true');
     art.appendChild(f);
     art.setAttribute('data-video', 'loading');
-    var ready = false, wanted = false;
+    var ready = false, wanted = false, done = false, last = -1;
     function post(method, value) {
       var m = { context: 'player.js', version: '0.0.1', method: method };
       if (value) { m.value = value; m.listener = value; }
@@ -546,10 +550,21 @@
         if (ready) return;
         ready = true;
         post('addEventListener', 'play');
+        post('addEventListener', 'timeupdate');
+        post('addEventListener', 'ended');
         if (wanted) play();
-      } else if (d.event === 'play' && wanted) {
+      } else if (d.event === 'play' && wanted && !done) {
         art.setAttribute('data-video', 'playing');
         f.className = 'demo-c__vid demo-c__vid--on';
+      } else if ((d.event === 'timeupdate' || d.event === 'ended') && wanted && !done) {
+        // Once: pause just before the end; if a loop slipped past that (the time went back), pause at once.
+        var v = d.value || {}, sec = +v.seconds, dur = +v.duration;
+        if (d.event === 'ended' || (dur > 0 && sec >= dur - SIERRA_END_S) || (last >= 0 && sec + 0.5 < last)) {
+          done = true;
+          post('pause');
+          art.setAttribute('data-video', 'done');
+        }
+        if (sec >= 0) last = sec;
       }
     }
     window.addEventListener('message', onMsg);
