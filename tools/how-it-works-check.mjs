@@ -11,7 +11,7 @@
 //   - computers: the title at Figma's bottom-left place (102 in, the logo's bottom 142.53 above the section's, in
 //     Figma px of the page's width), over the stage, its ink clear of the phone and of every call-out on every
 //     screen; phones: above the stage, its ink centered on the page;
-//   - over the owner's moving mosaic: the title on its protector (white 0.6 blurred, as the testimonials title's) and every
+//   - over the owner's moving mosaic: the title on the video itself (AFMBP-2813: no protector) and every
 //     call-out's words on a blurred white 0.7 patch that covers them;
 //   - the owner's background video (Streamable mbeafi): one frame, the owner's embed (muted, autoplay, no controls),
 //     loaded as it nears the screen, decorative, 16:9 covering the section with 1px to spare, centered;
@@ -80,20 +80,18 @@ const MUTATE = {
   titletop: ['how-it-works.css', '.howitworks__title { position: absolute; left: calc(102 * var(--u)); bottom: calc(142.53 * var(--u)); padding: 0; text-align: left; }', '.howitworks__title { padding-top: 48px; }'],
   // The title moved right onto the phone on computers.
   titleright: ['how-it-works.css', 'left: calc(102 * var(--u)); bottom: calc(142.53 * var(--u));', 'left: calc(560 * var(--u)); bottom: calc(142.53 * var(--u));'],
+  // AFMBP-2813: a white protector behind the title again.
+  titleprot: ['how-it-works.css', '.howitworks__how { font-size: calc(52.691 * var(--tu));', '.howitworks__title::before { content: ""; position: absolute; z-index: -1; inset: 0; background: #fff; }\n.howitworks__how { font-size: calc(52.691 * var(--tu));'],
   // AFMBP-2808: computers: the animation back at full size.
   fullsize: ['how-it-works.css', ' transform: scale(0.8); transform-origin: 50% 50%; }', ' }'],
   // AFMBP-2801: phones: the arrows back at full length.
   arrowfull: ['spin-phone.js', 'const ARROW_COMPACT = 0.5', 'const ARROW_COMPACT = 1'],
-  // AFMBP-2802: the title's protector see-through again (white 0.6).
-  protalpha: ['how-it-works.css', '  background: #fff; filter: blur(calc(7 * var(--tu)));', '  background: rgba(255, 255, 255, 0.6); filter: blur(calc(7 * var(--tu)));'],
   // AFMBP-2802: phones: the title centered again (not on the nav logo's 'b').
   titlecenter: ['how-it-works.css', '  padding: clamp(32px, 8vw, 48px) 0 clamp(8px, 2vw, 16px) calc(var(--navx) - 4 * var(--tu)); text-align: left;\n', '  padding: clamp(32px, 8vw, 48px) calc(var(--pad) + 2 * var(--tu)) clamp(8px, 2vw, 16px) var(--pad); text-align: center;\n'],
   // AFMBP-2802: phones: the title at its old size ("How" 28px).
   title28: ['how-it-works.css', '--tu: min(calc(35px / 52.691),', '--tu: min(calc(28px / 52.691),'],
   // No white patch behind the call-outs' words.
   noprot: ['spin-phone.js', 'const PROT_ALPHA = 0.7', 'const PROT_ALPHA = 0'],
-  // No protector behind the title.
-  notitleprot: ['how-it-works.css', '.howitworks__title::before {\n  content: "";', '.howitworks__title::before {\n  content: none;'],
   // "works" back in Permanent Marker (the .marker class), not the owner's Inter.
   marker: ['index.html', '<span class="howitworks__works">works</span>', '<span class="marker howitworks__works">works</span>'],
   // No background video.
@@ -398,16 +396,11 @@ try {
       if (!wide) ok(Math.abs(L - navx) <= 1 && R <= M.vw - navx + 1, `${key}: the title's ink starts on the nav logo's 'b' (${f1(L)}-${f1(R)}, want from ${f1(navx)}, within 1px, and ending by ${f1(M.vw - navx)})`);
       // (computers: the screen loop below proves the ink clear of the phone and of every call-out)
       titleInk = [L - M.stage.x, Math.min(...xs.map((q) => q[1])) - M.stage.y, R - M.stage.x, Math.max(...xs.map((q) => q[3])) - M.stage.y];
-      // AFMBP-2776: the title's legibility protector (as the testimonials title's): white (solid since AFMBP-2802), blurred 7, 489x99 Figma px
-      // around the ink (24 past it at the sides, 16 above and under).
-      const P = await ev(`(() => { const h = document.querySelector('.howitworks__title'), c = getComputedStyle(h, '::before'); return { content: c.content, bg: c.backgroundColor, filter: c.filter, w: parseFloat(c.width), h: parseFloat(c.height), z: c.zIndex }; })()`);
-      const pw = 489 * tu, ph = 99 * tu, px0 = wide ? M.h2.x - 20 * tu : navx - 24 * tu, py0 = wide ? M.h2.y - 15.83 * tu : M.h2.y + M.h2pt - 15.83 * tu;
-      const T0 = Math.min(...xs.map((q) => q[1])), B0 = Math.max(...xs.map((q) => q[3]));
-      ok(P.content === '""' && P.bg === 'rgb(255, 255, 255)' && near(+((/^blur\(([\d.]+)px\)$/.exec(P.filter) || [])[1]), 7 * tu, 0.01) && near(P.w, pw, 0.5) && near(P.h, ph, 0.5) && P.z === '-1'
-        && px0 <= L - 8 * tu && px0 + pw >= R + 8 * tu && py0 <= T0 - 8 * tu && py0 + ph >= B0 + 8 * tu,
-        `${key}: the title's ink on its protector, solid white (AFMBP-2802) blurred 7, ${f1(pw)}x${f1(ph)} around it with 8 Figma px to spare (${JSON.stringify(P)}; box ${box([px0, py0, px0 + pw, py0 + ph])} vs ink ${box([L, T0, R, B0])})`);
+      // AFMBP-2813 (owner): no protector behind the title (it had one since AFMBP-2776, solid since AFMBP-2802).
+      const P = await ev(`(() => { const h = document.querySelector('.howitworks__title'), c = getComputedStyle(h, '::before'); return { content: c.content, bg: c.backgroundColor, w: c.width }; })()`);
+      ok(P.content === 'none' || P.content === 'normal', `${key}: no protector behind the title's ink (::before ${JSON.stringify(P)})`);
       const cx = M.how.x;
-      // Chrome's Inter runs up to 2.5 Figma px wider than Figma's at 2560 (1.33x); on the solid white protector
+      // Chrome's Inter runs up to 2.5 Figma px wider than Figma's at 2560 (1.33x); on a solid white behind it
       // (AFMBP-2802) the letters' faintest edge pixels count as ink too (up to 3.2 at 1280).
       const tol = Math.max(3.5, 2 / tu);
       for (const k of Object.keys(INK)) {

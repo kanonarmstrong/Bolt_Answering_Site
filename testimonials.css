@@ -28,7 +28,8 @@
      Tablets and phones keep Figma's 22px (the last rule in this file). The same again under the cards (the
      owner, AFMBP-2765: a bottom margin, so the cards and the video sit centered top to bottom in the band). */
   --pt: 142px;
-  padding: var(--pt) 0;
+  --pb: var(--pt);                  /* the space under the cards (AFMBP-2814: half of it on phones, below) */
+  padding: var(--pt) 0 var(--pb);
   background: #fff;                 /* white #ffffff (the owner, AFMBP-2754), under the video until it plays */
   overflow: hidden; overflow: clip; /* the row runs off the page's right edge; clip: never a scroll box */
   pointer-events: none;             /* the band's top sits over the phone; only the cards take taps */
@@ -328,7 +329,10 @@
   .testimonials__title { height: auto; padding-top: 0; font-size: 28px; line-height: 1.15; letter-spacing: -0.5px; white-space: normal; }
   .testimonials__title .marker { display: block; font-size: 40.6px; line-height: 1; letter-spacing: -0.5px; }
   .testimonials__bg::after { width: calc(var(--tw3) + 46 * var(--tu)); height: calc(105px + 33 * var(--tu)); }
+  /* AFMBP-2814 (owner, 12-10: "Reduce the bottom margin of the testimonials band by 50% on mobile"): on phones the space
+     under the cards is half the space above them (it was the same, AFMBP-2765), on a whole pixel where it can round. */
+  .testimonials { --pb: calc(var(--pt) / 2); }
   @supports (width: round(1.5px, 1px)) {
-    .testimonials { --pt: round(calc(32px + var(--tr)), 1px); }
+    .testimonials { --pt: round(calc(32px + var(--tr)), 1px); --pb: round(calc(var(--pt) / 2), 1px); }
   }
 }
