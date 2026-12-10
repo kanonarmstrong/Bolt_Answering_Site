@@ -64,7 +64,7 @@
   var draw = function () {
     for (var i = 0; i < M; i++) {
       var o = (((i - p) % M) + M) % M;
-      if (o >= M - 1) o -= M;     // from -1 (just gone, left) to M - 2 (far right)
+      if (o >= M - 2) o -= M;     // from -2 to M - 3: a card wraps only where it can't be seen (AFMBP-2811/2812: -1 peeks in)
       slides[i].style.setProperty('transform', 'translate3d(' + (o * step) + 'px, 0, 0)', 'important');
       slides[i].style.setProperty('opacity', '1', 'important');
     }

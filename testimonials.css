@@ -46,12 +46,11 @@
    edge of the logo's 'b'. That edge is the nav's own left edge (.nav__inner: at most 1620px wide,
    centered, var(--pad) inside it) plus the 'b' stem's place in assets/logo-wordmark.png: its first
    column is 23 of the image's 793, so 23/357 of the logo's height (styles.css .logo img). 100% is the
-   band's width, the same as the nav's (both span the page, without the scrollbar). Nothing of the row
-   shows left of that edge: a card leaving to the left slides out at it, so the first card you see always
-   starts under the 'b'. */
+   band's width, the same as the nav's (both span the page, without the scrollbar). AFMBP-2811 (owner, 12-10,
+   Figma 3057:1015): left of that edge the card before peeks in from the page's edge, as far as it reaches
+   (the row is no longer cut at the 'b'). */
 @media (min-width: 1025px) {
   .testimonials { --inset: calc(max(0px, (100% - 1620px) / 2) + var(--pad) + clamp(30px, 3.375vw, 42px) * 23 / 357); }
-  .testimonials__row { clip-path: inset(0 0 0 var(--inset)); }
   @supports (width: round(1.5px, 1px)) {
     .testimonials { --inset: round(calc(max(0px, (100% - 1620px) / 2) + var(--pad) + clamp(30px, 3.375vw, 42px) * 23 / 357), 1px); }
   }
@@ -135,9 +134,9 @@
 .testimonials__title .marker { font-size: calc(58 * var(--tu)); line-height: 0; letter-spacing: inherit; text-transform: none; color: #000; }
 /* AFMBP-2754: the six cards (the three and their copies, testimonials.js) share card 1's place, each
    moved by its own animation along a ring of six places one card apart: in view (0, 1 and, on wide
-   screens, the edge of 2), waiting at the right (3 to 5) and just gone at the left (-1, cut at the 'b' on a
-   computer, off the screen on tablets and phones). Every 7s the ring turns one place left; the card at -1
-   then moves to 5 while out of sight. So the row never jumps: nothing on screen ever moves but the 1s
+   screens, the edge of 2), waiting at the right (3, 4) and at the left (-1: AFMBP-2811/2812, the peek on a
+   computer and on phones, off the screen on tablets). Every 7s the ring turns one place left; the card at
+   -1 slides on out of sight (-2) and then moves to 4, still out of sight. So the row never jumps: nothing on screen ever moves but the 1s
    slide (it used to slide as one strip and jump back 3 cards at the end of each loop, which made the
    browser redraw card 1 at that instant: a flicker). One loop of the six places is 42s, two rounds of
    the three cards; each card is a turn (7s) behind the one before it (the delays below). */
@@ -163,13 +162,15 @@
 }
 .testimonials.is-on:focus-within .tslide { animation-play-state: paused; }
 .testimonials.is-drag .tslide { animation-play-state: paused; }
-/* Card 1 (the first child): 0-6s in view, 6-7s out to the left, at -1 until 13s, then to 5 while out of
-   sight and on round the ring (4, 3, 2, 1), back in view at 42s. */
+/* Card 1 (the first child): 0-6s in view, 6-7s out to the left, at -1 until 13s (AFMBP-2811/2812: the
+   peek at the left, in view), 13-14s on out of sight (-2), then to 4 while out of sight and on round the
+   ring (3, 2, 1), back in view at 42s. (It used to jump from -1 to 5 at 13s: out of sight while the row was
+   cut at the 'b', a pop now that -1 shows.) */
 @keyframes testimonials-ring {
   0%, 14.2857% { transform: translateX(0); }
   16.6667% { transform: translateX(calc(-1 * var(--step))); }
-  30.9524% { transform: translateX(calc(-1 * var(--step))); animation-timing-function: step-end; }
-  30.9534% { transform: translateX(calc(5 * var(--step))); }
+  30.9524% { transform: translateX(calc(-1 * var(--step))); }
+  33.3323% { transform: translateX(calc(-2 * var(--step))); animation-timing-function: step-end; }
   33.3333%, 47.619% { transform: translateX(calc(4 * var(--step))); }
   50%, 64.2857% { transform: translateX(calc(3 * var(--step))); }
   66.6667%, 80.9524% { transform: translateX(calc(2 * var(--step))); }
@@ -299,6 +300,17 @@
   .testimonials { --pt: calc(11px + var(--tr)); }
   @supports (width: round(1.5px, 1px)) {
     .testimonials { --pt: round(calc(11px + var(--tr)), 1px); }
+  }
+}
+
+/* AFMBP-2812 (owner, 12-10, Figma 3033:2722): on phones the first card (Obie & Sons) is centered on the screen and
+   the cards beside it peek in equally at both sides: the cards keep their size (88.78% of the width); the gap
+   between every two cards is Figma's new 70.28 of a 1632.72 card (was 119.08), the same everywhere; on whole
+   pixels where the browser can round. */
+@media (max-width: 630px) {
+  .testimonials { --gap: calc(var(--cw) * 70.28 / 1632.72); --inset: calc((100vw - var(--cw)) / 2); }
+  @supports (width: round(1.5px, 1px)) {
+    .testimonials { --gap: round(var(--cw) * 70.28 / 1632.72, 1px); --inset: round((100vw - var(--cw)) / 2, 1px); }
   }
 }
 
