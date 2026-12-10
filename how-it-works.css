@@ -47,16 +47,8 @@
   padding: clamp(32px, 8vw, 48px) 0 clamp(8px, 2vw, 16px) calc(var(--navx) - 4 * var(--tu)); text-align: left;
   white-space: nowrap; font-size: 0; line-height: 0; font-weight: 500; color: var(--navy);
 }
-/* The title's legibility protector over the moving mosaic (as the testimonials title's, AFMBP-2789): one blurred white
-   rounded rect behind its ink (Figma ink 106-547 x 677.23-744.23), 24 Figma px past it at the sides and 16 above and
-   under, blurred 7. Behind the words (the heading is its own stacking context), above the video. AFMBP-2802 (owner,
-   12-10: "remove the opacity"): solid white (it was white at 0.6). */
-.howitworks__title::before {
-  content: ""; position: absolute; z-index: -1; pointer-events: none;
-  left: calc(var(--navx) - 24 * var(--tu)); top: calc(clamp(32px, 8vw, 48px) - 15.83 * var(--tu));
-  width: calc(489 * var(--tu)); height: calc(99 * var(--tu)); border-radius: calc(26 * var(--tu));
-  background: #fff; filter: blur(calc(7 * var(--tu)));
-}
+/* AFMBP-2813 (owner, 12-10: "Remove the white 'text protector' behind 'how Bolt works'"): no protector: the title sits on
+   the background video itself (it had a blurred white rect behind its ink since AFMBP-2776, solid since AFMBP-2802). */
 .howitworks__how { font-size: calc(52.691 * var(--tu)); letter-spacing: calc(-0.6586 * var(--tu)); }
 .howitworks__logo {
   display: inline-block; width: calc(160.227 * var(--tu)); height: calc(66.833 * var(--tu)); max-width: none;
@@ -98,7 +90,6 @@
 @media (min-width: 1000px) {
   .howitworks { --tu: max(var(--u), calc(28px / 52.691)); }
   .howitworks__title { position: absolute; left: calc(102 * var(--u)); bottom: calc(142.53 * var(--u)); padding: 0; text-align: left; }
-  .howitworks__title::before { left: calc(-20 * var(--tu)); top: calc(-15.83 * var(--tu)); }
   /* AFMBP-2808 (owner, 12-10: "on desktop, reduce the size of the phone animation (spinning phone, arrows, ux copy,
      and tornado effects) by 20%. keep the phone centered"): the whole stage drawn at 80% around its center (the
      phone, its screen and floor shadow, the call-outs, the wind and dust); its box, the section's height and the
@@ -107,4 +98,3 @@
 }
 /* No WebGL: no phone; the title stays, in the page's flow. */
 .howitworks--flat .howitworks__title { position: relative; left: auto; bottom: auto; padding: clamp(32px, 8vw, 48px) 0 clamp(8px, 2vw, 16px) calc(var(--navx) - 4 * var(--tu)); text-align: left; }
-.howitworks--flat .howitworks__title::before { left: calc(var(--navx) - 24 * var(--tu)); top: calc(clamp(32px, 8vw, 48px) - 15.83 * var(--tu)); }
