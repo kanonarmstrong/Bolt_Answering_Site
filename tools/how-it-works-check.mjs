@@ -211,7 +211,10 @@ try {
     await send('Page.navigate', { url: `http://127.0.0.1:${PORT}${path}` });
     await ev(`new Promise((r) => { const go = () => document.fonts.ready.then(() => setTimeout(r, 200)); document.readyState === 'complete' ? go() : addEventListener('load', go, { once: true }); })`);
   };
-  const toSection = () => ev(`(() => { const s = document.querySelector('section.howitworks'); if (s) scrollTo(0, Math.round(s.getBoundingClientRect().top + scrollY - Math.max(0, (innerHeight - s.getBoundingClientRect().height) / 2))); })()`);
+  // Jump (the site scrolls smoothly), then wait for the section to hold still: a shot taken mid-scroll leaves the
+  // part of the stage still below the window blank.
+  const settle = () => ev(`new Promise((r) => { const s = document.querySelector('section.howitworks'); let last = null, same = 0; const t0 = performance.now(); (function w() { const y = s.getBoundingClientRect().top + ',' + scrollY; if (y === last) same++; else { same = 0; last = y; } if (same >= 6 || performance.now() - t0 > 4000) r(); else requestAnimationFrame(w); })(); })`);
+  const toSection = async () => { await ev(`(() => { const s = document.querySelector('section.howitworks'); if (s) scrollTo({ top: Math.round(s.getBoundingClientRect().top + scrollY - Math.max(0, (innerHeight - s.getBoundingClientRect().height) / 2)), behavior: 'instant' }); })()`); await settle(); };
   const waitReady = async (ms = 15000) => { for (let i = 0; i < ms / 100; i++) { if (await ev('!!(window.__spinPhone && window.__spinPhone.ready)')) return true; await sleep(100); } return false; };
   const spinImgs = () => ev(`performance.getEntriesByType('resource').filter((e) => /\\/assets\\/spin-phone\\//.test(e.name)).length`);
 
@@ -253,6 +256,7 @@ try {
   const vis = (sel, v) => ev(`document.querySelectorAll('${sel}').forEach((e) => e.style.setProperty('visibility', '${v}', 'important'))`);
   const PARTS = { how: '.howitworks__how', logo: '.howitworks__logo', works: '.howitworks__works' };
   const inkOf = async (clip) => {
+    await vis('.hiwphone', 'hidden');   // the band's 3D phone hangs into the room over the title and repaints
     for (const s of Object.values(PARTS)) await vis(s, 'hidden');
     await frames(); await sleep(60);
     const base = await shot(clip), out = {};
@@ -267,6 +271,7 @@ try {
       out[k] = r < 0 ? null : [clip.x + l, clip.y + tp, clip.x + r + 1, clip.y + b + 1];
     }
     for (const s of Object.values(PARTS)) await vis(s, '');
+    await vis('.hiwphone', '');
     return out;
   };
   // The call-outs' words (each call-out's text, in page px) and the phone's display quad (rest pose, page px).
@@ -387,7 +392,7 @@ try {
     await ev('window.__spinPhone.play()'); await sleep(300);
     const t0 = await ev('window.__spinPhone.t'); await sleep(700); const t1 = await ev('window.__spinPhone.t');
     ok(await ev('window.__spinPhone.running') && t1 - t0 > 0.4, `clock: on screen it runs (${(t1 - t0).toFixed(2)}s in 0.7s)`);
-    await ev('scrollTo(0, 0)'); await sleep(500);
+    await ev(`scrollTo({ top: 0, behavior: 'instant' })`); await settle(); await sleep(300);
     const t2 = await ev('window.__spinPhone.t'); await sleep(800); const t3 = await ev('window.__spinPhone.t');
     ok(!(await ev('window.__spinPhone.running')) && t3 === t2, `clock: off screen it stops (running ${await ev('window.__spinPhone.running')}, ${(t3 - t2).toFixed(2)}s in 0.8s)`);
     await toSection(); await sleep(400);
