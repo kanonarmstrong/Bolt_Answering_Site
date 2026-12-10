@@ -506,7 +506,10 @@ try {
     for (const tt of REF_T) {
       const q = await quarterAt(tt), ref = scaleRef(decodePng(readFileSync(join(ROOT, 'tools/how-it-works/ref', `t${tt}.png`))), stv.k, [249, 251, 255]);
       const d = diffStats(q, ref);
-      ok(ref.w === q.w && ref.h === q.h && d.mean <= 2.5 && d.big <= 0.01, `frames: at ${tt}s the stage matches the reference render drawn at ${stv.k} (mean ${d.mean.toFixed(2)} levels, ${(d.big * 100).toFixed(2)}% off by >40; want <= 2.5 and 1%)`);
+      // (drawn at 0.8, AFMBP-2808: the quarter-size reference resampled to 0.8 blurs by about half a level more: 3.0; the
+      // controls that move the animation, cycle and lean, land at 32 and 8.5)
+      const maxMean = stv.k === 1 ? 2.5 : 3.0;
+      ok(ref.w === q.w && ref.h === q.h && d.mean <= maxMean && d.big <= 0.01, `frames: at ${tt}s the stage matches the reference render drawn at ${stv.k} (mean ${d.mean.toFixed(2)} levels, ${(d.big * 100).toFixed(2)}% off by >40; want <= ${maxMean} and 1%)`);
     }
     const a1 = await quarterAt(9.3); await quarterAt(2.0); const a2 = await quarterAt(9.3);
     let same = 0; for (let i = 0; i < a1.px.length; i++) if (Math.abs(a1.px[i] - a2.px[i]) <= 1) same++;
