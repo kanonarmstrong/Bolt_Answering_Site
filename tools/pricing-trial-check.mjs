@@ -8,7 +8,8 @@
 //     green panel's left padding (46px) and is left-aligned, on phones it spans the panel's padded width centered,
 //     at its own size, line height and margins (56px / .9 / 2px 0 14px on phones, 66px / .85 / 2px 0 0 on computers);
 //   - the pricing line ("Our pros say it pays for itself, but you can still try Bolt for free.") is the size of the
-//     trust section's line ("Your assistant takes calls...", .section__sub: clamp(17px, 1.35vw, 25px)) and as wide a
+//     trust section's line ("Takes calls and sorts real opportunities...", .trust .section__sub: clamp(17px, 1.35vw, 25px),
+//     found by its place, not its words, so a copy change can't hide it) and as wide a
 //     box (940px at most), navy (the owner, AFMBP-2783); on the home page it equals the trust line's computed size,
 //     and the band's subtitle ("See why pros hire our assistants...") stays the pricing line's size (AFMBP-2327).
 // Run: node tools/pricing-trial-check.mjs [siteRoot]     SIZES=1440x900,390x844 / PAGES=index.html runs only those.
@@ -125,7 +126,7 @@ try {
     const top = document.querySelector('.mchev__top'), trial = document.querySelector('.mchev__trial'), free = document.querySelector('.mchev__free');
     const cs = (e) => e && getComputedStyle(e);
     const subs = [...document.querySelectorAll('p')];
-    const pl = subs.find((p) => /pays for itself/.test(p.textContent)), tl = subs.find((p) => /Your assistant takes calls/.test(p.textContent)), bs = document.querySelector('.band__sub');
+    const pl = subs.find((p) => /pays for itself/.test(p.textContent)), tl = document.querySelector('.trust .section__sub'), bs = document.querySelector('.band__sub');
     const lines = (e) => { const g = document.createRange(); g.selectNodeContents(e); return new Set([...g.getClientRects()].filter((q) => q.width > 0).map((q) => Math.round(q.top))).size; };
     return {
       vw: innerWidth, top: R(top), topPad: top && { l: parseFloat(cs(top).paddingLeft), r: parseFloat(cs(top).paddingRight) },
