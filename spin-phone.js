@@ -214,6 +214,7 @@ function start() {
 
   /* ---------- the marker layer ---------- */
   const INK = "#000000", EM = "#2b7ffd"
+  const PROT_ALPHA = 0.7 // the call-outs' white patch (the testimonials title's is 0.6; blue on purple needs more)
   const el = (n, a, p) => { const e = document.createElementNS(NS, n); for (const k in a || {}) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e }
   let rng = 1
   const rand = () => { rng = (rng * 16807) % 2147483647; return (rng - 1) / 2147483646 }
@@ -230,10 +231,13 @@ function start() {
   function makeCO(screenId, c, i) {
     const g = el("g", { "data-s": screenId, "data-co": c.id, style: "display:none" }, wipeG)
     const inner = el("g", {}, g)
+    // AFMBP-2776 (over the owner's moving mosaic): a soft white patch behind the words, as the testimonials title has
+    // (AFMBP-2789), so black and blue ink read over the purple too. Laid out with the words (layoutPass).
+    const prot = el("rect", { class: "hiw-prot", fill: "#fff", "fill-opacity": PROT_ALPHA }, inner)
     const a1 = el("path", { fill: "none", "stroke-linecap": "round", "stroke-linejoin": "round", pathLength: 100 }, inner)
     const head = el("path", { fill: "none", "stroke-linecap": "round", "stroke-linejoin": "round", pathLength: 100 }, inner)
     const tg = el("g", {}, inner)
-    return { id: c.id, c, screenId, g, inner, a1, head, tg, lines: [], seed: 11 + i * 17 + screenId.length * 3 }
+    return { id: c.id, c, screenId, g, inner, prot, a1, head, tg, lines: [], seed: 11 + i * 17 + screenId.length * 3 }
   }
   const parseText = (t, compact) => (compact ? t.replace(/\n/g, " ") : t).split("\n").map((ln) =>
     ln.split("|").map((s, k) => ({ s, em: k % 2 === 1 })).filter((x) => x.s))
@@ -333,6 +337,16 @@ function start() {
         return { t, b: { x: b.x - pad, w: b.width + pad * 2 }, solid, pen, mask: m }
       })
       co.box = co.tg.getBBox()
+      {
+        const px = size * 0.42, py = size * 0.26, b = co.box, fid = `${uid}-p-${co.id}`
+        let f = defs.querySelector(`#${fid}`)
+        if (!f) { f = el("filter", { id: fid, x: "-50%", y: "-80%", width: "200%", height: "260%" }, defs); el("feGaussianBlur", { stdDeviation: 1 }, f) }
+        f.firstChild.setAttribute("stdDeviation", (size * 0.2).toFixed(2))
+        co.prot.setAttribute("x", (b.x - px).toFixed(1)); co.prot.setAttribute("y", (b.y - py).toFixed(1))
+        co.prot.setAttribute("width", (b.width + 2 * px).toFixed(1)); co.prot.setAttribute("height", (b.height + 2 * py).toFixed(1))
+        co.prot.setAttribute("rx", (size * 0.5).toFixed(1)); co.prot.setAttribute("filter", `url(#${fid})`)
+        co.prot.setAttribute("transform", co.tg.getAttribute("transform"))
+      }
       // the arrow starts at the label's edge nearest the phone
       let S
       if (lay.side === "left") S = [ax + 14, yc + 2]
@@ -439,6 +453,7 @@ function start() {
       const s0 = T.chalk[0] + (co.t0 || 0), el0 = u - s0 - T.arrow
       const pa = rm ? 1 : clamp((u - s0) / T.arrow, 0, 1)
       const g = arrowPaths(co, map)
+      co.prot.style.opacity = pa.toFixed(3)
       co.a1.setAttribute("d", g.d1); co.head.setAttribute("d", g.dh)
       dash(co.a1, pa / 0.8); dash(co.head, (pa - 0.8) / 0.2)
       let acc = 0

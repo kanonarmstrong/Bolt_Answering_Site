@@ -4,11 +4,17 @@
 // each landing). At every size in SIZES this proves:
 //   - it is the band's next section and the page's next shown section after it is pricing (nothing in between); it
 //     stays under the band (whose 3D phone hangs over its top) and nothing in it reaches past the window;
-//   - its heading reads "How Bolt works" (the logo's alt between the words), "How" Inter 500 navy and "works"
-//     Permanent Marker black in its lowercase glyphs, the logo Figma's image, fading in like the other sections'
-//     titles; the three parts' ink placed as in Figma's title; above the stage, its ink centered on the page; sized
-//     "How" 28px on phones (smaller only to fit), Figma's size at the page's width on computers (never under 28px);
-//   - computers: the band's 3D phone, hanging into the section's top, stays clear of the title's ink by 8px;
+//   - its heading reads "How Bolt works" (the logo's alt between the words), "How" and "works" Inter 500 navy (the
+//     owner's 12-10 update of 3061:1452; "works" was Permanent Marker), the logo Figma's image, fading in like the
+//     other sections' titles; the three parts' ink placed as in Figma's title; sized "How" 28px on phones (smaller
+//     only to fit), Figma's size at the page's width on computers (never under 28px);
+//   - computers: the title at Figma's bottom-left place (102 in, the logo's bottom 142.53 above the section's, in
+//     Figma px of the page's width), over the stage, its ink clear of the phone and of every call-out on every
+//     screen; phones: above the stage, its ink centered on the page;
+//   - over the owner's moving mosaic: the title on its protector (white 0.6 blurred, as the testimonials title's) and every
+//     call-out's words on a blurred white 0.7 patch that covers them;
+//   - the owner's background video (Streamable mbeafi): one frame, the owner's embed (muted, autoplay, no controls),
+//     loaded as it nears the screen, decorative, 16:9 covering the section with 1px to spare, centered;
 //   - the stage: 16px in from each side, at most 1920 wide, centered; as tall as the handoff's layout makes it
 //     (computers, 1000px and wider: 60% of its width, 560-820; narrower: the phone's 1.12x its width, 360-600, plus a
 //     band of 5x the call-outs' type above and below), reserved by the CSS before the script runs (nothing moves when
@@ -17,7 +23,6 @@
 //     overlapping another or the phone (its display, with its frame), on phones none above the stage's top band;
 //   - the words for screen readers and search: a visually hidden list of the four screens with every call-out's
 //     words, the same words the phone writes;
-//   - the background video's slot is there and empty (the owner's link is still to come).
 // Once (1920x1080 unless noted), the spin phone itself:
 //   - frames: at the handoff's ten check times (0.3 ... 20.5 s) the stage matches Claude Design's reference render
 //     (reference/light-B-reference-render.mp4, cropped to the stage and kept at quarter size in tools/how-it-works/ref)
@@ -47,8 +52,10 @@ const LOGO = 'assets/how-it-works-logo.png';
 const LOGO_SHA = '3f9bfaffa4f183830a4fda5581d34427d4980ac0a3cb819db77d65a54664d4b8';
 // Figma's title (the 1919-wide render of 3061:1452): its box (the logo's box: its words sit on one line with it) at
 // 102, 687.698, 66.833 tall; the ink of each part [left, top, right, bottom], dark pixels.
-const TITLE = { x: 102, y: 687.698, h: 66.833 };
-const INK = { how: [106, 709, 212, 748], logo: [227, 688, 387, 754], works: [401, 700, 642, 750] };
+// AFMBP-2776 (the owner's 12-10 update): "works" in Inter 500 53, navy; the title 10.6 Figma px higher.
+const TITLE = { x: 102, y: 677.06, h: 66.867, bottom: 886.46 - 743.93 };
+const INK = { how: [106, 698.23, 212, 737.23], logo: [227, 677.23, 387, 744.23], works: [401, 698.23, 547, 737.23] };
+const VIDEO = 'https://streamable.com/e/mbeafi?autoplay=1&muted=1&nocontrols=1';
 const WIDE = 1000;      // the handoff's computer layout (call-outs beside the phone) from here up
 // The handoff's check times and the screens' hold times (each screen's call-outs all written, before the wipe).
 const REF_T = ['0.3', '0.9', '2.0', '3.0', '4.5', '6.6', '9.3', '12.4', '16.5', '20.5'];
@@ -69,22 +76,32 @@ const MUTATE = {
   rmoff: ['spin-phone.js', 'rm: !!(rmq && rmq.matches)', 'rm: false'],
   // The call-outs crowding the phone: their words over its edge.
   crowd: ['spin-phone.js', 'const gapX = 20 //', 'const gapX = -90 //'],
-  // The title back at Figma's bottom-left place over the stage on computers (where the phone's corner met it).
-  titlelow: ['how-it-works.css', '.howitworks__title { padding-top: clamp(48px, 4.5vw, 72px); }', '.howitworks__title { position: absolute; left: calc(102 * var(--u)); bottom: calc(131.47 * var(--u)); padding: 0; text-align: left; }'],
-  // No room over the title on computers: the band's phone reaches it.
-  titletight: ['how-it-works.css', '.howitworks__title { padding-top: clamp(48px, 4.5vw, 72px); }', '.howitworks__title { padding-top: 8px; }'],
+  // The title above the stage on computers too (Figma puts it at the bottom left).
+  titletop: ['how-it-works.css', '.howitworks__title { position: absolute; left: calc(102 * var(--u)); bottom: calc(142.53 * var(--u)); padding: 0; text-align: left; }', '.howitworks__title { padding-top: 48px; }'],
+  // The title moved right onto the phone on computers.
+  titleright: ['how-it-works.css', 'left: calc(102 * var(--u)); bottom: calc(142.53 * var(--u));', 'left: calc(560 * var(--u)); bottom: calc(142.53 * var(--u));'],
+  // No white patch behind the call-outs' words.
+  noprot: ['spin-phone.js', 'const PROT_ALPHA = 0.7', 'const PROT_ALPHA = 0'],
+  // No protector behind the title.
+  notitleprot: ['how-it-works.css', '.howitworks__title::before {\n  content: "";', '.howitworks__title::before {\n  content: none;'],
+  // "works" back in Permanent Marker (the .marker class), not the owner's Inter.
+  marker: ['index.html', '<span class="howitworks__works">works</span>', '<span class="marker howitworks__works">works</span>'],
+  // No background video.
+  novideo: ['index.html', '<iframe class="howitworks__vidframe" tabindex="-1" title="" allow="autoplay; fullscreen" loading="lazy" src="https://streamable.com/e/mbeafi?autoplay=1&amp;muted=1&amp;nocontrols=1"></iframe>', ''],
+  // The video loaded with the page, not as it nears the screen.
+  vidEager: ['index.html', 'loading="lazy" src="https://streamable.com/e/mbeafi', 'src="https://streamable.com/e/mbeafi'],
+  // The embed with sound (no muted=1: browsers then refuse to autoplay it).
+  sound: ['index.html', 'mbeafi?autoplay=1&amp;muted=1&amp;nocontrols=1', 'mbeafi?autoplay=1&amp;nocontrols=1'],
+  // The video exactly the section's size (no 1px to spare: Safari can leave a hairline).
+  exact: ['how-it-works.css', 'min-width: calc(100% + 2px); min-height: calc(100% + 2px);', 'min-width: 100%; min-height: 100%;'],
   // A call-out's words changed in the phone, not in the hidden list (or the other way round).
   copy: ['spin-phone-spec.js', 'text: "Qualifies |leads|"', 'text: "Qualifies |jobs|"'],
   // The stage's height not reserved by the CSS: the page jumps when the script runs.
   noreserve: ['how-it-works.css', '  height: calc(clamp(360px, (100cqw - 32px) * 1.12, 600px) + 2 * clamp(85px, (100cqw - 32px) * .28, 120px));\n', ''],
   // The stage full-bleed (no 16px sides): the call-outs' type and the frames no longer the handoff's.
   bleed: ['how-it-works.css', 'width: calc(100% - 32px); max-width: 1920px;', 'width: 100%; max-width: 1920px;'],
-  // The old embedded phone video back behind the stage.
-  oldvideo: ['index.html', '<div class="howitworks__bg" aria-hidden="true"></div>', '<div class="howitworks__bg" aria-hidden="true"><iframe class="howitworks__vidframe" tabindex="-1" title="" allow="autoplay; fullscreen" loading="lazy" src="https://streamable.com/e/mbeafi?autoplay=1&amp;muted=1&amp;nocontrols=1"></iframe></div>'],
   // The feature list shown on the page (it is for screen readers and search).
   shownlist: ['index.html', '<ul class="sr-only howitworks__feats">', '<ul class="howitworks__feats">'],
-  // "works" in the .marker class's capitals, not Figma's lowercase glyphs.
-  caps: ['how-it-works.css', 'letter-spacing: calc(-0.6583 * var(--tu)); text-transform: none; color: #000; }', 'letter-spacing: calc(-0.6583 * var(--tu)); color: #000; }'],
   // The logo without its alt text: the heading reads "How works".
   alt: ['index.html', 'alt="Bolt" width="554"', 'alt="" width="554"'],
   // The section over the band: the band's phone goes under it.
@@ -241,13 +258,15 @@ try {
       label: label === h2, h2tag: h2 && h2.tagName, said: h2 && said(h2).replace(/\\s+/g, ' ').trim(),
       h2: R(h2), h2pt: h2 && parseFloat(cs(h2).paddingTop), h2pos: h2 && cs(h2).position, rv: h2 && h2.classList.contains('rv'), rvIn: h2 && h2.classList.contains('rv--in'), opacity: h2 && cs(h2).opacity,
       how: R(how), howText: how && how.textContent, howFont: how && { fam: cs(how).fontFamily, w: cs(how).fontWeight, fs: parseFloat(cs(how).fontSize), color: cs(how).color },
-      works: R(works), worksText: works && works.textContent, worksFont: works && { fam: cs(works).fontFamily, fs: parseFloat(cs(works).fontSize), tt: cs(works).textTransform, color: cs(works).color },
+      works: R(works), worksText: works && works.textContent, worksFont: works && { fam: cs(works).fontFamily, w: cs(works).fontWeight, fs: parseFloat(cs(works).fontSize), tt: cs(works).textTransform, color: cs(works).color },
       logo: R(logo), logoSrc: logo && new URL(logo.currentSrc || logo.src).pathname, logoNat: logo && [logo.naturalWidth, logo.naturalHeight], logoAlt: logo && logo.getAttribute('alt'),
-      bgKids: bg ? bg.children.length : -1, bgHidden: bg && bg.getAttribute('aria-hidden'), bg: R(bg),
+      bgKids: bg ? bg.children.length : -1, bgHidden: bg && bg.getAttribute('aria-hidden'), bg: R(bg), bgpe: bg && cs(bg).pointerEvents,
+      vid: (() => { const f = bg && bg.querySelector('iframe'); return f && { src: f.getAttribute('src'), lazy: f.getAttribute('loading'), tab: f.getAttribute('tabindex'), allow: f.getAttribute('allow'), pe: cs(f).pointerEvents, r: R(f) }; })(),
       stage: R(stage), stageHidden: stage && stage.getAttribute('aria-hidden'), canvases: stage ? stage.querySelectorAll('canvas').length : -1,
       feats: feats && { text: feats.textContent.replace(/\\s+/g, ' ').trim(), w: fr.width, h: fr.height, clip: cs(feats).clipPath, items: feats.querySelectorAll('li').length },
-      // (inside the stage, the screen's carousel copies and sprites are clipped by the screen: its box is what counts)
-      past: sec ? [...sec.querySelectorAll('*')].filter((e) => { if (e.closest('.howitworks__feats') || e.closest('svg') || (e.closest('.hiw-stage') && e !== stage)) return false; const b = e.getBoundingClientRect(); return b.width > 0 && (b.right > vw + 0.5 || b.left < -0.5); }).map((e) => e.className || e.tagName) : [],
+      // (inside the stage, the screen's carousel copies and sprites are clipped by the screen, and the background video
+      // by its box (overflow hidden): those boxes are what count)
+      past: sec ? [...sec.querySelectorAll('*')].filter((e) => { if (e.closest('.howitworks__feats') || e.closest('svg') || (e.closest('.hiw-stage') && e !== stage) || (e.closest('.howitworks__bg') && e !== bg)) return false; const b = e.getBoundingClientRect(); return b.width > 0 && (b.right > vw + 0.5 || b.left < -0.5); }).map((e) => e.className || e.tagName) : [],
       fonts: document.fonts.check('500 20px Inter') && document.fonts.check('20px "Permanent Marker"'),
     };
   })()`;
@@ -279,7 +298,9 @@ try {
     const cos = [...document.querySelectorAll('.hiw-chalk g[data-co]')].filter((g) => g.style.display !== 'none').map((g) => {
       const ts = [...g.querySelectorAll('text')].map((t) => t.getBoundingClientRect()).filter((b) => b.width > 0);
       if (!ts.length) return { id: g.dataset.co, box: null };
-      return { id: g.dataset.co, s: g.dataset.s, box: [Math.min(...ts.map((b) => b.left)) - st.left, Math.min(...ts.map((b) => b.top)) - st.top, Math.max(...ts.map((b) => b.right)) - st.left, Math.max(...ts.map((b) => b.bottom)) - st.top] };
+      const pr = g.querySelector('rect.hiw-prot'), pb = pr && pr.getBoundingClientRect();
+      return { id: g.dataset.co, s: g.dataset.s, box: [Math.min(...ts.map((b) => b.left)) - st.left, Math.min(...ts.map((b) => b.top)) - st.top, Math.max(...ts.map((b) => b.right)) - st.left, Math.max(...ts.map((b) => b.bottom)) - st.top],
+        prot: pr && { box: [pb.left - st.left, pb.top - st.top, pb.right - st.left, pb.bottom - st.top], fill: pr.getAttribute('fill'), a: pr.getAttribute('fill-opacity'), op: getComputedStyle(pr).opacity, blur: !!(pr.getAttribute('filter') && document.querySelector(pr.getAttribute('filter').slice(4, -1) + ' feGaussianBlur')) } };
     });
     return { cos, quad: window.__spinPhone.quad(), L: window.__spinPhone.layout, screen: document.querySelector('.hiw-stage').dataset.screen }; })()`;
 
@@ -307,44 +328,57 @@ try {
     ok(M.label && M.h2tag === 'H2' && M.said === 'How Bolt works', `${key}: the section is labelled by its heading, which reads "${M.said}" (want "How Bolt works")`);
     ok(M.howText === 'How' && M.worksText === 'works' && M.logoAlt === 'Bolt', `${key}: the parts are "${M.howText}", the logo (alt "${M.logoAlt}"), "${M.worksText}"`);
     ok(/^"?Inter/.test(M.howFont.fam) && M.howFont.w === '500' && M.howFont.color === 'rgb(24, 10, 83)', `${key}: "How" is Inter 500 navy (${M.howFont.fam.split(',')[0]} ${M.howFont.w} ${M.howFont.color})`);
-    ok(/^"?Permanent Marker/.test(M.worksFont.fam) && M.worksFont.tt === 'none' && M.worksFont.color === 'rgb(0, 0, 0)', `${key}: "works" is Permanent Marker in its lowercase glyphs, black (${M.worksFont.fam.split(',')[0]}, text-transform ${M.worksFont.tt}, ${M.worksFont.color})`);
+    ok(/^"?Inter/.test(M.worksFont.fam) && M.worksFont.w === '500' && M.worksFont.tt === 'none' && M.worksFont.color === 'rgb(24, 10, 83)', `${key}: "works" is Inter 500 navy like "How" (the owner's 12-10 node; ${M.worksFont.fam.split(',')[0]} ${M.worksFont.w}, text-transform ${M.worksFont.tt}, ${M.worksFont.color})`);
     ok(M.logoSrc === `/${LOGO}` && M.logoNat[0] === 554 && M.logoNat[1] === 230, `${key}: the logo is ${M.logoSrc} (${M.logoNat.join('x')}; want /${LOGO}, 554x230)`);
     ok(M.rv && M.rvIn && M.opacity === '1', `${key}: the title fades in once the section is on screen (rv ${M.rv}, shown ${M.rvIn}, opacity ${M.opacity})`);
     ok(M.fonts, `${key}: Inter and Permanent Marker are loaded`);
     ok(M.secPos === 'relative' && M.bandPos === 'relative' && +M.secZ < +M.bandZ, `${key}: the section (z ${M.secZ}) stays under the band (z ${M.bandZ}), whose phone hangs over it`);
     ok(!M.past.length && M.sec.x === 0 && near(M.sec.w, M.vw, 0.5), `${key}: the section is the window's width (${f1(M.sec.w)} of ${M.vw}) and nothing in it reaches past the window${M.past.length ? ` (${M.past.join(', ')})` : ''}`);
-    ok(M.bgKids === 0 && M.bgHidden === 'true' && M.bg && near(M.bg.y, M.sec.y, 0.5) && near(M.bg.h, M.sec.h, 0.5), `${key}: the background video's slot covers the section and is empty for now (${M.bgKids} child(ren))`);
+    ok(M.bgKids === 1 && M.vid && M.vid.src === VIDEO && M.vid.lazy === 'lazy' && M.vid.tab === '-1' && /autoplay/.test(M.vid.allow || '') && M.vid.pe === 'none' && M.bgpe === 'none' && M.bgHidden === 'true',
+      `${key}: the background is the owner's video, one frame, loaded as it nears the screen, decorative (${JSON.stringify(M.vid && { src: M.vid.src, lazy: M.vid.lazy, tab: M.vid.tab, pe: M.vid.pe })}, ${M.bgKids} child(ren))`);
+    if (M.vid && M.vid.r && M.bg) {
+      const F = M.vid.r, B = M.bg, o = [B.x - F.x, F.r - B.r, B.y - F.y, F.b - B.b];
+      ok(near(B.y, M.sec.y, 0.5) && near(B.h, M.sec.h, 0.5) && near(F.w / F.h, 16 / 9, 0.01) && Math.min(...o) >= 0.9 && near(o[0], o[1], 0.6) && near(o[2], o[3], 0.6),
+        `${key}: the video (16:9, ${f1(F.w)}x${f1(F.h)}) covers the section with 1px to spare, centered (past each side: ${o.map(f1).join(', ')})`);
+    }
     ok(M.feats && M.feats.items === 4 && M.feats.w <= 1 && M.feats.h <= 1 && SPEC_WORDS.every((w) => M.feats.text.includes(w)) && SPEC_WORDS.length === 10,
       `${key}: a visually hidden list of the four screens holds every call-out's words (${M.feats ? `${M.feats.items} items, ${f1(M.feats.w)}x${f1(M.feats.h)}` : 'none'}; missing: ${M.feats ? SPEC_WORDS.filter((w) => !M.feats.text.includes(w)).join(' / ') || 'none' : 'all'})`);
 
-    // The title: above the stage, its ink centered, its size.
-    const tu = M.howFont.fs / 52.664, wantTu = wide ? Math.max(M.vw / 1919, 28 / 52.664) : Math.min(28 / 52.664, (M.vw - 40) / 546);
-    ok(near(tu, wantTu, 0.002) && near(M.worksFont.fs, 76.362 * tu, 0.05), `${key}: "How" ${f1(M.howFont.fs)}px (want ${f1(52.664 * wantTu)}), "works" ${f1(M.worksFont.fs)}px (Figma's proportion)`);
-    ok(M.h2pos === 'relative' && near(M.h2.y, M.sec.y, 0.5) && M.h2.b <= M.stage.y + 0.5, `${key}: the title tops the section, above the stage (title ${f1(M.h2.y - M.sec.y)}-${f1(M.h2.b - M.sec.y)}, stage from ${f1(M.stage.y - M.sec.y)})`);
-    const wantPt = wide ? clamp(0.045 * M.vw, 48, 72) : clamp(0.08 * M.vw, 32, 48);
-    ok(near(M.h2pt, wantPt, 0.5), `${key}: ${f1(M.h2pt)}px over the title (want ${f1(wantPt)})`);
+    // The title: its size; computers at Figma's bottom-left place over the stage, phones above the stage, centered.
+    const u = M.vw / 1919;
+    const tu = M.howFont.fs / 52.691, wantTu = wide ? Math.max(u, 28 / 52.691) : Math.min(28 / 52.691, (M.vw - 40) / 460);
+    ok(near(tu, wantTu, 0.002) && near(M.worksFont.fs, 53 * tu, 0.05), `${key}: "How" ${f1(M.howFont.fs)}px (want ${f1(52.691 * wantTu)}), "works" ${f1(M.worksFont.fs)}px (Figma's 53 to 52.691)`);
+    if (wide) {
+      ok(M.h2pos === 'absolute' && near(M.h2.x - M.sec.x, TITLE.x * u, 0.6) && near(M.sec.b - M.h2.b, TITLE.bottom * u, 0.6) && near(M.h2.h, TITLE.h * tu, 0.6) && M.h2pt === 0,
+        `${key}: the title at Figma's bottom-left place: its box ${f1(M.h2.x - M.sec.x)} in, its bottom ${f1(M.sec.b - M.h2.b)} above the section's, ${f1(M.h2.h)} tall (want ${f1(TITLE.x * u)}, ${f1(TITLE.bottom * u)}, ${f1(TITLE.h * tu)})`);
+    } else {
+      ok(M.h2pos === 'relative' && near(M.h2.y, M.sec.y, 0.5) && M.h2.b <= M.stage.y + 0.5, `${key}: the title tops the section, above the stage (title ${f1(M.h2.y - M.sec.y)}-${f1(M.h2.b - M.sec.y)}, stage from ${f1(M.stage.y - M.sec.y)})`);
+      const wantPt = clamp(0.08 * M.vw, 32, 48);
+      ok(near(M.h2pt, wantPt, 0.5), `${key}: ${f1(M.h2pt)}px over the title (want ${f1(wantPt)})`);
+    }
     const lineY = M.h2.y + M.h2pt;
+    let titleInk = null;
+    await ev('window.__spinPhone.setT(5.2)'); await frames();   // a held frame: the stage under the title must not move between the shots
     const ink = await inkOf({ x: 0, y: Math.floor(M.h2.y), width: M.vw, height: Math.ceil(M.h2.h + 4) });
     const xs = Object.values(ink).filter(Boolean);
     if (xs.length === 3) {
       const L = Math.min(...xs.map((q) => q[0])), R = Math.max(...xs.map((q) => q[2]));
-      ok(near((L + R) / 2, M.vw / 2, 1.5), `${key}: the title's ink is centered on the page (${f1(L)}-${f1(R)}, middle ${f1((L + R) / 2)}, want ${f1(M.vw / 2)})`);
+      if (!wide) ok(near((L + R) / 2, M.vw / 2, 1.5), `${key}: the title's ink is centered on the page (${f1(L)}-${f1(R)}, middle ${f1((L + R) / 2)}, want ${f1(M.vw / 2)})`);
+      // (computers: the screen loop below proves the ink clear of the phone and of every call-out)
+      titleInk = [L - M.stage.x, Math.min(...xs.map((q) => q[1])) - M.stage.y, R - M.stage.x, Math.max(...xs.map((q) => q[3])) - M.stage.y];
+      // AFMBP-2776: the title's legibility protector (as the testimonials title's): white 0.6, blurred 7, 489x99 Figma px
+      // around the ink (24 past it at the sides, 16 above and under).
+      const P = await ev(`(() => { const h = document.querySelector('.howitworks__title'), c = getComputedStyle(h, '::before'); return { content: c.content, bg: c.backgroundColor, filter: c.filter, w: parseFloat(c.width), h: parseFloat(c.height), z: c.zIndex }; })()`);
+      const pw = 489 * tu, ph = 99 * tu, px0 = wide ? M.h2.x - 20 * tu : M.h2.x + M.h2.w / 2 - pw / 2, py0 = wide ? M.h2.y - 15.83 * tu : M.h2.y + M.h2pt - 15.83 * tu;
+      const T0 = Math.min(...xs.map((q) => q[1])), B0 = Math.max(...xs.map((q) => q[3]));
+      ok(P.content === '""' && P.bg === 'rgba(255, 255, 255, 0.6)' && near(+((/^blur\(([\d.]+)px\)$/.exec(P.filter) || [])[1]), 7 * tu, 0.01) && near(P.w, pw, 0.5) && near(P.h, ph, 0.5) && P.z === '-1'
+        && px0 <= L - 8 * tu && px0 + pw >= R + 8 * tu && py0 <= T0 - 8 * tu && py0 + ph >= B0 + 8 * tu,
+        `${key}: the title's ink on its protector, white 0.6 blurred 7, ${f1(pw)}x${f1(ph)} around it with 8 Figma px to spare (${JSON.stringify(P)}; box ${box([px0, py0, px0 + pw, py0 + ph])} vs ink ${box([L, T0, R, B0])})`);
       const cx = M.how.x;
-      const tol = Math.max(2.2, 2 / tu);
+      const tol = Math.max(2.6, 2 / tu);   // Chrome's Inter runs up to 2.5 Figma px wider than Figma's at 2560 (1.33x)
       for (const k of Object.keys(INK)) {
         const q = ink[k], fig = [(q[0] - cx) / tu + TITLE.x, (q[1] - lineY) / tu + TITLE.y, (q[2] - cx) / tu + TITLE.x, (q[3] - lineY) / tu + TITLE.y], d = fig.map((v, j) => v - INK[k][j]);
         ok(d.every((v) => Math.abs(v) <= tol), `${key}: "${k}" ink placed as in Figma's title: ${box(fig)} (want ${box(INK[k])}, within ${f1(tol)}; off ${box(d)})`);
-      }
-      if (wide) {
-        // The band's 3D phone hangs into the section's top: it must stay 8px clear of the title's ink.
-        const T = Math.min(...xs.map((q) => q[1]));
-        await ev(`(() => { const s = document.createElement('style'); s.id = '__mag'; s.textContent = '.howitworks > * { visibility: hidden !important; } .howitworks { background: #ff00ff !important; }'; document.head.append(s); })()`);
-        await frames(); await sleep(80);
-        const strip = await shot({ x: Math.floor(L), y: Math.floor(M.sec.y), width: Math.ceil(R - L), height: Math.max(1, Math.ceil(T - M.sec.y)) });
-        await ev(`document.getElementById('__mag').remove()`);
-        let low = -1;
-        for (let y = 0; y < strip.h; y++) for (let x = 0; x < strip.w; x++) { const [r, g, b] = strip.at(x, y); if (!(r > 235 && g < 30 && b > 235)) low = y; }
-        ok(T - (M.sec.y + low + 1) >= 8, `${key}: the band's phone (down to ${low + 1}px into the section over the title's width) stays ${f1(T - M.sec.y - low - 1)}px clear of the title's ink (want at least 8)`);
       }
     } else ok(false, `${key}: the title's three parts drawn (have ${Object.keys(ink).filter((k) => ink[k]).join(', ')})`);
 
@@ -370,6 +404,14 @@ try {
       const hits = [];
       for (let i = 0; i < bx.length; i++) for (let j = i + 1; j < bx.length; j++) if (boxesMeet(bx[i].box, bx[j].box)) hits.push(`${bx[i].id} / ${bx[j].id}`);
       ok(!hits.length, `${key} ${SCREENS[s]}: no call-out's words over another's${hits.length ? ` (${hits.join(', ')})` : ''}`);
+      if (wide && titleInk) {
+        const pad = [titleInk[0] - 6, titleInk[1] - 6, titleInk[2] + 6, titleInk[3] + 6];
+        const tHits = bx.filter((c) => boxesMeet(c.box, pad)).map((c) => c.id);
+        ok(!boxMeetsPoly(pad, phone) && !tHits.length, `${key} ${SCREENS[s]}: the title's ink (with 6px around it) clear of the phone and of every call-out${tHits.length ? ` (meets ${tHits.join(', ')})` : ''}${boxMeetsPoly(pad, phone) ? ' (meets the phone)' : ''}`);
+      }
+      // AFMBP-2776: each call-out's words sit on their soft white patch (over the owner's moving mosaic).
+      const badProt = bx.filter((c) => !(c.prot && c.prot.fill === '#fff' && c.prot.a === '0.7' && +c.prot.op === 1 && c.prot.blur && c.prot.box[0] <= c.box[0] - 4 && c.prot.box[1] <= c.box[1] - 2 && c.prot.box[2] >= c.box[2] + 4 && c.prot.box[3] >= c.box[3] + 2));
+      ok(!badProt.length, `${key} ${SCREENS[s]}: every call-out's words on a blurred white 0.7 patch that covers them${badProt.length ? ` (${badProt.map((c) => `${c.id} ${JSON.stringify(c.prot)} vs ${box(c.box)}`).join('; ')})` : ''}`);
       const onPhone = bx.filter((c) => boxMeetsPoly(c.box, phone));
       ok(!onPhone.length, `${key} ${SCREENS[s]}: no call-out's words over the phone${onPhone.length ? ` (${onPhone.map((c) => `${c.id} ${box(c.box)}`).join('; ')})` : ''}`);
     }
