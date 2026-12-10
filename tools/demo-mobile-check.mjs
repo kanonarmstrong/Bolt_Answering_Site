@@ -29,6 +29,9 @@
 //     screen), "Call again" 253x49 at 33/194 (Inter Bold, the nodes' shadow), the cross at 304; Call
 //     again places the call again (one more call, back to Calling); still counted as demo_call_failed
 //     with reason caller_silent; a call that never connected keeps the failure card;
+//   - AFMBP-2799 (owner, 12-10): a call the caller spoke in that then ended before the assistant hung up
+//     (the recap's assistantHungUp false) gets the dropped-call card too, counted as demo_call_failed with
+//     reason dropped; a finished demo (true) or one the server can't tell about (absent) is the success recap;
 //   - "You call us": the card shows THIS session's code, the same after the page is hidden
 //     and shown again, with no second code fetched.
 // AFMBP-2596 (the owner's 11-12 update; nodes 2657:1639 empty, 2891:986 filled, 2894:1135 /
@@ -56,7 +59,7 @@
 //      NC=no_zoom_floor | NC=no_x | NC=code_x_off | NC=x_dead | NC=regular_btns | NC=flat_cta |
 //      NC=old_success_pitch | NC=old_figure | NC=no_never | NC=big_help | NC=no_tel |
 //      NC=answered_any | NC=silent_ok | NC=no_wait | NC=silent_spam | NC=drop_copy | NC=drop_tall |
-//      NC=drop_btn — negative controls on the SERVED copy only; each must FAIL.
+//      NC=drop_btn | NC=dropped_ok | NC=dropped_any — negative controls on the SERVED copy only; each must FAIL.
 // AFMBP-2576 (owner, 2026-11-12): the text in the form's three fields is 20% smaller: 16.8px on
 // a phone (the node's 21px), 17.6px on a computer (22px), placeholders with it; where the phone
 // card is scaled down (under 337px) the size on screen never drops under 16px.
@@ -93,6 +96,10 @@ const MUTATE = {
   no_wait: ['demo.js', (x) => cut(x, "Date.now() - endedAt < 15000", "Date.now() - endedAt < 0")],
   // AFMBP-2791: a call that connected and dropped before the caller spoke gets the spam-blocker card again.
   silent_spam: ['demo.js', (x) => cut(x, "return never ? onFailed() : renderCallDropped();", "return onFailed();")],
+  // AFMBP-2799: a call that dropped after the caller spoke still ends on the success recap.
+  dropped_ok: ['demo.js', (x) => cut(x, "var dropped = !never && !silent && d.assistantHungUp === false && turns.some(function (t) { return !t.assistant; });", "var dropped = false;")],
+  // AFMBP-2799: any call the assistant didn't hang up treated as dropped, even when the server can't tell (null / absent).
+  dropped_any: ['demo.js', (x) => cut(x, "d.assistantHungUp === false && turns.some", "d.assistantHungUp !== true && turns.some")],
   // AFMBP-2791: the dropped-call card's words not the node's.
   drop_copy: ['demo.js', (x) => cut(x, "h('p', {}, [h('b', { text: 'Looks like the call dropped.' })]),", "h('p', {}, [h('b', { text: 'The call dropped.' })]),")],
   // AFMBP-2791: the dropped-call card at the failure card's height (445, not the node's 277).
@@ -555,6 +562,8 @@ try {
     ['completed in 0 seconds (the phone never picked up; before the server change)', { status: 'completed', durationSec: 0, transcript: null }, 'not_answered', 'fail'],
     ['the caller hung up during the greeting (only the assistant spoke)', { status: 'completed', durationSec: 4, transcript: ASSISTANT_ONLY, transcriptReady: true }, 'caller_silent', 'drop'],
     ['nobody spoke (the transcript is in, empty)', { status: 'completed', durationSec: 2, transcript: [], transcriptReady: true }, 'caller_silent', 'drop'],
+    // AFMBP-2799: the caller spoke, then the call ended before the assistant hung up (the server's assistantHungUp false).
+    ['the caller spoke, then the call dropped before the assistant finished', { status: 'completed', durationSec: 30, transcript: TRANSCRIPT, transcriptReady: true, assistantHungUp: false }, 'dropped', 'drop'],
   ]) {
     const card = want === 'fail' ? 'the failure card (spam blockers)' : 'the dropped-call card';
     ok(await callFor(recap), `no conversation, ${name}: the Calling card first`);
@@ -566,6 +575,16 @@ try {
     ok(evs('demo_call_failed', (d) => d.call_id === 'out-1' && d.reason === reason && d.stage === 'call_status').length === 1 && evs('demo_call_finished').length === 0 && evs('demo_transcript_shown').length === 0,
       `no conversation, ${name}: demo_call_failed once with reason ${reason}, no demo_call_finished or demo_transcript_shown (${JSON.stringify(api.events.filter((e) => /^demo_(call_failed|call_finished|transcript_shown)$/.test(e.type)).map((e) => [e.type, e.data.reason]))})`);
   }
+  // AFMBP-2799: a conversation the assistant finished (it hung up) is the success recap, as is one the server can't
+  // tell about yet (no assistantHungUp: an older server); neither counts as failed.
+  for (const [name, extra] of [['the assistant hung up (the demo finished)', { assistantHungUp: true }], ['the server says nothing about it', {}]]) {
+    ok(await callFor({ status: 'completed', durationSec: 60, transcript: TRANSCRIPT, transcriptReady: true, ...extra }), `conversation, ${name}: the Calling card first`);
+    ok(await waitScreen('recap', 8000), `conversation, ${name}: the success recap (have ${await screen()})`);
+    ok(evs('demo_call_failed').length === 0 && evs('demo_transcript_shown', (d) => d.call_id === 'out-1').length === 1, `conversation, ${name}: never counted as failed, its transcript shown once (${JSON.stringify(api.events.filter((e) => /^demo_(call_failed|transcript_shown)$/.test(e.type)).map((e) => [e.type, e.data.reason || '']))})`);
+  }
+  // Back to a dropped call for the card's own checks.
+  ok(await callFor({ status: 'completed', durationSec: 2, transcript: [], transcriptReady: true }), 'dropped: the Calling card first');
+  ok(await waitScreen('drop', 8000), `dropped: the dropped-call card (have ${await screen()})`);
   // AFMBP-2791: the dropped-call card itself (3100:1056), as the last case left it.
   console.log('[phone] AFMBP-2791: the dropped-call card (3100:1056)');
   ok((await screen()) === 'drop', `dropped: on the dropped-call card (have ${await screen()})`);

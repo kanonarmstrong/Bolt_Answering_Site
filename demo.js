@@ -194,7 +194,7 @@
   // complete; a tap before that warms them as the demo opens (openModal). The ad landing's
   // card (AFMBP-2612) never shows this card, so it never fetches them. AFMBP-2695: the 11-24
   // redraw's four new drawings carry -v4 in their names.
-  var CHOICE_ART = ['demo-c-sierra-v4.png', 'demo-c-words-v4.svg', 'demo-c-live-v4.svg', 'demo-c-call.svg', 'demo-c-get.svg', 'demo-c-review-v4.svg'];
+  var CHOICE_ART = ['demo-c-sierra-still.webp', 'demo-c-words-v4.svg', 'demo-c-live-v4.svg', 'demo-c-call.svg', 'demo-c-get.svg', 'demo-c-review-v4.svg'];
   var choiceWarmed = false;
   function warmChoice() {
     if (choiceWarmed) return;
@@ -474,9 +474,10 @@
       track('demo_mode_selected', { mode: 'outbound' });
       renderPhone();
     });
+    var art = h('span', { class: 'demo-c__art', 'aria-hidden': 'true' });
     setBody([
-      // Sierra, drawn faintly behind the words (2946:1708).
-      h('span', { class: 'demo-c__art', 'aria-hidden': 'true' }),
+      // Sierra (2946:1708): the owner's video, its first frame as a still until it plays (AFMBP-2800).
+      art,
       // "Meet Sierra." and the pitch: one drawing (2946:1773); the heading and the words
       // under it reach screen readers as hidden text, the dialog's one heading first.
       h('div', { class: 'demo-c__words' }, [
@@ -495,7 +496,70 @@
         h('p', { class: 'demo-c__vh', text: '“Bolt booked a job and paid for itself in a day.”' })
       ])
     ], 'choice');
+    sierraVideo(art);
     ensureInbound().then(function (s) { if (s) call.setAttribute('href', s.telUri); });
+  }
+  // AFMBP-2800 (owner, 12-10, Figma 2946:1666): Sierra is the owner's video (Streamable 9sxyna) in her
+  // box, starting 2 seconds after the card opens ("delay the start of the demo background video for two
+  // seconds"). From the first paint the box shows the video's first frame as a still (demo.css). The video
+  // loads as the card opens, paused and hidden; 2 s after the card opened it is told to play (player.js,
+  // the postMessage protocol Streamable speaks, as hiw-phone.js uses it), and it shows only once it reports
+  // playing: the box is never black or empty while the player loads. A player that never answers leaves
+  // the still. Reduced motion: the still only. Decoration: aria-hidden, no tab stop, takes no clicks.
+  // The box records its state for the checks: data-video still / loading / requested / playing,
+  // data-video-t0 (when the card opened, page time) and data-video-at, the ms after the card opened
+  // when the video was told to play.
+  var SIERRA_VIDEO = 'https://streamable.com/e/9sxyna?autoplay=0&muted=1&nocontrols=1';
+  var SIERRA_DELAY_MS = 2000;
+  var STREAMABLE_ORIGIN = 'https://streamable.com';
+  function reducedMotion() {
+    try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; }
+  }
+  function sierraVideo(art) {
+    var opened = Date.now();
+    art.setAttribute('data-video', 'still');
+    try { art.setAttribute('data-video-t0', String(Math.round(performance.now()))); } catch (e) {}
+    if (reducedMotion()) return;
+    var f = document.createElement('iframe');
+    f.className = 'demo-c__vid';
+    f.setAttribute('src', SIERRA_VIDEO);
+    f.setAttribute('allow', 'autoplay; fullscreen');
+    f.setAttribute('tabindex', '-1');
+    f.setAttribute('title', '');
+    f.setAttribute('aria-hidden', 'true');
+    art.appendChild(f);
+    art.setAttribute('data-video', 'loading');
+    var ready = false, wanted = false;
+    function post(method, value) {
+      var m = { context: 'player.js', version: '0.0.1', method: method };
+      if (value) { m.value = value; m.listener = value; }
+      try { f.contentWindow.postMessage(JSON.stringify(m), STREAMABLE_ORIGIN); } catch (e) {}
+    }
+    function play() { post('mute'); post('play'); }
+    function onMsg(e) {
+      if (!art.isConnected) { window.removeEventListener('message', onMsg); return; }
+      if (e.origin !== STREAMABLE_ORIGIN || e.source !== f.contentWindow) return;
+      var d;
+      try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch (x) { return; }
+      if (!d || d.context !== 'player.js') return;
+      if (d.event === 'ready') {
+        if (ready) return;
+        ready = true;
+        post('addEventListener', 'play');
+        if (wanted) play();
+      } else if (d.event === 'play' && wanted) {
+        art.setAttribute('data-video', 'playing');
+        f.className = 'demo-c__vid demo-c__vid--on';
+      }
+    }
+    window.addEventListener('message', onMsg);
+    setTimeout(function () {
+      if (!art.isConnected) { window.removeEventListener('message', onMsg); return; }
+      wanted = true;
+      art.setAttribute('data-video', 'requested');
+      art.setAttribute('data-video-at', String(Date.now() - opened));
+      if (ready) play();
+    }, SIERRA_DELAY_MS);
   }
   // AFMBP-2273 — the sign-up offer. AFMBP-2714: the owner's email card, handoff contract v1 in
   // AFMBP-2712; AFMBP-2726: its layout of 2026-11-30, Figma 2979:978 (field empty) / 3006:1089
@@ -1319,9 +1383,13 @@
             if (!opts.mode && !recapShown) {
               var never = d.durationSec === 0;
               var silent = (turns.length > 0 || d.transcriptReady === true) && !turns.some(function (t) { return !t.assistant; });
-              if (never || silent) {
+              // AFMBP-2799: the caller spoke, then the call ended before the assistant finished the demo (the
+              // server found no hang-up call by the assistant in the conversation). null/absent = not known:
+              // the recap shows as before.
+              var dropped = !never && !silent && d.assistantHungUp === false && turns.some(function (t) { return !t.assistant; });
+              if (never || silent || dropped) {
                 stopRecap(); settled();
-                track('demo_call_failed', { stage: 'call_status', reason: never ? 'not_answered' : 'caller_silent', call_id: callId });
+                track('demo_call_failed', { stage: 'call_status', reason: never ? 'not_answered' : silent ? 'caller_silent' : 'dropped', call_id: callId });
                 return never ? onFailed() : renderCallDropped();
               }
               if (!turns.length && Date.now() - endedAt < 15000) { recapTimer = setTimeout(tick, 3000); return; }
