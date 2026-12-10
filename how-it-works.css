@@ -1,39 +1,44 @@
 /* AFMBP-2780 (owner): "How bolt works", the home page's section under the "More jobs. Less hassle." band (Figma
-   Website 3036:2859, the section's frame 3061:1452). The frame's fill is the owner's video (Streamable mbeafi,
-   Figma's FILL), at full brightness: the owner took off Figma's 20% black shade (the frame's second fill; AFMBP-2788);
-   its title, "How [the bolt logo] works", sits at its bottom left.
+   Website 3036:2859, the section's frame 3061:1452), titled "How [the bolt logo] works". AFMBP-2776 (owner, 12-09:
+   the phone animation "built in code vs. shown in an embedded video"; "How Bolt works rebuild approved"): Claude
+   Design's spin phone (spin-phone.js) plays here in place of the owner's earlier video (Streamable mbeafi), on the
+   handoff's light board (#f9fbff, its direction B). The owner's background video is still to come: its slot
+   (.howitworks__bg) covers the section behind the stage, empty until then.
 
-   861px and wider (where the band's phone hangs over the section's top, as in Figma): Figma's frame, 1919 x 886,
-   drawn at the page's width. 1 px of the frame is var(--u) = the section's width / 1919, so the section keeps the
-   frame's shape and the title its place and size. The video covers the section like the site's other videos (16:9,
-   centered both ways, 1px past each edge), as Figma's FILL does, and the section crops the rest: the same strip of
-   the video as Figma (about 9% off its top and bottom). The title's three parts match Figma's ink: "How" (Inter
-   500, 52.664, -0.6583 letter-spacing), the logo (160.227 x 66.833 at 227.1, 687.7, Figma's FILL of its image) and
-   "works" (Permanent Marker 76.362, in its lowercase glyphs as Figma draws it, not the .marker class's capitals).
+   The stage is the handoff's: 16px in from each side, at most 1920 wide. 1000px and wider (computers), the phone
+   stands in the middle with its marker call-outs left and right: the stage is 60% of its width tall, 560 to 820.
+   Narrower, the call-outs sit above and below the phone, two per screen: the stage is the phone's height (1.12x
+   the stage's width, 360 to 600) plus a band for them above and below (5 times their type size, 17-24px:
+   5.6% of the width). spin-phone.js sets the same height in whole pixels; this rule reserves it before it runs,
+   so nothing moves when it does.
 
-   860px and narrower (phones and tablets held upright; no phone frame in Figma; the owner's layout, 12-08): the
-   video zoomed in: a square box the page's width that the video covers top to bottom (1px past each edge), about
-   1.8x the size of the whole 16:9 video, right under the band (AFMBP-2786: no white strip above it). A square shows
-   56.25% of the video's width; its words and arrows span 26.72%-78.59% of it over the whole loop (measured from
-   frames 0.25 s apart, the phone's spins included), so the crop is centered on them, at 52.66% of the video's width,
-   and none of them is cut. The title plays over the video in the square's bottom-right corner, below the phone
-   (AFMBP-2786): its letters' right and bottom edges 3.6% of the square in, sized with the square ("How" 22px on a
-   390px phone: 1 Figma px = the square / 933.6). Under it the video's lowest ink over the whole loop (the phone's
-   tip, 85% of the square's height) stays about 4% of the square above the title's top (89%). */
-.howitworks { position: relative; z-index: 0; container-type: inline-size; background: #fff; --u: calc(100cqw / 1919); --tu: calc(100cqw / 933.6); }
-.howitworks__bg { position: relative; overflow: hidden; aspect-ratio: 1 / 1; pointer-events: none; }
+   The title keeps Figma's three parts (matched to Figma's ink): "How" (Inter 500, 52.664, -0.6583
+   letter-spacing), the logo (160.227 x 66.833, Figma's FILL of its image) and "works" (Permanent Marker 76.362, in
+   its lowercase glyphs as Figma draws it, not the .marker class's capitals). It sits above the stage, centered by
+   its ink, at every width: at Figma's bottom-left place the leaning phone's corner ran into "works" (1000-1440
+   wide). Phones: "How" 28px (smaller only to fit). Computers: Figma's size at the page's width (1 Figma px = the
+   section's width / 1919), never under the phones' 28px, and 4.5% of the width (48-72px) clear above it: the
+   "More jobs" band's 3D phone hangs up to 45px into the section's top (measured at 1000-1920 wide, at every scroll
+   position: 1440 wide is the deepest). */
+.howitworks {
+  position: relative; z-index: 0; container-type: inline-size; background: #f9fbff;
+  --u: calc(100cqw / 1919); --tu: min(calc(28px / 52.664), calc((100cqw - 40px) / 546));
+  --hiw-ml: 12.7; --hiw-mr: 12.6;
+}
+.howitworks__bg { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 .howitworks__vidframe {
-  position: absolute; left: 50%; top: 50%; transform: translate(-52.66%, -50%);
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
   min-width: calc(100% + 2px); min-height: calc(100% + 2px);
   width: auto; height: auto; aspect-ratio: 16 / 9; border: 0; pointer-events: none;
 }
 /* One line, its box the logo's box: the words take no height (line-height 0) and the spaces between the parts no
    width (font-size 0 on the heading; they keep the heading's text "How Bolt works" for screen readers). The words
    sit on one baseline, 7.43 above the logo's bottom (Figma: "How"'s baseline at 747.1, the logo's bottom at 754.5).
-   In the phone's corner its letters, not its box, are 3.6% in: "works" in Permanent Marker draws 8.9 Figma px past
-   the box's right edge. */
+   Centered, the line's box would leave its ink 7 Figma px right of center ("works" in Permanent Marker draws past
+   its box), so the right padding is 14 more: the ink is centered. */
 .howitworks__title {
-  position: absolute; z-index: 1; right: calc(3.6cqw + 8.9 * var(--tu)); bottom: 3.6cqw; margin: 0;
+  position: relative; z-index: 2; margin: 0;
+  padding: clamp(32px, 8vw, 48px) calc(var(--pad) + 14 * var(--tu)) clamp(8px, 2vw, 16px) var(--pad); text-align: center;
   white-space: nowrap; font-size: 0; line-height: 0; font-weight: 500; color: var(--navy);
 }
 .howitworks__how { font-size: calc(52.664 * var(--tu)); letter-spacing: calc(-0.6583 * var(--tu)); }
@@ -43,11 +48,38 @@
   margin: 0 calc(var(--hiw-mr) * var(--tu)) 0 calc(var(--hiw-ml) * var(--tu));
 }
 .howitworks__works { font-size: calc(76.362 * var(--tu)); letter-spacing: calc(-0.6583 * var(--tu)); text-transform: none; color: #000; }
-.howitworks { --hiw-ml: 12.7; --hiw-mr: 12.6; }
 
-@media (min-width: 861px) {
-  .howitworks { aspect-ratio: 1919 / 886; overflow: hidden; --tu: var(--u); }
-  .howitworks__bg { position: absolute; inset: 0; aspect-ratio: auto; }
-  .howitworks__vidframe { transform: translate(-50%, -50%); }
-  .howitworks__title { left: calc(102 * var(--u)); top: calc(687.698 * var(--u)); right: auto; bottom: auto; }
+/* ---- the stage (spin-phone.js builds its layers: the floor shadow, the phone, the screen, the ambient effects,
+   the marker call-outs) ---- */
+.hiw-stage {
+  position: relative; z-index: 1; width: calc(100% - 32px); max-width: 1920px; margin: 0 auto; touch-action: pan-y;
+  height: calc(clamp(360px, (100cqw - 32px) * 1.12, 600px) + 2 * clamp(85px, (100cqw - 32px) * .28, 120px));
 }
+.hiw-gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; filter: drop-shadow(0 30px 50px rgba(24, 10, 83, .22)); }
+.hiw-scr { position: absolute; inset: 0; pointer-events: none; }
+.hiw-s {
+  position: absolute; left: 0; top: 0; width: 402px; height: 874px; transform-origin: 0 0; overflow: hidden;
+  background: #f9fbff; backface-visibility: hidden; display: none;
+}
+.hiw-s img { width: 100%; height: 100%; max-width: none; display: block; }
+.hiw-sp, .hiw-spi { position: absolute; left: 0; top: 0; width: 402px; height: 874px; }
+.hiw-spi { background-repeat: no-repeat; background-size: 402px 874px; will-change: transform, opacity; }
+.hiw-caret { position: absolute; width: 2px; background: #180a53; border-radius: 1px; display: none; }
+.hiw-elapsed {
+  position: absolute; left: 330px; top: 396px; font: 500 9.6px/12px Inter, system-ui, sans-serif; color: #180a53;
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.hiw-ov { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.hiw-floor {
+  position: absolute; left: 0; top: 0; border-radius: 50%; pointer-events: none; opacity: 0;
+  background: radial-gradient(closest-side, rgba(24, 10, 83, .22), rgba(24, 10, 83, 0));
+}
+.hiw-chalk-text { font-family: "Permanent Marker", cursive; letter-spacing: .4px; }
+
+@media (min-width: 1000px) {
+  .howitworks { --tu: max(var(--u), calc(28px / 52.664)); }
+  .howitworks__title { padding-top: clamp(48px, 4.5vw, 72px); }
+  .hiw-stage { height: clamp(560px, min(100cqw - 32px, 1920px) * .6, 820px); }
+}
+/* No WebGL: no phone; the title stays, with room under it. */
+.howitworks--flat .howitworks__title { padding-bottom: clamp(32px, 8vw, 48px); }

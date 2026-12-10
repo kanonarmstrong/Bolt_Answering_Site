@@ -152,7 +152,7 @@
   <link rel="stylesheet" href="hero-phone.css?v=4" />
   <link rel="stylesheet" href="review-carousel.css?v=14" />
   <link rel="stylesheet" href="testimonials.css?v=11" />
-  <link rel="stylesheet" href="how-it-works.css?v=2" />
+  <link rel="stylesheet" href="how-it-works.css?v=3" />
   <noscript><style>.reviews .rq { animation-play-state: running !important; }</style></noscript>
   <!-- AFMBP-2113: fetch the 3D phone's code while the hero picture loads, at low
        priority so the picture (the page's largest paint) still goes first. -->
@@ -400,14 +400,21 @@
   </section>
 
   <!-- ===================== HOW BOLT WORKS ===================== -->
-  <!-- AFMBP-2780 (owner, Figma Website 3061:1452): their video (Streamable mbeafi, their embed's settings: muted so
-       it can autoplay, no controls; no shade over it since AFMBP-2788), with the title "How [logo] works". The video loads as it
-       nears the screen and is decorative: the title names the section. how-it-works.css lays it out. -->
+  <!-- AFMBP-2780 (owner, Figma Website 3061:1452): the title "How [logo] works". AFMBP-2776 (owner, 12-09: the phone
+       animation "built in code vs. shown in an embedded video"): Claude Design's spin phone (spin-phone.js) in place of
+       the video, on the light board. The stage is decoration (aria-hidden); its words are the heading and the hidden
+       list below, for screen readers and search. The background video's slot (__bg) waits for the owner's link.
+       how-it-works.css lays it out. -->
   <section class="howitworks" id="how-it-works" aria-labelledby="how-it-works-title" data-reveal>
+    <div class="howitworks__bg" aria-hidden="true"></div>
     <h2 class="howitworks__title rv" id="how-it-works-title"><span class="howitworks__how">How</span> <img class="howitworks__logo" src="assets/how-it-works-logo.png?v=1" alt="Bolt" width="554" height="230" loading="lazy" decoding="async" /> <span class="marker howitworks__works">works</span></h2>
-    <div class="howitworks__bg" aria-hidden="true">
-      <iframe class="howitworks__vidframe" tabindex="-1" title="" allow="autoplay; fullscreen" loading="lazy" src="https://streamable.com/e/mbeafi?autoplay=1&amp;muted=1&amp;nocontrols=1"></iframe>
-    </div>
+    <div class="hiw-stage" aria-hidden="true"></div>
+    <ul class="sr-only howitworks__feats">
+      <li><h3>Calls</h3><p>Marks important calls. Detects emergencies. Qualifies leads.</p></li>
+      <li><h3>Call detail</h3><p>Quick summaries. Call transcripts. One-tap replies.</p></li>
+      <li><h3>Schedule</h3><p>Auto scheduling. Optimized bookings &amp; routing.</p></li>
+      <li><h3>Customers</h3><p>Automatic customer records. Automatic customer sorting.</p></li>
+    </ul>
   </section>
 
   <!-- ===================== SIGN UP / HOW IT WORKS ===================== -->
@@ -568,5 +575,6 @@
   <script src="subscribe.js?v=1"></script>
   <script type="module" src="hero-phone.js?v=9"></script>
   <script type="module" src="hiw-phone.js?v=11"></script>
+  <script type="module" src="spin-phone.js?v=1"></script>
 </body>
 </html>
