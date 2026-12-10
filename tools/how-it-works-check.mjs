@@ -80,6 +80,14 @@ const MUTATE = {
   titletop: ['how-it-works.css', '.howitworks__title { position: absolute; left: calc(102 * var(--u)); bottom: calc(142.53 * var(--u)); padding: 0; text-align: left; }', '.howitworks__title { padding-top: 48px; }'],
   // The title moved right onto the phone on computers.
   titleright: ['how-it-works.css', 'left: calc(102 * var(--u)); bottom: calc(142.53 * var(--u));', 'left: calc(560 * var(--u)); bottom: calc(142.53 * var(--u));'],
+  // AFMBP-2801: phones: the arrows back at full length.
+  arrowfull: ['spin-phone.js', 'const ARROW_COMPACT = 0.5', 'const ARROW_COMPACT = 1'],
+  // AFMBP-2802: the title's protector see-through again (white 0.6).
+  protalpha: ['how-it-works.css', '  background: #fff; filter: blur(calc(7 * var(--tu)));', '  background: rgba(255, 255, 255, 0.6); filter: blur(calc(7 * var(--tu)));'],
+  // AFMBP-2802: phones: the title centered again (not on the nav logo's 'b').
+  titlecenter: ['how-it-works.css', '  padding: clamp(32px, 8vw, 48px) 0 clamp(8px, 2vw, 16px) calc(var(--navx) - 4 * var(--tu)); text-align: left;\n', '  padding: clamp(32px, 8vw, 48px) calc(var(--pad) + 2 * var(--tu)) clamp(8px, 2vw, 16px) var(--pad); text-align: center;\n'],
+  // AFMBP-2802: phones: the title at its old size ("How" 28px).
+  title28: ['how-it-works.css', '--tu: min(calc(35px / 52.691),', '--tu: min(calc(28px / 52.691),'],
   // No white patch behind the call-outs' words.
   noprot: ['spin-phone.js', 'const PROT_ALPHA = 0.7', 'const PROT_ALPHA = 0'],
   // No protector behind the title.
@@ -259,6 +267,7 @@ try {
       h2: R(h2), h2pt: h2 && parseFloat(cs(h2).paddingTop), h2pos: h2 && cs(h2).position, rv: h2 && h2.classList.contains('rv'), rvIn: h2 && h2.classList.contains('rv--in'), opacity: h2 && cs(h2).opacity,
       how: R(how), howText: how && how.textContent, howFont: how && { fam: cs(how).fontFamily, w: cs(how).fontWeight, fs: parseFloat(cs(how).fontSize), color: cs(how).color },
       works: R(works), worksText: works && works.textContent, worksFont: works && { fam: cs(works).fontFamily, w: cs(works).fontWeight, fs: parseFloat(cs(works).fontSize), tt: cs(works).textTransform, color: cs(works).color },
+      navLogo: R(document.querySelector('header.nav .logo img')),
       logo: R(logo), logoSrc: logo && new URL(logo.currentSrc || logo.src).pathname, logoNat: logo && [logo.naturalWidth, logo.naturalHeight], logoAlt: logo && logo.getAttribute('alt'),
       bgKids: bg ? bg.children.length : -1, bgHidden: bg && bg.getAttribute('aria-hidden'), bg: R(bg), bgpe: bg && cs(bg).pointerEvents,
       vid: (() => { const f = bg && bg.querySelector('iframe'); return f && { src: f.getAttribute('src'), lazy: f.getAttribute('loading'), tab: f.getAttribute('tabindex'), allow: f.getAttribute('allow'), pe: cs(f).pointerEvents, r: R(f) }; })(),
@@ -302,7 +311,8 @@ try {
       return { id: g.dataset.co, s: g.dataset.s, box: [Math.min(...ts.map((b) => b.left)) - st.left, Math.min(...ts.map((b) => b.top)) - st.top, Math.max(...ts.map((b) => b.right)) - st.left, Math.max(...ts.map((b) => b.bottom)) - st.top],
         prot: pr && { box: [pb.left - st.left, pb.top - st.top, pb.right - st.left, pb.bottom - st.top], fill: pr.getAttribute('fill'), a: pr.getAttribute('fill-opacity'), op: getComputedStyle(pr).opacity, blur: !!(pr.getAttribute('filter') && document.querySelector(pr.getAttribute('filter').slice(4, -1) + ' feGaussianBlur')) } };
     });
-    return { cos, quad: window.__spinPhone.quad(), L: window.__spinPhone.layout, screen: document.querySelector('.hiw-stage').dataset.screen }; })()`;
+    const arrows = Object.fromEntries(window.__spinPhone.callouts().map((c) => [c.id, { S: c.S, S0: c.S0, d: c.arrow }]));
+    return { cos, arrows, quad: window.__spinPhone.quad(), L: window.__spinPhone.layout, screen: document.querySelector('.hiw-stage').dataset.screen }; })()`;
 
   // ================= the section at every size =================
   for (const [W, H] of SIZES) {
@@ -346,7 +356,10 @@ try {
 
     // The title: its size; computers at Figma's bottom-left place over the stage, phones above the stage, centered.
     const u = M.vw / 1919;
-    const tu = M.howFont.fs / 52.691, wantTu = wide ? Math.max(u, 28 / 52.691) : Math.min(28 / 52.691, (M.vw - 40) / 460);
+    // AFMBP-2802: phones and tablets: 25% bigger ("How" 35px), the H's left edge on the nav logo's 'b' (its stem 23/357 of
+    // the logo's height in), as much room at the right; smaller only to fit.
+    const navx = M.navLogo.x + M.navLogo.h * 23 / 357;
+    const tu = M.howFont.fs / 52.691, wantTu = wide ? Math.max(u, 28 / 52.691) : Math.min(35 / 52.691, (M.vw - 2 * navx) / 444);
     ok(near(tu, wantTu, 0.002) && near(M.worksFont.fs, 53 * tu, 0.05), `${key}: "How" ${f1(M.howFont.fs)}px (want ${f1(52.691 * wantTu)}), "works" ${f1(M.worksFont.fs)}px (Figma's 53 to 52.691)`);
     if (wide) {
       ok(M.h2pos === 'absolute' && near(M.h2.x - M.sec.x, TITLE.x * u, 0.6) && near(M.sec.b - M.h2.b, TITLE.bottom * u, 0.6) && near(M.h2.h, TITLE.h * tu, 0.6) && M.h2pt === 0,
@@ -363,19 +376,21 @@ try {
     const xs = Object.values(ink).filter(Boolean);
     if (xs.length === 3) {
       const L = Math.min(...xs.map((q) => q[0])), R = Math.max(...xs.map((q) => q[2]));
-      if (!wide) ok(near((L + R) / 2, M.vw / 2, 1.5), `${key}: the title's ink is centered on the page (${f1(L)}-${f1(R)}, middle ${f1((L + R) / 2)}, want ${f1(M.vw / 2)})`);
+      if (!wide) ok(Math.abs(L - navx) <= 1 && R <= M.vw - navx + 1, `${key}: the title's ink starts on the nav logo's 'b' (${f1(L)}-${f1(R)}, want from ${f1(navx)}, within 1px, and ending by ${f1(M.vw - navx)})`);
       // (computers: the screen loop below proves the ink clear of the phone and of every call-out)
       titleInk = [L - M.stage.x, Math.min(...xs.map((q) => q[1])) - M.stage.y, R - M.stage.x, Math.max(...xs.map((q) => q[3])) - M.stage.y];
-      // AFMBP-2776: the title's legibility protector (as the testimonials title's): white 0.6, blurred 7, 489x99 Figma px
+      // AFMBP-2776: the title's legibility protector (as the testimonials title's): white (solid since AFMBP-2802), blurred 7, 489x99 Figma px
       // around the ink (24 past it at the sides, 16 above and under).
       const P = await ev(`(() => { const h = document.querySelector('.howitworks__title'), c = getComputedStyle(h, '::before'); return { content: c.content, bg: c.backgroundColor, filter: c.filter, w: parseFloat(c.width), h: parseFloat(c.height), z: c.zIndex }; })()`);
-      const pw = 489 * tu, ph = 99 * tu, px0 = wide ? M.h2.x - 20 * tu : M.h2.x + M.h2.w / 2 - pw / 2, py0 = wide ? M.h2.y - 15.83 * tu : M.h2.y + M.h2pt - 15.83 * tu;
+      const pw = 489 * tu, ph = 99 * tu, px0 = wide ? M.h2.x - 20 * tu : navx - 24 * tu, py0 = wide ? M.h2.y - 15.83 * tu : M.h2.y + M.h2pt - 15.83 * tu;
       const T0 = Math.min(...xs.map((q) => q[1])), B0 = Math.max(...xs.map((q) => q[3]));
-      ok(P.content === '""' && P.bg === 'rgba(255, 255, 255, 0.6)' && near(+((/^blur\(([\d.]+)px\)$/.exec(P.filter) || [])[1]), 7 * tu, 0.01) && near(P.w, pw, 0.5) && near(P.h, ph, 0.5) && P.z === '-1'
+      ok(P.content === '""' && P.bg === 'rgb(255, 255, 255)' && near(+((/^blur\(([\d.]+)px\)$/.exec(P.filter) || [])[1]), 7 * tu, 0.01) && near(P.w, pw, 0.5) && near(P.h, ph, 0.5) && P.z === '-1'
         && px0 <= L - 8 * tu && px0 + pw >= R + 8 * tu && py0 <= T0 - 8 * tu && py0 + ph >= B0 + 8 * tu,
-        `${key}: the title's ink on its protector, white 0.6 blurred 7, ${f1(pw)}x${f1(ph)} around it with 8 Figma px to spare (${JSON.stringify(P)}; box ${box([px0, py0, px0 + pw, py0 + ph])} vs ink ${box([L, T0, R, B0])})`);
+        `${key}: the title's ink on its protector, solid white (AFMBP-2802) blurred 7, ${f1(pw)}x${f1(ph)} around it with 8 Figma px to spare (${JSON.stringify(P)}; box ${box([px0, py0, px0 + pw, py0 + ph])} vs ink ${box([L, T0, R, B0])})`);
       const cx = M.how.x;
-      const tol = Math.max(2.6, 2 / tu);   // Chrome's Inter runs up to 2.5 Figma px wider than Figma's at 2560 (1.33x)
+      // Chrome's Inter runs up to 2.5 Figma px wider than Figma's at 2560 (1.33x); on the solid white protector
+      // (AFMBP-2802) the letters' faintest edge pixels count as ink too (up to 3.2 at 1280).
+      const tol = Math.max(3.5, 2 / tu);
       for (const k of Object.keys(INK)) {
         const q = ink[k], fig = [(q[0] - cx) / tu + TITLE.x, (q[1] - lineY) / tu + TITLE.y, (q[2] - cx) / tu + TITLE.x, (q[3] - lineY) / tu + TITLE.y], d = fig.map((v, j) => v - INK[k][j]);
         ok(d.every((v) => Math.abs(v) <= tol), `${key}: "${k}" ink placed as in Figma's title: ${box(fig)} (want ${box(INK[k])}, within ${f1(tol)}; off ${box(d)})`);
@@ -413,7 +428,23 @@ try {
       const badProt = bx.filter((c) => !(c.prot && c.prot.fill === '#fff' && c.prot.a === '0.7' && +c.prot.op === 1 && c.prot.blur && c.prot.box[0] <= c.box[0] - 4 && c.prot.box[1] <= c.box[1] - 2 && c.prot.box[2] >= c.box[2] + 4 && c.prot.box[3] >= c.box[3] + 2));
       ok(!badProt.length, `${key} ${SCREENS[s]}: every call-out's words on a blurred white 0.7 patch that covers them${badProt.length ? ` (${badProt.map((c) => `${c.id} ${JSON.stringify(c.prot)} vs ${box(c.box)}`).join('; ')})` : ''}`);
       const onPhone = bx.filter((c) => boxMeetsPoly(c.box, phone));
-      ok(!onPhone.length, `${key} ${SCREENS[s]}: no call-out's words over the phone${onPhone.length ? ` (${onPhone.map((c) => `${c.id} ${box(c.box)}`).join('; ')})` : ''}`);
+      if (wide) ok(!onPhone.length, `${key} ${SCREENS[s]}: no call-out's words over the phone${onPhone.length ? ` (${onPhone.map((c) => `${c.id} ${box(c.box)}`).join('; ')})` : ''}`);
+      else {
+        // AFMBP-2801 (owner): phones: every arrow half its old length (the words moved halfway to the point it marks,
+        // over the phone if need be, on their patch), and no words over that point.
+        const rs = bx.map((c) => {
+          const a = C.arrows[c.id], nums = a && a.d ? a.d.match(/-?[\d.]+/g).map(Number) : null;
+          if (!a || !a.S || !a.S0 || !nums || nums.length < 8) return { id: c.id, bad: 'no arrow data' };
+          const E = [nums[nums.length - 2], nums[nums.length - 1]], ux = E[0] - a.S[0], uy = E[1] - a.S[1], ul = Math.hypot(ux, uy) || 1;
+          const T = [E[0] + 3 * ux / ul, E[1] + 3 * uy / ul], l1 = Math.hypot(T[0] - a.S[0], T[1] - a.S[1]), l0 = Math.hypot(T[0] - a.S0[0], T[1] - a.S0[1]);
+          const covers = T[0] >= c.box[0] - 2 && T[0] <= c.box[2] + 2 && T[1] >= c.box[1] - 2 && T[1] <= c.box[3] + 2;
+          return { id: c.id, r: l1 / l0, l0, l1, covers };
+        });
+        const badR = rs.filter((q) => q.bad || !(q.r >= 0.45 && q.r <= 0.55));
+        ok(!badR.length, `${key} ${SCREENS[s]}: every arrow half its old length (${rs.map((q) => q.bad ? `${q.id} ${q.bad}` : `${q.id} ${f1(q.l1)} of ${f1(q.l0)}px = ${q.r.toFixed(2)}`).join('; ')})`);
+        const cov = rs.filter((q) => q.covers);
+        ok(!cov.length, `${key} ${SCREENS[s]}: no call-out's words over the point its arrow marks${cov.length ? ` (${cov.map((q) => q.id).join(', ')})` : ''}`);
+      }
     }
     await ev('window.__spinPhone.play()');
     console.log(`${key}: section ${f1(M.sec.w)}x${f1(M.sec.h)}, title ${box([M.h2.x, M.h2.y - M.sec.y, M.h2.w, M.h2.h])}, stage ${box([M.stage.x, M.stage.y - M.sec.y, M.stage.w, M.stage.h])}, next ${M.next}`);

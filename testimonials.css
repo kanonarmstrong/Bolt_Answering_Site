@@ -90,7 +90,7 @@
    under the title and the cards (z 3). Over the band's white, before the video plays, it doesn't show. */
 .testimonials__bg::after {
   content: ""; position: absolute; pointer-events: none;
-  left: calc(var(--inset) - 23 * var(--tu)); top: calc(var(--pt) - var(--tr) - 13 * var(--tu));
+  left: calc(var(--tx) - 23 * var(--tu)); top: calc(var(--pt) - var(--tr) - 13 * var(--tu));
   width: calc(820 * var(--tu)); height: calc(84 * var(--tu));
   border-radius: calc(26 * var(--tu));
   background: rgba(255, 255, 255, 0.6);
@@ -112,9 +112,20 @@
 .testimonials {
   --tu: calc(var(--cw) / 811.79);
   --tr: calc(88 * var(--tu));
+  --tx: var(--inset);
+}
+/* AFMBP-2803 (owner, 12-10): on tablets and phones too the title starts under the left edge of the nav logo's 'b'
+   (on a computer the cards, and the title with them, already do, AFMBP-2748): the nav's padding plus the 'b' stem's
+   place in the logo image (23 of its 357 rows' height in; the logo is 36px tall up to 768px wide, then
+   clamp(30px, 3.375vw, 42px)). The cards keep their place. The protector moves with the title. */
+@media (max-width: 1024px) {
+  .testimonials { --tx: calc(var(--pad) + clamp(30px, 3.375vw, 42px) * 23 / 357); }
+}
+@media (max-width: 768px) {
+  .testimonials { --tx: calc(var(--pad) + 36px * 23 / 357); }
 }
 .testimonials__title {
-  position: absolute; z-index: 3; left: var(--inset); top: calc(var(--pt) - var(--tr));
+  position: absolute; z-index: 3; left: var(--tx); top: calc(var(--pt) - var(--tr));
   box-sizing: border-box; height: calc(41 * var(--tu)); margin: 0; padding-top: calc(12.1 * var(--tu));
   font-size: calc(40 * var(--tu)); line-height: calc(33.8 * var(--tu)); font-weight: 500;
   letter-spacing: calc(-0.5 * var(--tu)); color: var(--navy); white-space: nowrap;
@@ -288,5 +299,24 @@
   .testimonials { --pt: calc(11px + var(--tr)); }
   @supports (width: round(1.5px, 1px)) {
     .testimonials { --pt: round(calc(11px + var(--tr)), 1px); }
+  }
+}
+
+/* AFMBP-2806 (owner, 12-10): on phones (the band's phone layout) the title takes the trust heading's type ("What Pros"
+   and "are saying..." as "Why" and "Pros trust Bolt": Inter 500 28px, letter-spacing -0.5px, line-height 1.15,
+   styles.css .trust__heading at phone widths) and "in your area" grows with them in Figma's ratio (58 to 40: 40.6px).
+   Too wide for one line, it takes three, as the trust heading does: "What Pros" / "in your area" (its own line,
+   line-height 1) / "are saying...": 32.2 + 40.6 + 32.2 = 105px. Its room above the cards is those 105px and Figma's
+   47 under them; above it the band now starts 32px under the hero (was 11px), and the band keeps as much space
+   under the cards as above them (AFMBP-2765: cards and video centered top to bottom). The protector (AFMBP-2789)
+   covers the three lines: from 23 Figma px left of the title's box and 13 above it, as on a computer, as wide as
+   the widest line (--tw3) plus 46, as tall as the three lines plus 33 (the descenders of "saying"). */
+@media (max-width: 630px) {
+  .testimonials { --tr: calc(105px + 47 * var(--tu)); --pt: calc(32px + var(--tr)); --tw3: 236px; }
+  .testimonials__title { height: auto; padding-top: 0; font-size: 28px; line-height: 1.15; letter-spacing: -0.5px; white-space: normal; }
+  .testimonials__title .marker { display: block; font-size: 40.6px; line-height: 1; letter-spacing: -0.5px; }
+  .testimonials__bg::after { width: calc(var(--tw3) + 46 * var(--tu)); height: calc(105px + 33 * var(--tu)); }
+  @supports (width: round(1.5px, 1px)) {
+    .testimonials { --pt: round(calc(32px + var(--tr)), 1px); }
   }
 }

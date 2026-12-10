@@ -215,6 +215,9 @@ function start() {
   /* ---------- the marker layer ---------- */
   const INK = "#000000", EM = "#2b7ffd"
   const PROT_ALPHA = 0.7 // the call-outs' white patch (the testimonials title's is 0.6; blue on purple needs more)
+  // AFMBP-2801 (owner, 12-10): on phones (the stacked layout) each arrow is half its old length: the words move halfway
+  // toward the point their arrow marks, over the phone if need be, on their patch.
+  const ARROW_COMPACT = 0.5
   const el = (n, a, p) => { const e = document.createElementNS(NS, n); for (const k in a || {}) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e }
   let rng = 1
   const rand = () => { rng = (rng * 16807) % 2147483647; return (rng - 1) / 2147483646 }
@@ -318,6 +321,16 @@ function start() {
       if (lay.side === "top") { ax = clamp(ax, tw / 2 + 10, W - tw / 2 - 10); base0 = zone * 0.34 + size * 0.35 }
       else if (lay.side === "bottom") { ax = clamp(P(lay.x, SCREEN_H)[0], tw / 2 + 10, W - tw / 2 - 10); base0 = H - zone * 0.34 + size * 0.35 }
       else base0 = yc - ((n - 1) * lh) / 2 + size * 0.35
+      // AFMBP-2801: phones: from where the arrow used to start (S0), the words and the arrow's start move toward the
+      // point it marks (at rest) until the arrow is ARROW_COMPACT of its old length; the words stay inside the stage.
+      let S0 = null, S1 = null
+      if (lay.side === "top" || lay.side === "bottom") {
+        S0 = lay.side === "top" ? [ax, base0 + (n - 1) * lh + size * 0.5] : [ax, base0 - size * 1.05]
+        const tg0 = lay.target || co.c.target, T = P(tg0[0], tg0[1]), k = 1 - ARROW_COMPACT
+        const dx = (T[0] - S0[0]) * k, dy = (T[1] - S0[1]) * k
+        S1 = [S0[0] + dx, S0[1] + dy]
+        ax = clamp(ax + dx, tw / 2 + 10, W - tw / 2 - 10); base0 += dy
+      }
       const rot = (rand() - 0.5) * 4.4
       co.tg.setAttribute("transform", `rotate(${rot.toFixed(2)} ${ax.toFixed(1)} ${(base0).toFixed(1)})`)
       texts.forEach((t, k) => { t.setAttribute("x", ax.toFixed(1)); t.setAttribute("y", (base0 + k * lh).toFixed(1)) })
@@ -351,9 +364,8 @@ function start() {
       let S
       if (lay.side === "left") S = [ax + 14, yc + 2]
       else if (lay.side === "right") S = [ax - 14, yc + 2]
-      else if (lay.side === "top") S = [ax, base0 + (n - 1) * lh + size * 0.5]
-      else S = [ax, base0 - size * 1.05]
-      co.S = S; co.size = size; co.lay = lay; co.rot = rot; co.k = clamp(size / 24, 0.9, 1.15)
+      else S = S1 // phones: the exact point, even where the words were kept inside the stage
+      co.S = S; co.S0 = S0; co.size = size; co.lay = lay; co.rot = rot; co.k = clamp(size / 24, 0.9, 1.15)
       rand() // the prototype's unused seedA draw, kept so the arrows' jitter and barbs match the reference
       co.jit = [rand() - 0.5, rand() - 0.5, rand() - 0.5, rand() - 0.5]
       co.barbs = [28 + rand() * 8, 26 + rand() * 8, 17 + rand() * 6, 15 + rand() * 6]
@@ -623,7 +635,7 @@ function start() {
     play() { state.hold = false; syncLoop() },
     get running() { return !!raf }, get t() { return state.t }, get layout() { return Object.assign({}, L) },
     get ready() { return glReady && scrEls.every((d) => d.firstChild.complete) && fullImgs.every((i) => i.complete) && darkImg.complete && fontsReady },
-    callouts() { return COS.filter((c) => c.shown).map((c) => ({ id: c.id, screen: c.screenId, side: c.side, box: c.box && { x: c.box.x, y: c.box.y, w: c.box.width, h: c.box.height }, rot: c.rot, font: c.size })) },
+    callouts() { return COS.filter((c) => c.shown).map((c) => ({ id: c.id, screen: c.screenId, side: c.side, box: c.box && { x: c.box.x, y: c.box.y, w: c.box.width, h: c.box.height }, rot: c.rot, font: c.size, S: c.S, S0: c.S0, arrow: c.a1.getAttribute("d") })) },
     quad() { applyPose(0); const q = quad(L.W, L.H); draw(state.t); return q },
   }
   let fontsReady = false
