@@ -41,6 +41,8 @@
 //     mobile card has one, the computer card not);
 //   - copy word for word (Jamie's "lets", the owner's fix), the trust heading 48-57px under the band
 //     (Figma's 57 at 1920), and it reads "Why … Pros trust Bolt" (the owner capitalized "Pros", AFMBP-2775);
+//     the line under it is the owner's copy word for word: "Takes calls and sorts real opportunities from spam
+//     so nothing falls through the cracks and your business grows." ("Your assistant" dropped, AFMBP-2790);
 //   - the band's title (the owner, AFMBP-2774, Figma 3057:1015): the section's h2 (its label), "What Pros in
 //     your area are saying..." on one line in Inter Medium 40/33.8, letter-spacing -0.5, navy, "in your area" in
 //     Permanent Marker 58, black, in its own lowercase letters (Figma's; the shared .marker class uppercases),
@@ -95,7 +97,7 @@
 //      bandz | novideo | oldvideo | snippet | unmuted | eager | nobottom | thinbottom | videotop |
 //      videoexact | nozoom | zoomall | zoom5 | zoomcorner | oldfigure | titlesize | notitle | titleupper |
 //      titlefont | titleedge | titlehigh | titleroom | titleblack | lowpros | noguard | hardedge | thinfade |
-//      faint | heavy | short | squared | widefade | graywhite |
+//      faint | heavy | short | squared | widefade | graywhite | oldtrustline |
 //      titlegap | oldrelax | seamjump | hoverall | noswipe | nowheel | inertcopy | norestart | noscroll |
 //      trustnovideo | trustflow | trustunmuted | trusteager | trustphoto | trusttop | trustover | trustexact
 //      — negative controls on the SERVED copy; each must FAIL.
@@ -115,6 +117,8 @@ const SIZES = (process.env.SIZES || '1920x1080,1600x900,1440x900,1366x768,1280x8
 const FULL = new Set(['1440x900', '390x844']);
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.json': 'application/json', '.woff2': 'font/woff2', '.glb': 'model/gltf-binary' };
 // Negative controls: [served file, text, replacement].
+// AFMBP-2790: the owner's trust line, word for word.
+const TRUST_LINE = 'Takes calls and sorts real opportunities from spam so nothing falls through the cracks and your business grows.';
 const MUTATE = {
   // The band at Figma's own place, 14px under the hero: on a computer the phone hangs 87px into it.
   figmagap: ['testimonials.css', '  --pt: 142px;', '  --pt: 14px;'],
@@ -248,6 +252,8 @@ const MUTATE = {
   graywhite: ['testimonials.css', '  background: rgba(255, 255, 255, 0.6);\n  filter: blur', '  background: rgba(244, 244, 248, 0.6);\n  filter: blur'],
   // The trust heading's "pros" lowercase again (the owner capitalized it, AFMBP-2775).
   lowpros: ['index.html', '<span class="th-word">Pros trust Bolt</span>', '<span class="th-word">pros trust Bolt</span>'],
+  // AFMBP-2790: the trust line back to "Your assistant takes calls…" (the owner dropped "Your assistant").
+  oldtrustline: ['index.html', '>Takes calls and sorts real opportunities from spam so nothing falls through the cracks and your business grows.</p>', '>Your assistant takes calls and sorts real opportunities from spam so nothing falls through the cracks and your business grows.</p>'],
   // The cards under the hero: the phone's shadow over them.
   under: ['testimonials.css', '.testimonials__row { position: relative; z-index: 3; }', '.testimonials__row { position: relative; z-index: 1; }'],
   // No fade at the hero's bottom.
@@ -518,16 +524,18 @@ try {
     const bt = await ev(`(() => {
       const { sec, rect } = __t, ti = sec.querySelector(':scope > .testimonials__title'), mk = ti && ti.querySelector('.marker');
       const th = [...document.querySelectorAll('.trust__heading .th-word')].pop();
-      if (!ti || !mk) return { trust: th && th.textContent };
+      const tsub = document.querySelector('.trust .section__sub'), trustSub = tsub && tsub.textContent;
+      if (!ti || !mk) return { trust: th && th.textContent, trustSub };
       const cs = getComputedStyle(ti), ms = getComputedStyle(mk);
       const g = document.createRange(); g.selectNodeContents(ti); const rs = [...g.getClientRects()].filter((q) => q.width > 0);
       return { tag: ti.tagName, id: ti.id, label: sec.getAttribute('aria-labelledby'), aria: sec.getAttribute('aria-label'), text: ti.textContent, mark: mk.textContent,
         box: rect(ti), first: rs[0].top, last: rs[rs.length - 1].top, z: cs.zIndex, pos: cs.position, ws: cs.whiteSpace,
         fs: parseFloat(cs.fontSize), lh: parseFloat(cs.lineHeight), fw: cs.fontWeight, ls: parseFloat(cs.letterSpacing), pt: parseFloat(cs.paddingTop), color: cs.color, family: cs.fontFamily,
         mfs: parseFloat(ms.fontSize), mfamily: ms.fontFamily, mcolor: ms.color, mtt: ms.textTransform, mls: parseFloat(ms.letterSpacing),
-        mfont: [...document.fonts].some((f) => f.family.replace(/["']/g, '') === 'Permanent Marker' && f.status === 'loaded'), trust: th && th.textContent };
+        mfont: [...document.fonts].some((f) => f.family.replace(/["']/g, '') === 'Permanent Marker' && f.status === 'loaded'), trust: th && th.textContent, trustSub };
     })()`);
     ok(bt.trust === 'Pros trust Bolt', `${key}: the trust heading ends "${bt.trust}", want "Pros trust Bolt" (the owner capitalized "Pros", AFMBP-2775)`);
+    ok(bt.trustSub === TRUST_LINE, `${key}: the trust line reads ${JSON.stringify(bt.trustSub)}, want the owner's ${JSON.stringify(TRUST_LINE)} (AFMBP-2790)`);
     ok(bt.tag === 'H2' && bt.id === 'testimonials-title' && bt.label === 'testimonials-title' && bt.aria === null && bt.text === 'What Pros in your area are saying...' && bt.mark === 'in your area',
       `${key}: the band's title ${JSON.stringify({ tag: bt.tag, id: bt.id, label: bt.label, aria: bt.aria, text: bt.text, mark: bt.mark })}, want the section's h2 (its label) "What Pros in your area are saying..." with "in your area" marked (AFMBP-2774)`);
     if (bt.tag) {
