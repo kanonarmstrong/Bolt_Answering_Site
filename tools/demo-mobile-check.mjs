@@ -22,6 +22,13 @@
 //     the failure card, counted as demo_call_failed with the reason, never as finished or shown;
 //     a call whose transcript is late keeps the Calling card up to 15s after it ends, then the
 //     success card waits for the transcript as before;
+//   - AFMBP-2791 (owner, 12-09: a call that connects and drops is no spam blocker): the call that
+//     connected but ended before the caller spoke ends on the dropped-call card (3100:1056), not the
+//     failure card: "OOPs!", "Looks like the call dropped." (semibold) and "Call again to complete
+//     the demo!" at 18px, no help links, card 332x277 centred where the node puts it (238 down a 753
+//     screen), "Call again" 253x49 at 33/194 (Inter Bold, the nodes' shadow), the cross at 304; Call
+//     again places the call again (one more call, back to Calling); still counted as demo_call_failed
+//     with reason caller_silent; a call that never connected keeps the failure card;
 //   - "You call us": the card shows THIS session's code, the same after the page is hidden
 //     and shown again, with no second code fetched.
 // AFMBP-2596 (the owner's 11-12 update; nodes 2657:1639 empty, 2891:986 filled, 2894:1135 /
@@ -48,8 +55,8 @@
 //      NC=old_dy | NC=old_recap_label | NC=recap_tall | NC=old_field_size |
 //      NC=no_zoom_floor | NC=no_x | NC=code_x_off | NC=x_dead | NC=regular_btns | NC=flat_cta |
 //      NC=old_success_pitch | NC=old_figure | NC=no_never | NC=big_help | NC=no_tel |
-//      NC=answered_any | NC=silent_ok | NC=no_wait — negative controls on the
-//      SERVED copy only; each must FAIL.
+//      NC=answered_any | NC=silent_ok | NC=no_wait | NC=silent_spam | NC=drop_copy | NC=drop_tall |
+//      NC=drop_btn — negative controls on the SERVED copy only; each must FAIL.
 // AFMBP-2576 (owner, 2026-11-12): the text in the form's three fields is 20% smaller: 16.8px on
 // a phone (the node's 21px), 17.6px on a computer (22px), placeholders with it; where the phone
 // card is scaled down (under 337px) the size on screen never drops under 16px.
@@ -84,6 +91,14 @@ const MUTATE = {
   silent_ok: ['demo.js', (x) => cut(x, "var silent = (turns.length > 0 || d.transcriptReady === true) && !turns.some(function (t) { return !t.assistant; });", "var silent = false;")],
   // AFMBP-2773: no wait for a late transcript: the success card at once, with an empty transcript.
   no_wait: ['demo.js', (x) => cut(x, "Date.now() - endedAt < 15000", "Date.now() - endedAt < 0")],
+  // AFMBP-2791: a call that connected and dropped before the caller spoke gets the spam-blocker card again.
+  silent_spam: ['demo.js', (x) => cut(x, "return never ? onFailed() : renderCallDropped();", "return onFailed();")],
+  // AFMBP-2791: the dropped-call card's words not the node's.
+  drop_copy: ['demo.js', (x) => cut(x, "h('p', {}, [h('b', { text: 'Looks like the call dropped.' })]),", "h('p', {}, [h('b', { text: 'The call dropped.' })]),")],
+  // AFMBP-2791: the dropped-call card at the failure card's height (445, not the node's 277).
+  drop_tall: ['demo.css', (x) => cut(x, '.demo-backdrop[data-screen="drop"]{--demo-w:332px;--demo-h:277px;', '.demo-backdrop[data-screen="drop"]{--demo-w:332px;--demo-h:445px;')],
+  // AFMBP-2791: "Call again" where the failure card puts Continue (364 down), off the 277 card.
+  drop_btn: ['demo.css', (x) => cut(x, '.demo-backdrop[data-screen="drop"] .demo-failcard__btn{top:194px}', '.demo-backdrop[data-screen="drop"] .demo-failcard__btn{top:364px}')],
   // Continue turns blue on anything typed again (the rule before AFMBP-2150).
   loose_gate: ['demo-format.js', (s) => cut(s, "return validPhone(str(v.phone)) && str(v.business).trim() !== '';", "return str(v.phone).trim() !== '' && str(v.business).trim() !== '';")],
   // Enter in a field sends the form on a phone too.
@@ -533,19 +548,51 @@ try {
     return up;
   };
   const ASSISTANT_ONLY = [{ role: 'assistant', content: 'Hi, you’ve reached QA Test Co. How can I help?' }];
-  for (const [name, recap, reason] of [
-    ['the server says not answered (no-answer)', { status: 'failed', error: 'not answered (no-answer)', durationSec: 0 }, 'not_answered'],
-    ['completed in 0 seconds (the phone never picked up; before the server change)', { status: 'completed', durationSec: 0, transcript: null }, 'not_answered'],
-    ['the caller hung up during the greeting (only the assistant spoke)', { status: 'completed', durationSec: 4, transcript: ASSISTANT_ONLY, transcriptReady: true }, 'caller_silent'],
-    ['nobody spoke (the transcript is in, empty)', { status: 'completed', durationSec: 2, transcript: [], transcriptReady: true }, 'caller_silent'],
+  // AFMBP-2791: a call that never connected keeps the failure card (spam blockers); one that connected
+  // and ended before the caller spoke gets the dropped-call card (3100:1056).
+  for (const [name, recap, reason, want] of [
+    ['the server says not answered (no-answer)', { status: 'failed', error: 'not answered (no-answer)', durationSec: 0 }, 'not_answered', 'fail'],
+    ['completed in 0 seconds (the phone never picked up; before the server change)', { status: 'completed', durationSec: 0, transcript: null }, 'not_answered', 'fail'],
+    ['the caller hung up during the greeting (only the assistant spoke)', { status: 'completed', durationSec: 4, transcript: ASSISTANT_ONLY, transcriptReady: true }, 'caller_silent', 'drop'],
+    ['nobody spoke (the transcript is in, empty)', { status: 'completed', durationSec: 2, transcript: [], transcriptReady: true }, 'caller_silent', 'drop'],
   ]) {
+    const card = want === 'fail' ? 'the failure card (spam blockers)' : 'the dropped-call card';
     ok(await callFor(recap), `no conversation, ${name}: the Calling card first`);
-    ok(await waitScreen('fail', 8000), `no conversation, ${name}: the failure card (have ${await screen()})`);
+    ok(await waitScreen(want, 8000), `no conversation, ${name}: ${card} (have ${await screen()})`);
     await sleep(3500);   // more answers would arrive: nothing changes, nothing more is counted
-    ok((await screen()) === 'fail' && (await text('.demo-failcard__title2')) === 'OOPs!', `no conversation, ${name}: it stays on the failure card`);
+    const words = await text('.demo-failcard__body2');
+    ok((await screen()) === want && (await text('.demo-failcard__title2')) === 'OOPs!' && (want === 'fail' ? /^Sometimes Bolt calls get spam blocked/.test(words) : words === 'Looks like the call dropped. Call again to complete the demo!'),
+      `no conversation, ${name}: it stays on ${card} (${await screen()}: ${words})`);
     ok(evs('demo_call_failed', (d) => d.call_id === 'out-1' && d.reason === reason && d.stage === 'call_status').length === 1 && evs('demo_call_finished').length === 0 && evs('demo_transcript_shown').length === 0,
       `no conversation, ${name}: demo_call_failed once with reason ${reason}, no demo_call_finished or demo_transcript_shown (${JSON.stringify(api.events.filter((e) => /^demo_(call_failed|call_finished|transcript_shown)$/.test(e.type)).map((e) => [e.type, e.data.reason]))})`);
   }
+  // AFMBP-2791: the dropped-call card itself (3100:1056), as the last case left it.
+  console.log('[phone] AFMBP-2791: the dropped-call card (3100:1056)');
+  ok((await screen()) === 'drop', `dropped: on the dropped-call card (have ${await screen()})`);
+  const dcd = await box('.demo-backdrop.open .demo-card');
+  ok(dcd && near(dcd.w, 332) && near(dcd.h, 277) && near(dcd.x, 35) && near(dcd.y, 238), `dropped: card 332x277 at 35/238, where the node puts it on a 753 screen (${JSON.stringify(dcd)})`);
+  ok((await css('.demo-backdrop.open .demo-card', 'borderTopLeftRadius')) === '9.872px', `dropped: the node's 9.872 corners (${await css('.demo-backdrop.open .demo-card', 'borderTopLeftRadius')})`);
+  const dt = await box('.demo-failcard__title2'), db2 = await box('.demo-failcard__body2'), dbtn = await box('.demo-failcard__btn');
+  // The node's text box sits 37/34.236 into the card, turned .44deg from its top left: its axis-aligned
+  // box tops out 248.836 x sin(.44deg) = 1.91px higher at the right end (32.32).
+  const dtl = { left: await css('.demo-failcard__title2', 'left'), top: await css('.demo-failcard__title2', 'top'), tf: await css('.demo-failcard__title2', 'transform') };
+  ok(dt && dtl.left === '37px' && dtl.top === '34.236px' && dtl.tf !== 'none' && near(dt.x - dcd.x, 37, 0.6) && near(dt.y - dcd.y, 34.236 - 248.836 * Math.sin(0.44 * Math.PI / 180), 0.3) && (await css('.demo-failcard__title2', 'fontSize')) === '25px' && (await css('.demo-failcard__title2', 'fontFamily')).includes('Permanent Marker'),
+    `dropped: "OOPs!" in the marker at 25px, its box 37/34.236 into the card like the node, turned (${JSON.stringify(dtl)}; drawn box ${dt && (dt.x - dcd.x).toFixed(2)}/${dt && (dt.y - dcd.y).toFixed(2)})`);
+  const dps = await ev("[].slice.call(document.querySelectorAll('.demo-failcard__body2 p')).map(function(p){var b=p.querySelector('b'), c=getComputedStyle(b||p); return {t:p.innerText.trim(), w:c.fontWeight, fs:c.fontSize, lh:getComputedStyle(p).lineHeight, y:p.getBoundingClientRect().top};})");
+  ok(dps.length === 2 && dps[0].t === 'Looks like the call dropped.' && dps[0].w === '600' && dps[1].t === 'Call again to complete the demo!' && dps[1].w === '400' && dps.every((q) => q.fs === '18px' && q.lh === '22px'),
+    `dropped: the node's words, the first line semibold, both 18px on 22px lines (${JSON.stringify(dps)})`);
+  ok(db2 && near(db2.x - dcd.x, 37) && near(db2.w, 249) && near(db2.y - dcd.y, 89) && near(dps[1].y - dps[0].y, 34), `dropped: the words 37/89 into the card, 249 wide, the second line 12px under the first (${JSON.stringify({ x: db2 && db2.x - dcd.x, y: db2 && db2.y - dcd.y, w: db2 && db2.w, gap: dps[1].y - dps[0].y })})`);
+  ok(dbtn && near(dbtn.x - dcd.x, 33) && near(dbtn.y - dcd.y, 194) && near(dbtn.w, 253) && near(dbtn.h, 49) && (await text('.demo-failcard__btn')) === 'Call again' && (await boldShadow('.demo-failcard__btn')) === '700|true' && (await css('.demo-failcard__btn', 'fontSize')) === '22px',
+    `dropped: "Call again" 253x49 at 33/194, Inter Bold 22 with the nodes' shadow (${JSON.stringify(dbtn)} ${await boldShadow('.demo-failcard__btn')})`);
+  ok((await ev("document.querySelectorAll('.demo-backdrop.open .demo-failcard__link, .demo-backdrop.open .demo-failcard__os').length")) === 0, 'dropped: no spam-blocker help links');
+  const dx = await closeAt();
+  ok(closeFits(dx, 304), `dropped: the close button where 3100:1056 draws its cross, on top (${JSON.stringify(dx)})`);
+  const dBefore = sent('/api/demo/call').length;
+  api.recap = { status: 'in_call', transcript: null };
+  await tap('.demo-failcard__btn');
+  ok(await waitScreen('calling', 6000), 'dropped: Call again places the call again -> Calling');
+  await sleep(500);
+  ok(sent('/api/demo/call').length === dBefore + 1, `dropped: exactly one more call (${sent('/api/demo/call').length - dBefore})`);
   // A real call whose transcript is late: Calling stays up for 15s after the end, then the success card waits for it.
   ok(await callFor({ status: 'completed', durationSec: 40, transcript: null, transcriptReady: false }), 'late transcript: the Calling card first');
   const lateT0 = Date.now();

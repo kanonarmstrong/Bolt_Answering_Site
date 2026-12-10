@@ -236,9 +236,10 @@ body.demo-lock{overflow:hidden}
   .demo-backdrop[data-screen="calling"]{--demo-w:337px;--demo-h:151px;--demo-dx:-1.5px;--demo-dy:0px;--demo-bw:.6px}
   .demo-backdrop[data-screen="recap"]{--demo-w:332px;--demo-h:633px;--demo-dx:0px;--demo-dy:0px;--demo-bw:.54px}
   .demo-backdrop[data-screen="fail"]{--demo-w:332px;--demo-h:445px;--demo-dx:0px;--demo-dy:0px;--demo-bw:0px}
+  .demo-backdrop[data-screen="drop"]{--demo-w:332px;--demo-h:277px;--demo-dx:0px;--demo-dy:0px;--demo-bw:0px}
   /* 0.3 shade; 16px clear above and below, and up to 16px at the sides so a
      360px phone still gets the node's full card width. */
-  .demo-backdrop:is([data-screen="choice"],[data-screen="inbound-call"],[data-screen="inbound-fail"],[data-screen="phone"],[data-screen="code"],[data-screen="calling"],[data-screen="recap"],[data-screen="fail"]){
+  .demo-backdrop:is([data-screen="choice"],[data-screen="inbound-call"],[data-screen="inbound-fail"],[data-screen="phone"],[data-screen="code"],[data-screen="calling"],[data-screen="recap"],[data-screen="fail"],[data-screen="drop"]){
     background:rgba(0,0,0,.3);padding:16px clamp(0px,calc((100vw - var(--demo-w)) / 2),16px);
   }
   /* Each node offsets its children by its own stroke (--demo-bw), so the body
@@ -248,29 +249,29 @@ body.demo-lock{overflow:hidden}
      screen it starts at the top and the shade scrolls. Under 337px of room
      the card narrows and clips the empty edges of the node's boxes, which
      stay centred on it, instead of the screen scrolling sideways. */
-  .demo-backdrop:is([data-screen="choice"],[data-screen="inbound-call"],[data-screen="inbound-fail"],[data-screen="phone"],[data-screen="code"],[data-screen="calling"],[data-screen="recap"],[data-screen="fail"]) .demo-card{
+  .demo-backdrop:is([data-screen="choice"],[data-screen="inbound-call"],[data-screen="inbound-fail"],[data-screen="phone"],[data-screen="code"],[data-screen="calling"],[data-screen="recap"],[data-screen="fail"],[data-screen="drop"]) .demo-card{
     width:var(--demo-w);max-width:100%;min-height:var(--demo-h);padding:0;border:0;box-shadow:none;background:#fff;
     position:relative;left:var(--demo-dx);top:max(var(--demo-dy),min(0px,calc((var(--demo-h) - 100%) / 2)));
     overflow:hidden;overflow:clip;
   }
-  .demo-backdrop:is([data-screen="choice"],[data-screen="inbound-call"],[data-screen="inbound-fail"],[data-screen="phone"],[data-screen="code"],[data-screen="calling"],[data-screen="recap"],[data-screen="fail"]) .demo-body{
+  .demo-backdrop:is([data-screen="choice"],[data-screen="inbound-call"],[data-screen="inbound-fail"],[data-screen="phone"],[data-screen="code"],[data-screen="calling"],[data-screen="recap"],[data-screen="fail"],[data-screen="drop"]) .demo-body{
     position:relative;z-index:1;width:var(--demo-w);min-height:var(--demo-h);
     left:calc(var(--demo-bw) + (100% - var(--demo-w)) / 2);top:var(--demo-bw);
   }
-  .demo-backdrop:is([data-screen="choice"],[data-screen="inbound-call"],[data-screen="inbound-fail"],[data-screen="phone"],[data-screen="code"],[data-screen="calling"],[data-screen="recap"],[data-screen="fail"]) .demo-logo{display:none}
+  .demo-backdrop:is([data-screen="choice"],[data-screen="inbound-call"],[data-screen="inbound-fail"],[data-screen="phone"],[data-screen="code"],[data-screen="calling"],[data-screen="recap"],[data-screen="fail"],[data-screen="drop"]) .demo-logo{display:none}
   /* The close button (component 2683:1597): every node draws it since the 2026-11-13
      update (AFMBP-2597). The node's 13px cross sits 304px in from the card's left
      edge and 17px down (the code card's 319px), in a 44px tap target centred on it,
      above the body (which would take the tap). It closes the demo the way the shade
      does. The choice card's cross sits at 294/27 (its block). */
-  .demo-backdrop:is([data-screen="choice"],[data-screen="inbound-call"],[data-screen="inbound-fail"],[data-screen="phone"],[data-screen="code"],[data-screen="calling"],[data-screen="recap"],[data-screen="fail"]) .demo-close{
+  .demo-backdrop:is([data-screen="choice"],[data-screen="inbound-call"],[data-screen="inbound-fail"],[data-screen="phone"],[data-screen="code"],[data-screen="calling"],[data-screen="recap"],[data-screen="fail"],[data-screen="drop"]) .demo-close{
     z-index:2;left:calc((100% - var(--demo-w)) / 2 + 288.496px);top:1.497px;right:auto;
     width:44px;height:44px;border-radius:0;background:transparent;
   }
   .demo-backdrop[data-screen="code"] .demo-close{left:calc((100% - var(--demo-w)) / 2 + 303.496px)}
-  .demo-backdrop:is([data-screen="choice"],[data-screen="inbound-call"],[data-screen="inbound-fail"],[data-screen="phone"],[data-screen="code"],[data-screen="calling"],[data-screen="recap"],[data-screen="fail"]) .demo-close:hover{background:transparent}
-  .demo-backdrop:is([data-screen="choice"],[data-screen="inbound-call"],[data-screen="inbound-fail"],[data-screen="phone"],[data-screen="code"],[data-screen="calling"],[data-screen="recap"],[data-screen="fail"]) .demo-close svg{display:none}
-  .demo-backdrop:is([data-screen="choice"],[data-screen="inbound-call"],[data-screen="inbound-fail"],[data-screen="phone"],[data-screen="code"],[data-screen="calling"],[data-screen="recap"],[data-screen="fail"]) .demo-close::before{
+  .demo-backdrop:is([data-screen="choice"],[data-screen="inbound-call"],[data-screen="inbound-fail"],[data-screen="phone"],[data-screen="code"],[data-screen="calling"],[data-screen="recap"],[data-screen="fail"],[data-screen="drop"]) .demo-close:hover{background:transparent}
+  .demo-backdrop:is([data-screen="choice"],[data-screen="inbound-call"],[data-screen="inbound-fail"],[data-screen="phone"],[data-screen="code"],[data-screen="calling"],[data-screen="recap"],[data-screen="fail"],[data-screen="drop"]) .demo-close svg{display:none}
+  .demo-backdrop:is([data-screen="choice"],[data-screen="inbound-call"],[data-screen="inbound-fail"],[data-screen="phone"],[data-screen="code"],[data-screen="calling"],[data-screen="recap"],[data-screen="fail"],[data-screen="drop"]) .demo-close::before{
     content:"";width:12.992px;height:12.993px;pointer-events:none;
     background:url('assets/demo-m-close.svg') center/100% 100% no-repeat;
   }
@@ -278,10 +279,10 @@ body.demo-lock{overflow:hidden}
      to clip: the whole card scales down instead (zoom keeps every offset in
      proportion). 320px phones get 94%, a 280px folding phone's cover 83%. */
   @media (max-width:336px){
-    .demo-backdrop:is([data-screen="choice"],[data-screen="inbound-call"],[data-screen="inbound-fail"],[data-screen="phone"],[data-screen="code"],[data-screen="calling"],[data-screen="recap"],[data-screen="fail"]) .demo-card{zoom:.94;left:0}
+    .demo-backdrop:is([data-screen="choice"],[data-screen="inbound-call"],[data-screen="inbound-fail"],[data-screen="phone"],[data-screen="code"],[data-screen="calling"],[data-screen="recap"],[data-screen="fail"],[data-screen="drop"]) .demo-card{zoom:.94;left:0}
   }
   @media (max-width:316px){
-    .demo-backdrop:is([data-screen="choice"],[data-screen="inbound-call"],[data-screen="inbound-fail"],[data-screen="phone"],[data-screen="code"],[data-screen="calling"],[data-screen="recap"],[data-screen="fail"]) .demo-card{zoom:.83}
+    .demo-backdrop:is([data-screen="choice"],[data-screen="inbound-call"],[data-screen="inbound-fail"],[data-screen="phone"],[data-screen="code"],[data-screen="calling"],[data-screen="recap"],[data-screen="fail"],[data-screen="drop"]) .demo-card{zoom:.83}
   }
   /* iPad Safari runs desktop-class, with its text autosizing on, and the autosizing
      ignores zoom: every word in a zoomed card drew at its unzoomed size (6% big at
@@ -290,7 +291,7 @@ body.demo-lock{overflow:hidden}
      browser gets the rule (Chrome on Android keeps its large-text setting). */
   @supports (-webkit-touch-callout:none){
     @media (max-width:336px){
-      .demo-backdrop:is([data-screen="choice"],[data-screen="inbound-call"],[data-screen="inbound-fail"],[data-screen="phone"],[data-screen="code"],[data-screen="calling"],[data-screen="recap"],[data-screen="fail"]) .demo-card{-webkit-text-size-adjust:none;text-size-adjust:none}
+      .demo-backdrop:is([data-screen="choice"],[data-screen="inbound-call"],[data-screen="inbound-fail"],[data-screen="phone"],[data-screen="code"],[data-screen="calling"],[data-screen="recap"],[data-screen="fail"],[data-screen="drop"]) .demo-card{-webkit-text-size-adjust:none;text-size-adjust:none}
     }
   }
   /* The older checker-plate art is not in these nodes. */
@@ -329,9 +330,10 @@ body.demo-lock{overflow:hidden}
   }
   /* "Available" and its green dot (2946:1684): the node's one drawing, drawn twice. Once for the
      word, cut clear of the dot (the dot ends 7.93px in, the word starts 11.71px in), once for
-     the dot alone, which blinks (owner, 11-24: "make the green circle next to 'Available' blink
-     w/ 100ms speed"; the timing "is fine"): on for 900ms, off for 100ms, every second. Anyone
-     who has asked for reduced motion sees the dot on, still. The drawing itself is unchanged. */
+     the dot alone, which pulses (AFMBP-2792, owner 12-09: "make the green circle pulse slowly and
+     smoothly"; it blinked before, on 900ms and off 100ms, AFMBP-2695): it fades from full to 35%
+     and back, eased, every 2.4s, and never switches off. Anyone who has asked for reduced motion
+     sees the dot on, still. The drawing itself is unchanged. */
   .demo-backdrop[data-screen="choice"] .demo-c__live{position:absolute;left:222.355px;top:243.312px;width:53.651px;height:8.16px;margin:0}
   .demo-backdrop[data-screen="choice"] .demo-c__live::before,
   .demo-backdrop[data-screen="choice"] .demo-c__live::after{
@@ -339,8 +341,8 @@ body.demo-lock{overflow:hidden}
     background:url('assets/demo-c-live-v4.svg') 0 0/100% 100% no-repeat;
   }
   .demo-backdrop[data-screen="choice"] .demo-c__live::before{clip-path:inset(0 0 0 9.8px)}
-  .demo-backdrop[data-screen="choice"] .demo-c__live::after{clip-path:inset(0 calc(100% - 9.8px) 0 0);animation:demo-c-blink 1s step-end infinite}
-  @keyframes demo-c-blink{from{opacity:1}90%,to{opacity:0}}
+  .demo-backdrop[data-screen="choice"] .demo-c__live::after{clip-path:inset(0 calc(100% - 9.8px) 0 0);animation:demo-c-pulse 2.4s ease-in-out infinite}
+  @keyframes demo-c-pulse{0%,100%{opacity:1}50%{opacity:.35}}
   @media (prefers-reduced-motion:reduce){
     .demo-backdrop[data-screen="choice"] .demo-c__live::after{animation:none}
   }
@@ -591,15 +593,15 @@ body.demo-lock{overflow:hidden}
      the words at 18px on 22px lines, the help links, Continue, the cross ---- */
   .demo-backdrop[data-screen="fail"] .demo-card{height:445px;border-radius:9.872px}
   .demo-backdrop[data-screen="fail"] .demo-failcard{height:445px}
-  .demo-backdrop[data-screen="fail"] .demo-failcard__head{margin:0;height:0}
-  .demo-backdrop[data-screen="fail"] .demo-failcard__title2{
+  .demo-backdrop:is([data-screen="fail"],[data-screen="drop"]) .demo-failcard__head{margin:0;height:0}
+  .demo-backdrop:is([data-screen="fail"],[data-screen="drop"]) .demo-failcard__title2{
     position:absolute;left:37px;top:34.236px;width:248.836px;margin:0;font-size:25px;line-height:28px;white-space:nowrap;
     color:var(--navy);transform-origin:0 0;transform:rotate(-.44deg) skewX(-.22deg);
   }
-  .demo-backdrop[data-screen="fail"] .demo-failcard__body2{position:absolute;left:37px;top:89px;width:258px;margin:0;font-size:18px;line-height:22px;color:var(--navy)}
-  .demo-backdrop[data-screen="fail"] .demo-failcard__body2 p{margin:0}
-  .demo-backdrop[data-screen="fail"] .demo-failcard__body2 p + p{margin-top:12px}
-  .demo-backdrop[data-screen="fail"] .demo-failcard__body2 b{font-weight:600}
+  .demo-backdrop:is([data-screen="fail"],[data-screen="drop"]) .demo-failcard__body2{position:absolute;left:37px;top:89px;width:258px;margin:0;font-size:18px;line-height:22px;color:var(--navy)}
+  .demo-backdrop:is([data-screen="fail"],[data-screen="drop"]) .demo-failcard__body2 p{margin:0}
+  .demo-backdrop:is([data-screen="fail"],[data-screen="drop"]) .demo-failcard__body2 p + p{margin-top:12px}
+  .demo-backdrop:is([data-screen="fail"],[data-screen="drop"]) .demo-failcard__body2 b{font-weight:600}
   .demo-backdrop[data-screen="fail"] .demo-failcard__links{position:absolute;left:60px;top:240px;margin:0;display:block}
   .demo-backdrop[data-screen="fail"] .demo-failcard__link{
     display:block;position:relative;width:-webkit-fit-content;width:fit-content;height:23.161px;
@@ -609,12 +611,22 @@ body.demo-lock{overflow:hidden}
   /* Platform lockups beside each link (2676:1197 iPhone 89.2x18.9, 2676:1184 android 123.2x18.9). */
   .demo-backdrop[data-screen="fail"] .demo-failcard__os{display:block;position:absolute;left:102.56px;top:1.79px;width:89.246px;height:18.855px;max-width:none}
   .demo-backdrop[data-screen="fail"] .demo-failcard__link + .demo-failcard__link .demo-failcard__os{top:-.44px;width:123.185px}
-  .demo-backdrop[data-screen="fail"] .demo-failcard__btn{
+  .demo-backdrop:is([data-screen="fail"],[data-screen="drop"]) .demo-failcard__btn{
     position:absolute;left:33px;top:364px;width:253px;max-width:none;height:49px;margin:0;padding:1.33px 4px 0 0;
     display:flex;align-items:center;justify-content:center;border-radius:6px;font-size:22px;font-weight:700;line-height:21px;background:var(--blue);color:#fff;
     box-shadow:var(--demo-btn-shadow);
   }
-  .demo-backdrop[data-screen="fail"] .demo-failcard__btn:hover{background:#1f6fe6}
+  .demo-backdrop:is([data-screen="fail"],[data-screen="drop"]) .demo-failcard__btn:hover{background:#1f6fe6}
+
+  /* ---- AFMBP-2791: the call connected, then dropped (3100:1056, the owner's 12-09 node): the
+     failure card's frame at 332x277, no border. The same "OOPs!", the words at 18px on 22px lines
+     ("Looks like the call dropped." semibold, then "Call again to complete the demo!" 12px under
+     it, 249 wide), no help links, "Call again" (the failure card's button, 194px down), the cross.
+     Centred on the screen like the failure card (238px down a 753px screen). ---- */
+  .demo-backdrop[data-screen="drop"] .demo-card{height:277px;border-radius:9.872px}
+  .demo-backdrop[data-screen="drop"] .demo-failcard{height:277px}
+  .demo-backdrop[data-screen="drop"] .demo-failcard__body2{width:249px}
+  .demo-backdrop[data-screen="drop"] .demo-failcard__btn{top:194px}
 
 /* ---- a computer (AFMBP-2600): the same cards, bigger ----
    The phone frame's offsets from the screen centre belong to a phone, so a computer
@@ -623,8 +635,8 @@ body.demo-lock{overflow:hidden}
    A transform, not zoom: the card lays out at its phone size (the same line breaks as
    on a phone) and is magnified whole. Safari's zoom left some of the text unscaled. */
 @media (min-width:769px){
-  .demo-backdrop:is([data-screen="choice"],[data-screen="inbound-call"],[data-screen="inbound-fail"],[data-screen="phone"],[data-screen="code"],[data-screen="calling"],[data-screen="recap"],[data-screen="fail"]){--demo-dx:0px;--demo-dy:0px}
-  .demo-backdrop:is([data-screen="choice"],[data-screen="inbound-call"],[data-screen="inbound-fail"],[data-screen="phone"],[data-screen="code"],[data-screen="calling"],[data-screen="recap"],[data-screen="fail"]) .demo-card{transform:scale(var(--demo-zoom,1));transform-origin:50% 50%}
+  .demo-backdrop:is([data-screen="choice"],[data-screen="inbound-call"],[data-screen="inbound-fail"],[data-screen="phone"],[data-screen="code"],[data-screen="calling"],[data-screen="recap"],[data-screen="fail"],[data-screen="drop"]){--demo-dx:0px;--demo-dy:0px}
+  .demo-backdrop:is([data-screen="choice"],[data-screen="inbound-call"],[data-screen="inbound-fail"],[data-screen="phone"],[data-screen="code"],[data-screen="calling"],[data-screen="recap"],[data-screen="fail"],[data-screen="drop"]) .demo-card{transform:scale(var(--demo-zoom,1));transform-origin:50% 50%}
 }
 
 /* ============================================================
