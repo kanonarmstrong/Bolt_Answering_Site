@@ -138,7 +138,8 @@ const pricingSrc = await text('pricing.js');
 const sandbox = { module: { exports: {} } };
 vm.runInNewContext(pricingSrc, sandbox);
 const P = sandbox.module.exports;
-const HOME_TITLE = 'Bolt Answering: Smart Assistants for Handymen &amp; Contractors';
+// The owner's home title (main 9f87e07, 12-10: "Update title in index.html for clarity").
+const HOME_TITLE = 'Bolt Answering: Smart Assistants for Contractors &amp; Handymen';
 const HOME_DESC = `Bolt Answering is an AI phone answering service for solo tradespeople. It answers every call, books jobs and follows up. Start a ${P.FALLBACK.trialDays}-day free trial.`;
 
 const pages = await listPages();
