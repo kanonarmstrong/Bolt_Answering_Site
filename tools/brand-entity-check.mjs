@@ -42,7 +42,7 @@ const LOGO = `${SITE}/assets/logo.png`;
 const ALT_NAMES = ['BoltAnswering', 'Bolt Answering AI'];
 const SAME_AS = ['https://www.facebook.com/profile.php?id=61590229919739', 'https://www.instagram.com/boltanswering/'];
 const TRADES = { 'handyman.html': 'Handymen', 'plumbing.html': 'Plumbers', 'electrical.html': 'Electricians', 'hvac.html': 'HVAC Pros', 'general-contractor.html': 'General Contractors' };
-const LEAD = 'Bolt does more than answer calls for independent pros. It books jobs, schedules consultations, captures leads, sets up follow-ups, and handles your schedule so you can focus on your work.';
+const LEAD = 'Stop losing jobs to missed calls. Bolt books jobs, captures leads, and runs your schedule so you can stay focused on growing your business.';
 const ORG_DESC = 'Bolt Answering is an AI phone answering service for solo tradespeople. It answers every call, books jobs and follows up.';
 const FOOTER = '<p class="footer__copy">&copy; 2026 hlpr inc.</p>';
 const INDEPENDENT = "Bolt Answering is an independent product at boltanswering.com and isn't affiliated with other companies that use the name Bolt.";
