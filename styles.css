@@ -248,17 +248,32 @@ ul,ol{list-style:none}
   position:absolute;inset:0;width:100%;height:100%;
   object-fit:cover;object-position:center;pointer-events:none;
 }
+/* AFMBP-2804 (owner, 12-10): on phones (630px and narrower, where the heading takes three lines: "Why", the
+   switcher, "Pros trust Bolt") the switcher's words are 20% bigger: the animation (640x360) is drawn at 420px wide
+   (scale 0.656; it covered the 350px slot at 0.547), smaller only where its widest word, "HARD WORKING" (453 of its
+   640px), wouldn't fit the heading's width with 4px to spare each side. The slot spans the heading's width on its
+   own line, its transparent sides cropped, 20% taller (108px; the lines around it pulled 24px in, was 20). So in
+   every frame its words stay clear of "Why" and "Pros trust Bolt" (tools/trust-phone-check.mjs). */
+@media (max-width:630px){
+  .th-slot{width:100%;height:108px;margin:-24px 0}
+  .switcher-video{
+    inset:auto;left:50%;top:50%;transform:translate(-50%,-50%);
+    width:min(420px,(100vw - 2 * var(--pad) - 8px) * 640 / 453);height:auto;aspect-ratio:16/9;max-width:none;object-fit:fill;
+  }
+}
 .trust__cards{
   max-width:var(--maxw);margin:clamp(30px,4vw,50px) auto 0;padding:0 var(--pad);
   display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(20px,2vw,30px);
 }
+/* AFMBP-2805 (owner, 12-10): the cards' padding 30% less top and bottom (was clamp(28px,3vw,48px) all round) and 20%
+   less at the sides; the gap under the title 30% less (was 24px). */
 .card{
   background:#f9fbff;border-radius:10px;box-shadow:0 3px 8px rgba(0,0,0,.24);
-  padding:clamp(28px,3vw,48px);
+  padding:clamp(19.6px,2.1vw,33.6px) clamp(22.4px,2.4vw,38.4px);
 }
 .card__title{
   color:var(--navy);font-weight:500;font-size:clamp(19px,1.5vw,22px);
-  line-height:1.25;margin-bottom:24px;
+  line-height:1.25;margin-bottom:16.8px;
 }
 /* Node 2251-108: one word per card title is Permanent Marker, a touch larger,
    same navy as the rest (the shared .marker class uppercases it). */
