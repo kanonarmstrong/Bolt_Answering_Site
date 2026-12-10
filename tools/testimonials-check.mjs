@@ -154,7 +154,16 @@ const MUTATE = {
   // The trust cards' text 20px under their titles, not 24.
   titlegap: ['styles.css', 'line-height:1.25;margin-bottom:24px;', 'line-height:1.25;margin-bottom:20px;'],
   // On a computer the row not cut at the 'b': the card that slid out shows at the left in every later turn.
-  noclip: ['testimonials.css', '  .testimonials__row { clip-path: inset(0 0 0 var(--inset)); }\n', ''],
+  // AFMBP-2811: on a computer the row cut at the 'b' again: no card peeks in from the left.
+  clipback: ['testimonials.css', '  @supports (width: round(1.5px, 1px)) {\n    .testimonials { --inset: round(calc(max(0px, (100% - 1620px) / 2) + var(--pad) + clamp(30px, 3.375vw, 42px) * 23 / 357), 1px); }\n  }\n}', '  @supports (width: round(1.5px, 1px)) {\n    .testimonials { --inset: round(calc(max(0px, (100% - 1620px) / 2) + var(--pad) + clamp(30px, 3.375vw, 42px) * 23 / 357), 1px); }\n  }\n  .testimonials__row { clip-path: inset(0 0 0 var(--inset)); }\n}'],
+  // AFMBP-2811/2812: the old ring: the card at -1 (now the peek, in view) jumps straight to 5 at the turn.
+  ringjump: ['testimonials.css', '  30.9524% { transform: translateX(calc(-1 * var(--step))); }\n  33.3323% { transform: translateX(calc(-2 * var(--step))); animation-timing-function: step-end; }\n  33.3333%, 47.619%', '  30.9524% { transform: translateX(calc(-1 * var(--step))); animation-timing-function: step-end; }\n  30.9534% { transform: translateX(calc(5 * var(--step))); }\n  33.3333%, 47.619%'],
+  // AFMBP-2812: phones: the old gap between the cards (119.08 of a card).
+  phonegap: ['testimonials.css', '--gap: round(var(--cw) * 70.28 / 1632.72, 1px);', '--gap: round(var(--cw) * 0.07292, 1px);'],
+  // AFMBP-2812: phones: the first card back at the left (11px), not centered.
+  phoneleft: ['testimonials.css', '--inset: round((100vw - var(--cw)) / 2, 1px); }', '--inset: round(max(11px, 0.9375vw), 1px); }'],
+  // AFMBP-2811/2812: a dragged card wraps round through the peek at the left (in view) again.
+  dragwrap: ['testimonials.js', '      if (o >= M - 2) o -= M;', '      if (o >= M - 1) o -= M;'],
   // The band's video over the hero: it hides the bottom of the hero phone.
   overphone: ['testimonials.css', '.testimonials__bg { position: absolute; inset: 0; z-index: 1;', '.testimonials__bg { position: absolute; inset: 0; z-index: 4;'],
   // The band a layer of its own over the hero: its white and its video hide the bottom of the hero phone.
@@ -506,7 +515,8 @@ try {
     ok(g.slides === 6, `${key}: ${g.slides} cards in the row, want the 3 cards and their hidden copy (6)`);
     ok(g.clones.length === 3 && g.clones.every((c) => c.hidden === 'true' && !c.inert && c.same && !c.tabbable), `${key}: the copy of the cards is hidden from screen readers and the Tab key, takes taps (not inert), and matches them (${JSON.stringify(g.clones)})`);
     // Whole pixels: the row stands still on whole pixels and the loop closes exactly.
-    const cw = Math.round(Math.max(0.4228 * W, Math.min(560, 0.8878 * W))), gap = Math.round(cw * 0.07292), inset = Math.round(Math.max(11, 0.009375 * W));
+    // AFMBP-2812 (owner, Figma 3033:2722): on phones the gap is 70.28 of a 1632.72 card and the first card is centered.
+    const cw = Math.round(Math.max(0.4228 * W, Math.min(560, 0.8878 * W))), gap = W <= 630 ? Math.round(cw * 70.28 / 1632.72) : Math.round(cw * 0.07292), inset = W <= 630 ? Math.round((W - cw) / 2) : Math.round(Math.max(11, 0.009375 * W));
     const c0 = g.all[0];
     ok(near(c0.w, cw, 0.02) && near(c0.h, cw * 536 / 980, 0.5), `${key}: card ${f1(c0.w)}x${f1(c0.h)}, want ${cw}x${f1(cw * 536 / 980)}`);
     // On a computer the first card starts under the left edge of the logo's 'b' (AFMBP-2748), on a whole pixel.
@@ -515,9 +525,9 @@ try {
     else ok(near(c0.x, inset, 0.02), `${key}: first card at x ${f1(c0.x)}, want ${inset}`);
     // At the ring's start the six cards stand at places 0 to 4 (cards 1-3, then the copies of 1 and 2) and the
     // copy of card 3 at -1, just gone at the left (AFMBP-2754).
-    ok(g.all.length === 6 && g.all.every((c, k) => near(c.x, c0.x + [0, 1, 2, 3, 4, -1][k] * (cw + gap), 0.05) && near(c.y, c0.y, 0.5)), `${key}: cards ${gap}px apart in one row on whole pixels, the copy of card 3 just gone at the left (x ${g.all.map((c) => f1(c.x)).join(', ')})`);
+    ok(g.all.length === 6 && g.all.every((c, k) => near(c.x, c0.x + [0, 1, 2, 3, 4, -1][k] * (cw + gap), 0.05) && near(c.y, c0.y, 0.5)), `${key}: cards ${gap}px apart in one row on whole pixels, the copy of card 3 at -1, the peek at the left on a computer and on phones (x ${g.all.map((c) => f1(c.x)).join(', ')})`);
     if (W === 1920) ok(near(c0.w, 812, 1) && near(c0.h, 444, 1) && [233, 1104, 1975].every((x, k) => near(g.all[k].x, x, 1.5)), `${key}: Figma's 812x444 cards, the first under the logo's 'b', at x 233 / 1104 / 1975 (have ${g.all.slice(0, 3).map((c) => f1(c.x)).join(' / ')})`);
-    if (W === 390) ok(near(c0.w, 346, 1) && near(c0.h, 189, 1) && near(g.all[0].x, 11, 1) && near(g.all[1].x, 382.7, 1.5), `${key}: the phone frame's 346x189 cards at x 11 / 382.7 (have ${f1(g.all[0].x)} / ${f1(g.all[1].x)})`);
+    if (W === 390) ok(near(c0.w, 346, 1) && near(c0.h, 189, 1) && near(g.all[0].x, 22, 0.5) && near(g.all[1].x, 383, 0.5) && near(g.all[5].x, -339, 0.5), `${key}: the phone frame's 346x189 cards, card 1 centered at x 22 with 15px gaps: card 2 at 383, the peek at -339 (7px in view each side; AFMBP-2812) (have ${f1(g.all[0].x)} / ${f1(g.all[1].x)})`);
     // The owner's bottom margin (AFMBP-2765): as much band under the cards as above them (142px on a computer,
     // 11px on tablets and phones), so they sit centered top to bottom.
     // AFMBP-2774: on tablets and phones that space grows by the band title's room (41 + 47 Figma px of the band frame,
@@ -818,15 +828,21 @@ try {
     const white = (p) => p.every((v) => v >= 254);
     const solid = [heroB - 70, heroB - 30, heroB - 5].map((y) => px(3, y)), above = px(3, heroB - 190);
     ok(solid.every(white) && !white(above), `${key}: the hero's last 77px white (${JSON.stringify(solid)}), its background above the fade not (${JSON.stringify(above)})`);
-    const bandPts = [[3, (c0.y + c0.y + c0.h) / 2], [c0.x + c0.w + gap / 2, c0.y + 10], [c0.x + c0.w + gap / 2, c0.y + c0.h - 10], [3, heroB + 3]].filter(([x]) => x < W);
+    // (AFMBP-2811/2812: on a computer and on phones a card peeks in at the left, so the band's white is the gap left of card 1)
+    const peekW = c0.x - gap, bandPts = [[peekW >= 3 ? Math.round(c0.x - gap / 2) : 3, (c0.y + c0.y + c0.h) / 2], [c0.x + c0.w + gap / 2, c0.y + 10], [c0.x + c0.w + gap / 2, c0.y + c0.h - 10], [3, heroB + 3]].filter(([x]) => x < W);
     ok(bandPts.every(([x, y]) => white(px(x, y))), `${key}: the band is white around the cards (${bandPts.map(([x, y]) => JSON.stringify(px(x, y))).join(' ')})`);
-    // At card 2's turn card 1 has slid out to the left: nothing of it shows left of card 2 (on a computer the
-    // row is cut at the logo's 'b', AFMBP-2748; on tablets and phones card 1 is off the screen).
+    // At card 2's turn card 1 has slid out to the left. AFMBP-2811/2812 (owner): on a computer and on phones it peeks
+    // in at the left, from the page's edge to one gap before card 2 (Figma 3057:1015, 3033:2722); on tablets it's
+    // off the screen.
     await ev(`__t.setT(${TURN})`); await frames(); await sleep(100);
     const timg = await view();
-    const rowY = c0.y + c0.h / 2, leftPts = [3, Math.floor(c0.x - gap - 2)].filter((x) => x >= 3 && x < c0.x);
+    const rowY = c0.y + c0.h / 2, wantPeek = desk || W <= 630;
     const t2x = await ev(`__t.track.children[1].querySelector('.tcard').getBoundingClientRect().left`);
-    ok(near(t2x, c0.x, 0.05) && leftPts.every((x) => white(timg.doc(x, rowY))), `${key}: at card 2's turn it stands where card 1 stood (x ${f1(t2x)}, want ${f1(c0.x)}) and nothing shows left of it (${leftPts.map((x) => `x ${x}: ${JSON.stringify(timg.doc(x, rowY))}`).join(', ')})`);
+    const t1r = await ev(`__t.track.children[0].querySelector('.tcard').getBoundingClientRect().right`);
+    const inPeek = Math.max(0, Math.floor(peekW / 2)), inGap = Math.round(c0.x - gap / 2);
+    if (wantPeek) ok(near(t2x, c0.x, 0.05) && near(t1r, peekW, 0.5) && peekW >= 3 && !white(timg.doc(inPeek, rowY)) && white(timg.doc(inGap, rowY)),
+      `${key}: at card 2's turn it stands where card 1 stood (x ${f1(t2x)}, want ${f1(c0.x)}) and card 1 peeks in at the left to x ${f1(t1r)} (want ${f1(peekW)}: ${JSON.stringify(timg.doc(inPeek, rowY))} at x ${inPeek}, the gap's white at x ${inGap}: ${JSON.stringify(timg.doc(inGap, rowY))})`);
+    else ok(near(t2x, c0.x, 0.05) && t1r <= 0.5 && white(timg.doc(3, rowY)), `${key}: at card 2's turn it stands where card 1 stood (x ${f1(t2x)}, want ${f1(c0.x)}) and card 1 is off the screen (its right edge at ${f1(t1r)})`);
     await ev(`__t.setT(0)`); await frames();
     await ev(`document.getElementById('__fade').remove()`);
     if (SHOTS) {
@@ -838,7 +854,7 @@ try {
     }
 
     if (!FULL.has(key)) continue;
-    const step = cw + gap, L = desk ? c0.x : 0; // one turn of the ring; the row's left edge on screen (cut at the 'b' on a computer)
+    const step = cw + gap, L = 0; // one turn of the ring; the row's left edge on screen (the page's: AFMBP-2811, no cut at the 'b')
     const seen = (x) => c0.x + x + cw > L + 0.5 && c0.x + x < W - 0.5; // a card moved x from card 1's place shows on screen
     const load = async () => {
       await send('Page.navigate', { url: `http://127.0.0.1:${PORT}/?bolt_qa=1&bolt_optout=1` });
@@ -971,6 +987,23 @@ try {
     ok(restarted(st, 0), `${key}: a short quick flick left (${flick}px) shows the next card, card 1 (${JSON.stringify(st)})`);
     await swipe(await spot(0, 'right'), -24, 12, 50); st = await settled();
     ok(st.k === 0 && !st.held, `${key}: a short slow pull (24px) springs back to card 1 (${JSON.stringify(st)})`);
+    // AFMBP-2811/2812: while the row is dragged no card jumps on screen: a card wraps round the ring only out of sight
+    // (the card at -1 is the peek at the left, in view: it must slide on, not vanish to the far right).
+    await ev('__t.setT(0)'); await frames();
+    {
+      const p0 = await spot(0, 'right'), total = -Math.round(0.6 * step), n = 20, popped = [];
+      if (!touch) await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: p0.x, y: p0.y });
+      await press(p0.x, p0.y);
+      let prev = await ev('__t.xs()');
+      for (let i = 1; i <= n; i++) {
+        await moveTo(Math.round(p0.x + (total * i) / n), p0.y); await sleep(16);
+        const xs = await ev('__t.xs()');
+        for (let k = 0; k < 6; k++) if (Math.abs(xs[k] - prev[k]) > step / 2 && (seen(prev[k]) || seen(xs[k]))) popped.push([i, k, Math.round(prev[k]), Math.round(xs[k])]);
+        prev = xs;
+      }
+      await lift(Math.round(p0.x + total), p0.y); await settled();
+      ok(!popped.length, `${key}: dragged left by 0.6 of a card, no card jumps on screen: the peek at the left slides on, a card wraps round only out of sight${popped.length ? ` (move, card, from, to: ${JSON.stringify(popped)})` : ''}`);
+    }
     // A copy in view swipes too.
     await ev(`__t.setT(${3 * TURN})`); await frames();
     await swipe(await spot(3, 'right'), -big); st = await settled();

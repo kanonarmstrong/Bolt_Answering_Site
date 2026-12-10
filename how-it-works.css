@@ -99,7 +99,11 @@
   .howitworks { --tu: max(var(--u), calc(28px / 52.691)); }
   .howitworks__title { position: absolute; left: calc(102 * var(--u)); bottom: calc(142.53 * var(--u)); padding: 0; text-align: left; }
   .howitworks__title::before { left: calc(-20 * var(--tu)); top: calc(-15.83 * var(--tu)); }
-  .hiw-stage { height: clamp(560px, min(100cqw - 32px, 1920px) * .6, 820px); }
+  /* AFMBP-2808 (owner, 12-10: "on desktop, reduce the size of the phone animation (spinning phone, arrows, ux copy,
+     and tornado effects) by 20%. keep the phone centered"): the whole stage drawn at 80% around its center (the
+     phone, its screen and floor shadow, the call-outs, the wind and dust); its box, the section's height and the
+     title's place don't change. */
+  .hiw-stage { height: clamp(560px, min(100cqw - 32px, 1920px) * .6, 820px); transform: scale(0.8); transform-origin: 50% 50%; }
 }
 /* No WebGL: no phone; the title stays, in the page's flow. */
 .howitworks--flat .howitworks__title { position: relative; left: auto; bottom: auto; padding: clamp(32px, 8vw, 48px) 0 clamp(8px, 2vw, 16px) calc(var(--navx) - 4 * var(--tu)); text-align: left; }

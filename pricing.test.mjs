@@ -40,7 +40,7 @@ test('the feed reaches every hook: price, promo LENGTH, trial, allowances, aria'
   assert.equal(doc.li[0].textContent, 'After promo period, increases to $59.99 / month');
   assert.equal(
     doc.li[1].textContent,
-    'Includes 900 messages and 500 minutes per cycle, and only $0.12 / minute and $0.01/message beyond budget',
+    'Includes 900 messages and 500 minutes per cycle, and only $0.12 /minute and $0.01 /message beyond budget',
   );
   const aria = doc.nodes['.chev-mobile'][0].attrs['aria-label'];
   assert.match(aria, /^First 14-Day Trial FREE — /);
@@ -59,7 +59,7 @@ test('the fallback reaches every hook with agreeing words', () => {
   assert.equal(String(text(doc, '.js-td')), String(F.trialDays));
   assert.equal(
     doc.li[1].textContent,
-    `Includes ${F.messagesIncluded} messages and ${F.minutesIncluded} minutes per cycle, and only ${P.money(F.perMinuteUsd)} / minute and ${P.money(F.perMessageUsd)}/message beyond budget`,
+    `Includes ${F.messagesIncluded} messages and ${F.minutesIncluded} minutes per cycle, and only ${P.money(F.perMinuteUsd)} /minute and ${P.money(F.perMessageUsd)} /message beyond budget`,
   );
 });
 

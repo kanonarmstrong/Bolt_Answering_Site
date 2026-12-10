@@ -116,6 +116,10 @@ const MUTATE = {
   old_drawings: ['demo.css', (s) => cut(s, "background:url('assets/demo-c-sierra-still.webp') 50% 50%/cover no-repeat;", "background:url('assets/demo-c-sierra-v4.png') 0 0/100% 100% no-repeat;")],
   // AFMBP-2800: the video starts as the card opens (no 2 s delay).
   nodelay: ['demo.js', (s) => cut(s, 'var SIERRA_DELAY_MS = 2000;', 'var SIERRA_DELAY_MS = 0;')],
+  // AFMBP-2807: never paused: Sierra's video loops again.
+  loops: ['demo.js', (s) => cut(s, "          done = true;\n          post('pause');\n", "          done = true;\n")],
+  // AFMBP-2807: the embed without loop=0.
+  loopurl: ['demo.js', (s) => cut(s, 'nocontrols=1&loop=0', 'nocontrols=1')],
   // AFMBP-2800: the video shown before it plays (Streamable's paused page, its play button and all).
   showearly: ['demo.css', (s) => cut(s, 'pointer-events:none;opacity:0;\n  }\n  .demo-backdrop[data-screen="choice"] .demo-c__vid--on{opacity:1}', 'pointer-events:none;opacity:1;\n  }\n  .demo-backdrop[data-screen="choice"] .demo-c__vid--on{opacity:1}')],
   // AFMBP-2800: the video plays for someone who asked for reduced motion.
@@ -264,12 +268,19 @@ const NODE = {
 const ART = { '.demo-c__art': 'demo-c-sierra-still.webp', '.demo-c__words': 'demo-c-words-v4.svg', '.demo-choice__call': 'demo-c-call.svg', '.demo-choice__get': 'demo-c-get.svg' };
 // AFMBP-2800: the owner's Sierra video, as demo.js embeds it, and a stand-in Streamable player for it: player.js
 // over postMessage, as Streamable speaks it ("ready" on load; "play" answered with a play event).
-const SIERRA_SRC = 'https://streamable.com/e/9sxyna?autoplay=0&muted=1&nocontrols=1';
+const SIERRA_SRC = 'https://streamable.com/e/9sxyna?autoplay=0&muted=1&nocontrols=1&loop=0';
 const STREAMABLE_FAKE = `<!doctype html><meta charset=utf-8><body style="margin:0;background:#000"><script>
 var P = function (o) { o.context = 'player.js'; parent.postMessage(JSON.stringify(o), '*'); };
+var F = function (o) { o.context = 'fake'; parent.postMessage(JSON.stringify(o), '*'); };
+// AFMBP-2807: a 1.5 s clip that, like Streamable's, loops unless it is paused; it reports its time (timeupdate) to
+// whoever listens and tells the page what it did (context 'fake': plays, loops, the time it was paused at).
+var L = {}, D = 1.5, t = 0, timer = null, loops = 0;
 addEventListener('message', function (e) { var d; try { d = JSON.parse(e.data); } catch (x) { return; } if (!d || d.context !== 'player.js') return;
-  if (d.method === 'play') { document.body.style.background = '#0f0'; P({ event: 'play', listener: 'play' }); } });
-P({ event: 'ready', value: { src: location.href, events: ['ready', 'play'], methods: ['play', 'mute', 'addEventListener'] } });
+  if (d.method === 'addEventListener') L[d.value] = 1;
+  if (d.method === 'play' && !timer) { document.body.style.background = '#0f0'; P({ event: 'play', listener: 'play' }); F({ event: 'play' });
+    timer = setInterval(function () { t += 0.1; if (t >= D - 1e-6) { t = 0; loops++; F({ event: 'loop', value: loops }); } if (L.timeupdate) P({ event: 'timeupdate', value: { seconds: +t.toFixed(2), duration: D } }); }, 100); }
+  if (d.method === 'pause' && timer) { clearInterval(timer); timer = null; document.body.style.background = '#00f'; F({ event: 'paused', value: +t.toFixed(2) }); } });
+P({ event: 'ready', value: { src: location.href, events: ['ready', 'play', 'timeupdate', 'ended'], methods: ['play', 'pause', 'mute', 'addEventListener'] } });
 </script>`;
 const CHOICE_ART = ['demo-c-sierra-still.webp', 'demo-c-words-v4.svg', 'demo-c-live-v4.svg', 'demo-c-call.svg', 'demo-c-get.svg', 'demo-c-review-v4.svg'];
 
@@ -507,12 +518,20 @@ try {
   console.log('[phone] AFMBP-2800: Sierra\'s video, 2 s after the card opens; reduced motion: the still');
   await load('/hvac.html?talk=1');
   ok(await waitScreen('choice'), 'phone (Sierra): ?talk=1 opens on the choice');
-  const sierra = await ev(`new Promise(function(r){var a=document.querySelector('.demo-c__art'), f=a.querySelector('iframe'), t0=+a.getAttribute('data-video-t0'), out=[];
-    (function w(){var t=performance.now()-t0; out.push([Math.round(t), a.getAttribute('data-video'), getComputedStyle(f).opacity]); if(a.getAttribute('data-video')==='playing' || t>6000) r({log:out, at:+a.getAttribute('data-video-at')}); else setTimeout(w, 50);})();})`);
+  const sierra = await ev(`new Promise(function(r){var a=document.querySelector('.demo-c__art'), f=a.querySelector('iframe'), t0=+a.getAttribute('data-video-t0'), out=[], fake=[];
+    addEventListener('message', function(e){ try { var d = JSON.parse(e.data); if (d && d.context === 'fake') fake.push([Math.round(performance.now()-t0), d.event, d.value]); } catch (x) {} });
+    (function w(){var t=performance.now()-t0; out.push([Math.round(t), a.getAttribute('data-video'), getComputedStyle(f).opacity]); if(t>6500) r({log:out, fake:fake, at:+a.getAttribute('data-video-at'), end:[a.getAttribute('data-video'), getComputedStyle(f).opacity]}); else setTimeout(w, 50);})();})`);
   const before2 = sierra.log.filter((x) => x[0] < 1950), shown = sierra.log.find((x) => x[1] === 'playing');
   ok(before2.length > 5 && before2.every((x) => x[2] === '0' && x[1] !== 'playing' && x[1] !== 'requested'), `phone: for the first 2 s the video is loading and hidden: the still shows (${JSON.stringify(before2.slice(-3))})`);
   ok(sierra.at >= 1990 && sierra.at <= 2600, `phone: the video is told to play 2 s after the card opened (${sierra.at} ms; owner: "delay the start of the demo background video for two seconds")`);
   ok(!!shown && shown[0] >= 1990 && shown[2] !== '0', `phone: once it reports playing, the video shows over the still (${JSON.stringify(shown)})`);
+  // AFMBP-2807 (owner): it plays once: paused just before its end (the stand-in clip is 1.5 s and loops unless paused),
+  // never looping, and it stays shown on that last frame (not back to the still, not Streamable's end screen).
+  const fp = sierra.fake.filter((x) => x[1] === 'play'), floop = sierra.fake.filter((x) => x[1] === 'loop'), fpause = sierra.fake.filter((x) => x[1] === 'paused');
+  const doneAt = sierra.log.find((x) => x[1] === 'done');
+  ok(fp.length === 1 && !floop.length && fpause.length === 1 && fpause[0][2] >= 1.5 - 0.25 - 0.11 && fpause[0][2] < 1.5,
+    `phone: Sierra's video plays once and is paused just before its end (plays ${fp.length}, loops ${floop.length}, paused at ${fpause.map((x) => x[2] + 's').join(', ') || 'never'} of 1.5s; owner: "only play once")`);
+  ok(!!doneAt && sierra.end[0] === 'done' && sierra.end[1] !== '0', `phone: after its one play the video stays shown on its last frame (${JSON.stringify(sierra.end)}, done at ${doneAt ? doneAt[0] : '-'} ms)`);
   await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
   await load('/hvac.html?talk=1');
   await waitScreen('choice');

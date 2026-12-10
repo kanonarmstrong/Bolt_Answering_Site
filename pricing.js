@@ -157,8 +157,9 @@
         li[0].textContent = 'After promo period, increases to ' + retail + ' / month';
       }
       if (li[1]) {
+        // AFMBP-2810 (owner): "only $0.12 /minute and $0.01 /message" (was " / minute" and "/message").
         li[1].textContent = 'Includes ' + messages + ' messages and ' + minutes + ' minutes per cycle, and only ' +
-          perMin + ' / minute and ' + perMsg + '/message beyond budget';
+          perMin + ' /minute and ' + perMsg + ' /message beyond budget';
       }
     });
 
