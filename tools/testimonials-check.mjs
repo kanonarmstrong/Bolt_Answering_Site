@@ -154,6 +154,8 @@ const MUTATE = {
   // The trust cards' text 20px under their titles, not 24.
   titlegap: ['styles.css', 'line-height:1.25;margin-bottom:24px;', 'line-height:1.25;margin-bottom:20px;'],
   // On a computer the row not cut at the 'b': the card that slid out shows at the left in every later turn.
+  // AFMBP-2814: the band's old space under the cards (the same as above them).
+  fullbottom: ['testimonials.css', '    --pb: round(calc(var(--pt) / 2), 1px);', '    --pb: var(--pt);'],
   // AFMBP-2811: on a computer the row cut at the 'b' again: no card peeks in from the left.
   clipback: ['testimonials.css', '  @supports (width: round(1.5px, 1px)) {\n    .testimonials { --inset: round(calc(max(0px, (100% - 1620px) / 2) + var(--pad) + clamp(30px, 3.375vw, 42px) * 23 / 357), 1px); }\n  }\n}', '  @supports (width: round(1.5px, 1px)) {\n    .testimonials { --inset: round(calc(max(0px, (100% - 1620px) / 2) + var(--pad) + clamp(30px, 3.375vw, 42px) * 23 / 357), 1px); }\n  }\n  .testimonials__row { clip-path: inset(0 0 0 var(--inset)); }\n}'],
   // AFMBP-2811/2812: the old ring: the card at -1 (now the peek, in view) jumps straight to 5 at the turn.
@@ -536,7 +538,9 @@ try {
     // the band starts 32px under the hero (was 11px).
     const tu = cw / 811.79, phone = W <= 630, tr = phone ? 105 + 47 * tu : 88 * tu;
     const spaceAbove = c0.y - g.band.y, spaceBelow = g.band.y + g.band.h - (c0.y + c0.h), wantPad = desk ? 142 : Math.round((phone ? 32 : 11) + tr);
-    ok(near(spaceAbove, wantPad, 0.5) && near(spaceBelow, wantPad, 0.5), `${key}: ${f1(spaceAbove)}px of band above the cards and ${f1(spaceBelow)}px under them, want ${wantPad} both (centered top to bottom, AFMBP-2765${desk ? '' : `; ${phone ? '32 (AFMBP-2806)' : '11'} + the title's room, AFMBP-2774`})`);
+    // AFMBP-2814 (owner): the space under the cards half the space above them (it was the same, AFMBP-2765).
+    const wantPadB = Math.round(wantPad / 2);
+    ok(near(spaceAbove, wantPad, 0.5) && near(spaceBelow, wantPadB, 0.5), `${key}: ${f1(spaceAbove)}px of band above the cards and ${f1(spaceBelow)}px under them, want ${wantPad} above and ${wantPadB} under (AFMBP-2814: half; AFMBP-2765 had them equal${desk ? '' : `; ${phone ? '32 (AFMBP-2806)' : '11'} + the title's room, AFMBP-2774`})`);
     const want = Math.min(57, Math.max(48, 0.0297 * W)), bandEnd = g.band.y + g.band.h;
     ok(near(g.headTop - bandEnd, want, 1.5), `${key}: trust heading ${f1(g.headTop - bandEnd)}px under the band, want ${f1(want)}`);
     // ---- the band's title (AFMBP-2774, Figma 3057:1015) and the trust heading's "Pros" (AFMBP-2775)
@@ -683,13 +687,13 @@ try {
       `${key}: the band's background video ${JSON.stringify(vd && { first: vd.first, hidden: vd.hidden, frames: vd.frames, media: vd.media, src: vd.src, tab: vd.tab, title: vd.title, allow: vd.allow, loading: vd.loading, pe: vd.pe })}, want ${BAND_VIDEO}, first in the band and its only video, decorative (aria-hidden, tabindex -1, empty title, no pointer events), lazy`);
     if (vd) {
       const same = (a, b) => ['x', 'y', 'w', 'h'].every((k) => near(a[k], b[k], 0.5));
-      ok(same(vd.bg, vd.band) && near(vd.pad, wantPad, 0.01) && near(vd.padB, vd.pad, 0.01) && near(vd.band.h, vd.pad + c0.h + vd.padB, 0.5),
-        `${key}: the video's box is the band's (${f1(vd.bg.w)}x${f1(vd.bg.h)} at y ${f1(vd.bg.y)}, the band ${f1(vd.band.w)}x${f1(vd.band.h)} at y ${f1(vd.band.y)}): its top space ${f1(vd.pad)}px + the cards ${f1(c0.h)}px + the same space under them (${f1(vd.padB)}px, AFMBP-2765)`);
+      ok(same(vd.bg, vd.band) && near(vd.pad, wantPad, 0.01) && near(vd.padB, Math.round(vd.pad / 2), 0.01) && near(vd.band.h, vd.pad + c0.h + vd.padB, 0.5),
+        `${key}: the video's box is the band's (${f1(vd.bg.w)}x${f1(vd.bg.h)} at y ${f1(vd.bg.y)}, the band ${f1(vd.band.w)}x${f1(vd.band.h)} at y ${f1(vd.band.y)}): its top space ${f1(vd.pad)}px + the cards ${f1(c0.h)}px + half of it under them (${f1(vd.padB)}px, AFMBP-2814)`);
       // Centered on the band, whose middle is the cards' middle (AFMBP-2765; the owner's place for the band's video
       // since AFMBP-2749), and at least 1px past each edge (an exact fit can leave a white hairline in iPhone Safari).
       const mid = vd.band.y + vd.band.h / 2, cmid = c0.y + c0.h / 2;
       ok(near(vd.f.w / vd.f.h, 16 / 9, 0.01) && vd.f.x <= vd.band.x - 0.75 && vd.f.x + vd.f.w >= vd.band.x + vd.band.w + 0.75 && vd.f.y <= vd.band.y - 0.75 && vd.f.y + vd.f.h >= vd.band.y + vd.band.h + 0.75
-        && near(vd.f.x + vd.f.w / 2, vd.band.x + vd.band.w / 2, 0.5) && near(vd.f.y + vd.f.h / 2, mid, 0.5) && near(cmid, mid, 0.5),
+        && near(vd.f.x + vd.f.w / 2, vd.band.x + vd.band.w / 2, 0.5) && near(vd.f.y + vd.f.h / 2, mid, 0.5),
         `${key}: the 16:9 video (${f1(vd.f.w)}x${f1(vd.f.h)}) covers the band (${f1(vd.band.w)}x${f1(vd.band.h)}), at least 1px past each edge, its middle at y ${f1(vd.f.y + vd.f.h / 2)} on the band's ${f1(mid)} and the cards' ${f1(cmid)}: ${f1(vd.band.y - vd.f.y)}px cropped above the band, ${f1(vd.f.y + vd.f.h - vd.band.y - vd.band.h)}px below, ${f1(vd.band.x - vd.f.x)}px at each side`);
       // AFMBP-2770 (owner): on phones (up to 630px) zoomed in, 250% since AFMBP-2787 (500% before): 2.5x the 16:9
       // frame that covers the band (at least the band's size + 2px each way), around the band's middle (above); 1x on

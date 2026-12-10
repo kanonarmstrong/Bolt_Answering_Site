@@ -28,7 +28,10 @@
      Tablets and phones keep Figma's 22px (the last rule in this file). The same again under the cards (the
      owner, AFMBP-2765: a bottom margin, so the cards and the video sit centered top to bottom in the band). */
   --pt: 142px;
-  padding: var(--pt) 0;
+  /* AFMBP-2814 (owner, 12-10: "Reduce the bottom margin of the testimonials band by 50%"): the space under the cards
+     is half the space above them (it was the same, AFMBP-2765), on a whole pixel where the browser can round. */
+  --pb: calc(var(--pt) / 2);
+  padding: var(--pt) 0 var(--pb);
   background: #fff;                 /* white #ffffff (the owner, AFMBP-2754), under the video until it plays */
   overflow: hidden; overflow: clip; /* the row runs off the page's right edge; clip: never a scroll box */
   pointer-events: none;             /* the band's top sits over the phone; only the cards take taps */
@@ -40,6 +43,7 @@
     --cw: round(max(42.28vw, min(560px, 88.78vw)), 1px);
     --gap: round(var(--cw) * 0.07292, 1px);
     --inset: round(max(11px, 0.9375vw), 1px);
+    --pb: round(calc(var(--pt) / 2), 1px);
   }
 }
 /* AFMBP-2748 (owner): on a computer the first card, and each card in its turn, starts under the left
