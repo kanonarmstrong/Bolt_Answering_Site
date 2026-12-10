@@ -37,6 +37,11 @@
 //     2.4s loop, full at its ends and 35% at its middle, no jump over 0.15 between 100ms samples,
 //     falling then rising, never under 0.35 (sampled by pausing the animation), still under
 //     reduced motion;
+//   - Sierra (AFMBP-2800, the owner's 12-10 node 2946:1666): her box 152x250 at 159/21, the owner's video
+//     (Streamable 9sxyna, muted, paused until told, decorative) over a still of its first frame; for the first
+//     2 s the video loads hidden, then it is told to play (2 s after the card opened, timed from the card's
+//     opening) and shows only once it plays (a stand-in Streamable player answers here); reduced motion: the
+//     still only, no video. NCs nodelay, showearly, rmvideo, oldbox, old_drawings, no_art;
 //   - warming (AFMBP-2690): a page with a way in fetches the card's six drawings once it has
 //     loaded and settled; the ad landing's card, which never shows this card, fetches none;
 //   - accessibility: the drawings hidden from the accessibility tree, their words read (hidden
@@ -102,13 +107,21 @@ const MUTATE = {
   // AFMBP-2690: Sierra faded twice (her export already carries the node's 8%).
   double_fade: ['demo.css', (s) => cut(s, 'width:251.236px;height:262.708px;pointer-events:none;', 'width:251.236px;height:262.708px;opacity:.08;pointer-events:none;')],
   // AFMBP-2690: Sierra left out.
-  no_art: ['demo.css', (s) => cut(s, "background:url('assets/demo-c-sierra-v4.png') 0 0/100% 100% no-repeat;", '')],
+  no_art: ['demo.css', (s) => cut(s, "background:url('assets/demo-c-sierra-still.webp') 50% 50%/cover no-repeat;", '')],
   // AFMBP-2690: the words drawn from the wrong file (the review's).
   wrong_words: ['demo.css', (s) => cut(s, "background:url('assets/demo-c-words-v4.svg') 0 0/100% 100% no-repeat;", "background:url('assets/demo-c-review-v4.svg') 0 0/100% 100% no-repeat;")],
   // AFMBP-2690: the words off the node.
   words_off: ['demo.css', (s) => cut(s, 'position:absolute;left:53px;top:101.318px;', 'position:absolute;left:53px;top:106.318px;')],
   // AFMBP-2695: Sierra drawn from the 11-22 file (her old size, in the new box).
-  old_drawings: ['demo.css', (s) => cut(s, "background:url('assets/demo-c-sierra-v4.png')", "background:url('assets/demo-c-sierra.png')")],
+  old_drawings: ['demo.css', (s) => cut(s, "background:url('assets/demo-c-sierra-still.webp') 50% 50%/cover no-repeat;", "background:url('assets/demo-c-sierra-v4.png') 0 0/100% 100% no-repeat;")],
+  // AFMBP-2800: the video starts as the card opens (no 2 s delay).
+  nodelay: ['demo.js', (s) => cut(s, 'var SIERRA_DELAY_MS = 2000;', 'var SIERRA_DELAY_MS = 0;')],
+  // AFMBP-2800: the video shown before it plays (Streamable's paused page, its play button and all).
+  showearly: ['demo.css', (s) => cut(s, 'pointer-events:none;opacity:0;\n  }\n  .demo-backdrop[data-screen="choice"] .demo-c__vid--on{opacity:1}', 'pointer-events:none;opacity:1;\n  }\n  .demo-backdrop[data-screen="choice"] .demo-c__vid--on{opacity:1}')],
+  // AFMBP-2800: the video plays for someone who asked for reduced motion.
+  rmvideo: ['demo.js', (s) => cut(s, "try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; }", 'return false;')],
+  // AFMBP-2800: Sierra back in the old drawing's box (251x263 at 65/16).
+  oldbox: ['demo.css', (s) => cut(s, 'position:absolute;left:158.312px;top:20.312px;width:152px;height:250px;', 'position:absolute;left:64.703px;top:15.373px;width:251.236px;height:262.708px;')],
   // AFMBP-2695: "Available now" read out again (the 11-24 node says "Available").
   old_live: ['demo.js', (s) => cut(s, "h('span', { class: 'demo-c__vh', text: 'Available' })", "h('span', { class: 'demo-c__vh', text: 'Available now' })")],
   // AFMBP-2792: the dot does not pulse.
@@ -239,7 +252,8 @@ const NODE = {
   get: { x: 71, y: 315, w: 210, h: 41 },
   // The close button: a 44px tap target centred on the node's 13px cross (317-330, 21-34).
   close: { x: 301.496, y: 5.497, w: 44, h: 44 },
-  art: { x: 65.391, y: 16.061, w: 251.236, h: 262.708 },
+  // AFMBP-2800: Sierra's video box (2946:1708 in the 12-10 node), 152x250 at 159/21.
+  art: { x: 159, y: 21, w: 152, h: 250 },
   words: { x: 53.688, y: 102.006, w: 250.673, h: 129.07 },
   live: { x: 223.043, y: 244, w: 53.651, h: 8.16 },
   // The review's box (its drawing turns 1 degree inside it): the turned group's bounds.
@@ -247,8 +261,17 @@ const NODE = {
 };
 // Each piece's drawing (the node's export); the review's is its bubble's ::before, the dot's and
 // the word's are the "Available" box's ::after and ::before.
-const ART = { '.demo-c__art': 'demo-c-sierra-v4.png', '.demo-c__words': 'demo-c-words-v4.svg', '.demo-choice__call': 'demo-c-call.svg', '.demo-choice__get': 'demo-c-get.svg' };
-const CHOICE_ART = ['demo-c-sierra-v4.png', 'demo-c-words-v4.svg', 'demo-c-live-v4.svg', 'demo-c-call.svg', 'demo-c-get.svg', 'demo-c-review-v4.svg'];
+const ART = { '.demo-c__art': 'demo-c-sierra-still.webp', '.demo-c__words': 'demo-c-words-v4.svg', '.demo-choice__call': 'demo-c-call.svg', '.demo-choice__get': 'demo-c-get.svg' };
+// AFMBP-2800: the owner's Sierra video, as demo.js embeds it, and a stand-in Streamable player for it: player.js
+// over postMessage, as Streamable speaks it ("ready" on load; "play" answered with a play event).
+const SIERRA_SRC = 'https://streamable.com/e/9sxyna?autoplay=0&muted=1&nocontrols=1';
+const STREAMABLE_FAKE = `<!doctype html><meta charset=utf-8><body style="margin:0;background:#000"><script>
+var P = function (o) { o.context = 'player.js'; parent.postMessage(JSON.stringify(o), '*'); };
+addEventListener('message', function (e) { var d; try { d = JSON.parse(e.data); } catch (x) { return; } if (!d || d.context !== 'player.js') return;
+  if (d.method === 'play') { document.body.style.background = '#0f0'; P({ event: 'play', listener: 'play' }); } });
+P({ event: 'ready', value: { src: location.href, events: ['ready', 'play'], methods: ['play', 'mute', 'addEventListener'] } });
+</script>`;
+const CHOICE_ART = ['demo-c-sierra-still.webp', 'demo-c-words-v4.svg', 'demo-c-live-v4.svg', 'demo-c-call.svg', 'demo-c-get.svg', 'demo-c-review-v4.svg'];
 
 try {
   let t = null;
@@ -256,15 +279,22 @@ try {
   const ws = new WebSocket(t.webSocketDebuggerUrl);
   await new Promise((r) => ws.addEventListener('open', r, { once: true }));
   let nextId = 1; const pending = new Map();
-  const send = (method, params = {}) => new Promise((res, rej) => { const id = nextId++; pending.set(id, { res, rej }); ws.send(JSON.stringify({ id, method, params })); });
+  const send = (method, params = {}, sessionId) => new Promise((res, rej) => { const id = nextId++; pending.set(id, { res, rej }); ws.send(JSON.stringify({ id, method, params, ...(sessionId ? { sessionId } : {}) })); });
   const CORS = [{ name: 'Access-Control-Allow-Origin', value: '*' }, { name: 'Access-Control-Allow-Headers', value: '*' }, { name: 'Access-Control-Allow-Methods', value: '*' }];
   ws.addEventListener('message', (m) => {
     const msg = JSON.parse(m.data);
     if (msg.id && pending.has(msg.id)) { const { res, rej } = pending.get(msg.id); pending.delete(msg.id); msg.error ? rej(new Error(msg.error.message)) : res(msg.result); return; }
+    // AFMBP-2800: frames from other sites (Streamable's) run in their own target: intercept their requests too.
+    if (msg.method === 'Target.attachedToTarget') { const ss = msg.params.sessionId; send('Fetch.enable', { patterns: [{ urlPattern: '*' }] }, ss).catch(() => {}).then(() => send('Runtime.runIfWaitingForDebugger', {}, ss)).catch(() => {}); return; }
     if (msg.method !== 'Fetch.requestPaused') return;
-    const { requestId, request } = msg.params;
+    const { requestId, request } = msg.params, ss = msg.sessionId;
     const quiet = (p) => p.catch(() => {});
-    if (new URL(request.url).hostname === '127.0.0.1') return quiet(send('Fetch.continueRequest', { requestId }));
+    const host = new URL(request.url).hostname;
+    // AFMBP-2800: the owner's Sierra video gets the stand-in Streamable player; nothing else of Streamable's loads.
+    if (host === 'streamable.com' && /^\/e\//.test(new URL(request.url).pathname)) return quiet(send('Fetch.fulfillRequest', { requestId, responseCode: 200, responseHeaders: [{ name: 'Content-Type', value: 'text/html; charset=utf-8' }], body: Buffer.from(STREAMABLE_FAKE).toString('base64') }, ss));
+    if (/(^|\.)streamable\.com$/.test(host)) return quiet(send('Fetch.fulfillRequest', { requestId, responseCode: 204, responseHeaders: [], body: '' }, ss));
+    if (ss) return quiet(send('Fetch.fulfillRequest', { requestId, responseCode: 204, responseHeaders: [], body: '' }, ss));
+    if (host === '127.0.0.1') return quiet(send('Fetch.continueRequest', { requestId }));
     if (request.method === 'OPTIONS') return quiet(send('Fetch.fulfillRequest', { requestId, responseCode: 204, responseHeaders: CORS }));
     const [code, body] = /bolt-staging\.fly\.dev$/.test(new URL(request.url).hostname) ? apiRespond(request.method, request.url, request.postData) : [200, {}];
     return quiet(send('Fetch.fulfillRequest', { requestId, responseCode: code, responseHeaders: [...CORS, { name: 'Content-Type', value: 'application/json' }], body: Buffer.from(JSON.stringify(body)).toString('base64') }));
@@ -272,6 +302,7 @@ try {
   await send('Page.enable'); await send('Runtime.enable'); await send('Network.enable'); await send('DOM.enable'); await send('Accessibility.enable');
   await send('Network.setCacheDisabled', { cacheDisabled: true });
   await send('Fetch.enable', { patterns: [{ urlPattern: '*' }] });
+  await send('Target.setAutoAttach', { autoAttach: true, waitForDebuggerOnStart: true, flatten: true });
   // QA visit (no Meta / Google); a tel: link the page leaves alone is recorded, then held
   // (headless Chrome stalls on handing it to the OS).
   await send('Page.addScriptToEvaluateOnNewDocument', {
@@ -421,8 +452,17 @@ try {
   const still = await ev("(function(){var e=document.querySelector('.demo-c__live'), a=getComputedStyle(e,'::after'); return a.animationName+' '+a.opacity+' '+document.getAnimations().filter(function(x){return x.animationName==='demo-c-pulse'}).length;})()");
   await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }] });
   ok(still === 'none 1 0', `phone: with reduced motion asked for, the dot stays on, still (${still})`);
-  // Sierra's export already carries the node's 8% (her ink is black at alpha 20): no second fade.
-  ok((await ev("getComputedStyle(document.querySelector('.demo-c__art')).opacity")) === '1', `phone: Sierra at the export's own 8%, not faded again (opacity ${await ev("getComputedStyle(document.querySelector('.demo-c__art')).opacity")})`);
+  // AFMBP-2800: Sierra is the owner's video (Streamable 9sxyna): the still first, the video told to play 2 s after the
+  // card opened and shown only once it plays. The check serves a stand-in Streamable player for the frame
+  // (STREAMABLE_FAKE: it says "ready" and answers "play" with a play event), so the whole hand-off runs here.
+  const sv = await ev(`(function(){var a=document.querySelector('.demo-c__art'), f=a&&a.querySelector('iframe.demo-c__vid'), ar=a&&a.getBoundingClientRect(), fr=f&&f.getBoundingClientRect(), cs=f&&getComputedStyle(f), as=a&&getComputedStyle(a);
+    return {state:a&&a.getAttribute('data-video'), at:a&&a.getAttribute('data-video-at'), frames:a?a.querySelectorAll('iframe').length:-1, src:f&&f.getAttribute('src'), hidden:f&&f.getAttribute('aria-hidden'), tab:f&&f.getAttribute('tabindex'), allow:f&&f.getAttribute('allow'),
+      op:cs&&cs.opacity, pe:cs&&cs.pointerEvents, ape:as&&as.pointerEvents, aop:as&&as.opacity, overflow:as&&as.overflow, bg:as&&as.backgroundImage, bgSize:as&&as.backgroundSize,
+      over: ar&&fr ? [ar.left-fr.left, fr.right-ar.right, ar.top-fr.top, fr.bottom-ar.bottom] : null};})()`);
+  ok(sv.frames === 1 && sv.src === SIERRA_SRC && sv.hidden === 'true' && sv.tab === '-1' && /autoplay/.test(sv.allow || '') && sv.pe === 'none' && sv.ape === 'none',
+    `phone: Sierra's box holds the owner's video, decorative, muted, paused until told to play (${JSON.stringify({ frames: sv.frames, src: sv.src, hidden: sv.hidden, tab: sv.tab, allow: sv.allow, pe: sv.pe })})`);
+  ok(/demo-c-sierra-still\.webp/.test(sv.bg || '') && sv.bgSize === 'cover' && sv.aop === '1' && sv.overflow === 'hidden' && sv.over && sv.over.every((v) => v >= 0.9),
+    `phone: the box shows the video's first frame as a still, at full opacity, and the video covers it with 1px to spare on every side (${JSON.stringify({ bg: sv.bg, bgSize: sv.bgSize, op: sv.aop, over: sv.over })})`);
   const turn = await ev("getComputedStyle(document.querySelector('.demo-c__bubble')).transform");
   ok(turn === 'matrix(0.999848, -0.0174524, 0.0174524, 0.999848, 0, 0)', `phone: the review turned 1 degree, as the node turns it (${turn})`);
   ok((await ev("getComputedStyle(document.querySelector('.demo-backdrop.open .demo-card')).backgroundColor")) === 'rgb(248, 251, 254)', "phone: the card in the node's #f8fbfe");
@@ -461,6 +501,25 @@ try {
   ok(evs('demo_opened').length === 1, `events: demo_opened once (${evs('demo_opened').length})`);
   ok(evs('demo_mode_selected', (d) => d.mode === 'inbound').length === 1 && evs('demo_mode_selected').length === 1, `events: one selection, inbound (${JSON.stringify(evs('demo_mode_selected').map((e) => e.data.mode))})`);
   ok(evs('demo_mode_selected', ATTR).length === 1 && evs('demo_opened', ATTR).length === 1, 'attribution: utm_source, utm_campaign and fbclid ride on the open and the selection');
+
+  // AFMBP-2800: the 2 s hand-off, timed from the card's opening (a fresh load: the card opens with the page), then
+  // reduced motion (the still only, no video).
+  console.log('[phone] AFMBP-2800: Sierra\'s video, 2 s after the card opens; reduced motion: the still');
+  await load('/hvac.html?talk=1');
+  ok(await waitScreen('choice'), 'phone (Sierra): ?talk=1 opens on the choice');
+  const sierra = await ev(`new Promise(function(r){var a=document.querySelector('.demo-c__art'), f=a.querySelector('iframe'), t0=+a.getAttribute('data-video-t0'), out=[];
+    (function w(){var t=performance.now()-t0; out.push([Math.round(t), a.getAttribute('data-video'), getComputedStyle(f).opacity]); if(a.getAttribute('data-video')==='playing' || t>6000) r({log:out, at:+a.getAttribute('data-video-at')}); else setTimeout(w, 50);})();})`);
+  const before2 = sierra.log.filter((x) => x[0] < 1950), shown = sierra.log.find((x) => x[1] === 'playing');
+  ok(before2.length > 5 && before2.every((x) => x[2] === '0' && x[1] !== 'playing' && x[1] !== 'requested'), `phone: for the first 2 s the video is loading and hidden: the still shows (${JSON.stringify(before2.slice(-3))})`);
+  ok(sierra.at >= 1990 && sierra.at <= 2600, `phone: the video is told to play 2 s after the card opened (${sierra.at} ms; owner: "delay the start of the demo background video for two seconds")`);
+  ok(!!shown && shown[0] >= 1990 && shown[2] !== '0', `phone: once it reports playing, the video shows over the still (${JSON.stringify(shown)})`);
+  await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+  await load('/hvac.html?talk=1');
+  await waitScreen('choice');
+  await sleep(2600);
+  const rmS = await ev("(function(){var a=document.querySelector('.demo-c__art'); return {state:a&&a.getAttribute('data-video'), frames:a?a.querySelectorAll('iframe').length:-1, bg:a&&getComputedStyle(a).backgroundImage};})()");
+  await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }] });
+  ok(rmS.state === 'still' && rmS.frames === 0 && /demo-c-sierra-still\.webp/.test(rmS.bg || ''), `phone: with reduced motion asked for, Sierra is the still only, no video (${JSON.stringify(rmS)})`);
 
   console.log('[phone] "She calls you" -> the outbound form');
   reset();

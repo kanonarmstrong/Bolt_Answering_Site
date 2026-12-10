@@ -317,12 +317,22 @@ body.demo-lock{overflow:hidden}
   .demo-backdrop[data-screen="choice"] .demo-c__vh{
     position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;
   }
-  /* Sierra (2946:1708): the node's 2x export, which already carries the node's 8% (its ink
-     is black at alpha 20 of 255), so it draws at full opacity here. */
+  /* Sierra (2946:1708; AFMBP-2800, the owner's 12-10 node): the owner's video (Streamable 9sxyna) in her
+     box, 152x250 at 159/21 of the card (158.312/20.312 inside its .688 border), at full opacity. The node
+     fills the box with the video (FILL): the 9:16 video covers it, centred, about 10px of it off the top
+     and the bottom. Until the video plays (2 s after the card opens, demo.js) the box shows the video's
+     first frame as a still, so it is never empty. */
   .demo-backdrop[data-screen="choice"] .demo-c__art{
-    position:absolute;left:64.703px;top:15.373px;width:251.236px;height:262.708px;pointer-events:none;
-    background:url('assets/demo-c-sierra-v4.png') 0 0/100% 100% no-repeat;
+    position:absolute;left:158.312px;top:20.312px;width:152px;height:250px;pointer-events:none;overflow:hidden;
+    background:url('assets/demo-c-sierra-still.webp') 50% 50%/cover no-repeat;
   }
+  /* The video 1px past each side of the box (a frame exactly its box's width can round short and
+     leave a hairline in Safari); the box crops it. Hidden until it reports playing (demo.js). */
+  .demo-backdrop[data-screen="choice"] .demo-c__vid{
+    position:absolute;left:50%;top:50%;width:calc(100% + 2px);height:auto;aspect-ratio:100/177.917;min-height:calc(100% + 2px);
+    transform:translate(-50%,-50%);border:0;margin:0;padding:0;pointer-events:none;opacity:0;
+  }
+  .demo-backdrop[data-screen="choice"] .demo-c__vid--on{opacity:1}
   /* "Meet Sierra." and the pitch (2946:1773): one drawing. */
   .demo-backdrop[data-screen="choice"] .demo-c__words{
     position:absolute;left:53px;top:101.318px;width:250.673px;height:129.07px;margin:0;
