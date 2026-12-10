@@ -18,8 +18,9 @@
 // hidden text. No wait line and no help line.
 // The owner's 11-24 update (AFMBP-2695): the same card drawn about 15% bigger (351x491, centred on
 // the screen), the two ways in kept at their size; "Available now" is "Available", and its green
-// dot blinks: on for 900ms, off for 100ms, every second (still for anyone who asks for reduced
-// motion). Its four new drawings carry -v4 in their names.
+// dot blinked: on for 900ms, off for 100ms, every second. AFMBP-2792 (owner, 12-09: "make the green
+// circle pulse slowly and smoothly"): it pulses instead, fading from full to 35% and back, eased,
+// every 2.4s (still for anyone who asks for reduced motion). Its four new drawings carry -v4.
 // AFMBP-2600 (owner, 2026-11-13: one responsive demo): a computer shows the same card, centred
 // and scaled up as far as its screen's height allows (up to 125%). Drives the real modal in
 // headless Chrome against a fake Bolt API and checks:
@@ -31,9 +32,11 @@
 //     card; "She calls you" opens the outbound form — never swapped;
 //   - attribution: the landing URL's utm_* and click id ride on both selection events;
 //   - analytics: demo_opened once per open, each selection once;
-//   - the dot (AFMBP-2695): "Available" drawn twice from the node's one drawing, the word cut
-//     clear of the dot and never blinking, the dot alone blinking (900ms on, 100ms off, a 1s
-//     loop, sampled by pausing the animation), and still under reduced motion;
+//   - the dot (AFMBP-2695, AFMBP-2792): "Available" drawn twice from the node's one drawing, the
+//     word cut clear of the dot and never pulsing, the dot alone pulsing: eased (never stepped), a
+//     2.4s loop, full at its ends and 35% at its middle, no jump over 0.15 between 100ms samples,
+//     falling then rising, never under 0.35 (sampled by pausing the animation), still under
+//     reduced motion;
 //   - warming (AFMBP-2690): a page with a way in fetches the card's six drawings once it has
 //     loaded and settled; the ad landing's card, which never shows this card, fetches none;
 //   - accessibility: the drawings hidden from the accessibility tree, their words read (hidden
@@ -108,13 +111,17 @@ const MUTATE = {
   old_drawings: ['demo.css', (s) => cut(s, "background:url('assets/demo-c-sierra-v4.png')", "background:url('assets/demo-c-sierra.png')")],
   // AFMBP-2695: "Available now" read out again (the 11-24 node says "Available").
   old_live: ['demo.js', (s) => cut(s, "h('span', { class: 'demo-c__vh', text: 'Available' })", "h('span', { class: 'demo-c__vh', text: 'Available now' })")],
-  // AFMBP-2695: the dot does not blink.
-  no_blink: ['demo.css', (s) => cut(s, ';animation:demo-c-blink 1s step-end infinite}', '}')],
-  // AFMBP-2695: the dot blinks at half the speed (off for 200ms every 2s).
-  slow_blink: ['demo.css', (s) => cut(s, 'animation:demo-c-blink 1s step-end infinite', 'animation:demo-c-blink 2s step-end infinite')],
-  // AFMBP-2695: the word's copy keeps the dot (not cut clear of it): the dot never goes off.
+  // AFMBP-2792: the dot does not pulse.
+  no_pulse: ['demo.css', (s) => cut(s, ';animation:demo-c-pulse 2.4s ease-in-out infinite}', '}')],
+  // AFMBP-2792: the dot blinks as before (on 900ms, off 100ms: hard edges, not a pulse).
+  old_blink: ['demo.css', (s) => cut(s, 'animation:demo-c-pulse 2.4s ease-in-out infinite}\n  @keyframes demo-c-pulse{0%,100%{opacity:1}50%{opacity:.35}}', 'animation:demo-c-blink 1s step-end infinite}\n  @keyframes demo-c-blink{from{opacity:1}90%,to{opacity:0}}')],
+  // AFMBP-2792: a fast pulse (0.8s), not a slow one.
+  fast_pulse: ['demo.css', (s) => cut(s, 'animation:demo-c-pulse 2.4s ease-in-out infinite', 'animation:demo-c-pulse .8s ease-in-out infinite')],
+  // AFMBP-2792: the pulse fades the dot out to nothing.
+  pulse_out: ['demo.css', (s) => cut(s, '@keyframes demo-c-pulse{0%,100%{opacity:1}50%{opacity:.35}}', '@keyframes demo-c-pulse{0%,100%{opacity:1}50%{opacity:0}}')],
+  // AFMBP-2695: the word's copy keeps the dot (not cut clear of it): the dot never dims.
   blink_word: ['demo.css', (s) => cut(s, '.demo-c__live::before{clip-path:inset(0 0 0 9.8px)}', '.demo-c__live::before{}')],
-  // AFMBP-2695: the dot blinks for someone who asked for reduced motion.
+  // AFMBP-2695, AFMBP-2792: the dot pulses for someone who asked for reduced motion.
   blink_reduced: ['demo.css', (s) => cut(s, '  @media (prefers-reduced-motion:reduce){\n    .demo-backdrop[data-screen="choice"] .demo-c__live::after{animation:none}\n  }\n', '')],
   // AFMBP-2690: the review not turned as the node turns it.
   flat_review: ['demo.css', (s) => cut(s, 'transform:rotate(-1deg);pointer-events:none}', 'pointer-events:none}')],
@@ -398,16 +405,20 @@ try {
   }
   ok(/demo-c-review-v4\.svg/.test(await ev("getComputedStyle(document.querySelector('.demo-c__bubble'),'::before').backgroundImage")), "phone: the review drawn with the node's demo-c-review-v4.svg");
   // AFMBP-2695: "Available" and its dot, the node's one drawing twice: the word cut clear of the dot
-  // (the dot ends 7.93px in, the word starts 11.71px in), the dot alone, blinking.
+  // (the dot ends 7.93px in, the word starts 11.71px in), the dot alone, pulsing (AFMBP-2792).
   const dot = (await ev("(function(){var e=document.querySelector('.demo-c__live'), b=getComputedStyle(e,'::before'), a=getComputedStyle(e,'::after'); return {bImg:b.backgroundImage, aImg:a.backgroundImage, bClip:b.clipPath, aClip:a.clipPath, bAnim:b.animationName, aAnim:a.animationName, aDur:a.animationDuration, aIter:a.animationIterationCount, aEase:a.animationTimingFunction, own:getComputedStyle(e).backgroundImage};})()")) || {};
   ok(/demo-c-live-v4\.svg/.test(dot.bImg) && /demo-c-live-v4\.svg/.test(dot.aImg) && dot.own === 'none', `phone: "Available" and its dot drawn from the node's demo-c-live-v4.svg, twice (${JSON.stringify(dot)})`);
   ok(dot.bClip === 'inset(0px 0px 0px 9.8px)' && dot.aClip === 'inset(0px calc(100% - 9.8px) 0px 0px)', `phone: the word cut clear of the dot, the dot alone in its own copy (${dot.bClip} / ${dot.aClip})`);
-  ok(dot.bAnim === 'none' && dot.aAnim === 'demo-c-blink' && dot.aDur === '1s' && dot.aIter === 'infinite' && /^(step-end|steps\(1(, end)?\))$/.test(dot.aEase), `phone: only the dot blinks, on a 1s loop, switching (no fade) (${JSON.stringify(dot)})`);
-  // Sample the loop: pause the dot's animation and read its opacity through one second.
-  const blink = await ev("(function(){var a=document.getAnimations().filter(function(x){return x.animationName==='demo-c-blink'}); if(a.length!==1) return 'animations: '+a.length; a=a[0]; a.pause(); var e=document.querySelector('.demo-c__live'), out=[0,450,890,899,900,950,999].map(function(t){a.currentTime=t; return getComputedStyle(e,'::after').opacity+'@'+t;}); a.play(); return out.join(' ');})()");
-  ok(blink === '1@0 1@450 1@890 1@899 0@900 0@950 0@999', `phone: the dot on for 900ms, off for 100ms, every second (owner: "blink w/ 100ms speed") (${blink})`);
+  ok(dot.bAnim === 'none' && dot.aAnim === 'demo-c-pulse' && dot.aDur === '2.4s' && dot.aIter === 'infinite' && dot.aEase === 'ease-in-out', `phone: only the dot pulses, a 2.4s loop, eased (never stepped) (${JSON.stringify(dot)})`);
+  // Sample the loop: pause the dot's animation and read its opacity every 100ms through one 2.4s cycle.
+  const pulse = await ev("(function(){var a=document.getAnimations().filter(function(x){return x.animationName==='demo-c-pulse'}); if(a.length!==1) return 'animations: '+a.length; a=a[0]; a.pause(); var e=document.querySelector('.demo-c__live'), out=[]; for(var t=0;t<=2400;t+=100){a.currentTime=t; out.push(+getComputedStyle(e,'::after').opacity);} a.play(); return out;})()");
+  const pOk = Array.isArray(pulse) && pulse.length === 25;
+  const pJump = pOk ? Math.max(...pulse.slice(1).map((v, i) => Math.abs(v - pulse[i]))) : 1;
+  const pDown = pOk && pulse.slice(0, 13).every((v, i, a) => i === 0 || v <= a[i - 1] + 1e-6), pUp = pOk && pulse.slice(12).every((v, i, a) => i === 0 || v >= a[i - 1] - 1e-6);
+  ok(pOk && pulse[0] === 1 && Math.abs(pulse[12] - 0.35) <= 0.005 && Math.abs(pulse[24] - 1) <= 0.005 && Math.min(...pulse) >= 0.349 && pJump <= 0.15 && pDown && pUp,
+    `phone: the dot fades from full to 35% and back over 2.4s, smoothly (largest step ${pJump.toFixed(3)} per 100ms), never off (owner: "pulse slowly and smoothly") (${JSON.stringify(pulse)})`);
   await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
-  const still = await ev("(function(){var e=document.querySelector('.demo-c__live'), a=getComputedStyle(e,'::after'); return a.animationName+' '+a.opacity+' '+document.getAnimations().filter(function(x){return x.animationName==='demo-c-blink'}).length;})()");
+  const still = await ev("(function(){var e=document.querySelector('.demo-c__live'), a=getComputedStyle(e,'::after'); return a.animationName+' '+a.opacity+' '+document.getAnimations().filter(function(x){return x.animationName==='demo-c-pulse'}).length;})()");
   await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }] });
   ok(still === 'none 1 0', `phone: with reduced motion asked for, the dot stays on, still (${still})`);
   // Sierra's export already carries the node's 8% (her ink is black at alpha 20): no second fade.

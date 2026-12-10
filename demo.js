@@ -1309,19 +1309,20 @@
             var turns = normTurns(d.transcript);
             // AFMBP-2773 (the owner): the "We'll call you" demo ends on its success screen
             // only for a conversation. A call that never connected (0 seconds: the phone
-            // never picked up) ends on the failure screen, as a failed one does, and so
-            // does a call the caller hung up before saying a word: its transcript, once in
-            // (transcriptReady), has no caller line. Until the transcript is in, the Calling
-            // card stays up, for at most 15s after the call ended; then the recap shows as
-            // before (a real call whose transcript is late). The demo-line branch (mode
-            // inbound) is unchanged.
+            // never picked up) ends on the failure screen, as a failed one does. A call that
+            // connected but ended before the caller said a word (its transcript, once in,
+            // transcriptReady, has no caller line) ends on the dropped-call card (AFMBP-2791,
+            // owner 12-09: a call that connects and drops shows 3100:1056, not the spam-blocker
+            // card). Until the transcript is in, the Calling card stays up, for at most 15s
+            // after the call ended; then the recap shows as before (a real call whose
+            // transcript is late). The demo-line branch (mode inbound) is unchanged.
             if (!opts.mode && !recapShown) {
               var never = d.durationSec === 0;
               var silent = (turns.length > 0 || d.transcriptReady === true) && !turns.some(function (t) { return !t.assistant; });
               if (never || silent) {
                 stopRecap(); settled();
                 track('demo_call_failed', { stage: 'call_status', reason: never ? 'not_answered' : 'caller_silent', call_id: callId });
-                return onFailed();
+                return never ? onFailed() : renderCallDropped();
               }
               if (!turns.length && Date.now() - endedAt < 15000) { recapTimer = setTimeout(tick, 3000); return; }
             }
@@ -1492,6 +1493,30 @@
         btn
       ])
     ], 'fail');
+  }
+
+  // ---------- screen: the call connected, then dropped (AFMBP-2791) ----------
+  function renderCallDropped() {
+    stopConfetti();
+    step = 'call_dropped';
+    // The owner's 3100:1056 (12-09): a call that connected and then ended before the
+    // demo got going is no spam blocker, so this card asks for another call. It is the
+    // failure card's frame (2676:1163) without the help links; "Call again" places the
+    // call again, to the number already verified -> back to Calling.
+    var btn = h('button', { class: 'demo-btn demo-failcard__btn', type: 'button', text: 'Call again' });
+    btn.addEventListener('click', function () { placeCall(); });
+    setBody([
+      h('div', { class: 'demo-failcard demo-failcard--drop' }, [
+        h('p', { class: 'demo-failcard__head' }, [
+          h('span', { class: 'demo-mk demo-failcard__title2', text: 'OOPs!' })
+        ]),
+        h('div', { class: 'demo-failcard__body2' }, [
+          h('p', {}, [h('b', { text: 'Looks like the call dropped.' })]),
+          h('p', { text: 'Call again to complete the demo!' })
+        ]),
+        btn
+      ])
+    ], 'drop');
   }
 
   // ---------- demo limit reached — inline on the phone form (Figma 2370:8877) ----------
