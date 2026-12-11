@@ -10,7 +10,8 @@
 //     only to fit), Figma's size at the page's width on computers (never under 28px);
 //   - AFMBP-2816: on phones (630px and narrower) the whole title is white (#ffffff: "How", "works" and the logo drawn
 //     white), on tablets and computers navy; on phones, with no video (none loads here), the ground under its ink is
-//     the section's top-row purple, the white readable on it (4.5:1 or more);
+//     the section's top-row purple, the white readable on it (4.5:1 or more); AFMBP-2823: on phones the title is 85%
+//     of its AFMBP-2802 size ("How" 29.75px, 85% of the smaller-to-fit size where that applies);
 //   - computers: the title at Figma's bottom-left place (102 in, the logo's bottom 142.53 above the section's, in
 //     Figma px of the page's width), over the stage, its ink clear of the phone and of every call-out on every
 //     screen; phones: above the stage, its ink centered on the page;
@@ -105,6 +106,8 @@ const MUTATE = {
   titlecenter: ['how-it-works.css', '  padding: clamp(32px, 8vw, 48px) 0 clamp(8px, 2vw, 16px) calc(var(--navx) - 4 * var(--tu)); text-align: left;\n', '  padding: clamp(32px, 8vw, 48px) calc(var(--pad) + 2 * var(--tu)) clamp(8px, 2vw, 16px) var(--pad); text-align: center;\n'],
   // AFMBP-2802: phones: the title at its old size ("How" 28px).
   title28: ['how-it-works.css', '--tu: min(calc(35px / 52.691),', '--tu: min(calc(28px / 52.691),'],
+  // AFMBP-2823: phones: the title back at its AFMBP-2802 size (not 15% smaller).
+  titlefull: ['how-it-works.css', '--tu: calc(0.85 * min(', '--tu: calc(1 * min('],
   // No white patch behind the call-outs' words.
   noprot: ['spin-phone.js', 'const PROT_ALPHA = 0.7', 'const PROT_ALPHA = 0'],
   // "works" back in Permanent Marker (the .marker class), not the owner's Inter.
@@ -398,9 +401,10 @@ try {
     // The title: its size; computers at Figma's bottom-left place over the stage, phones above the stage, centered.
     const u = M.vw / 1919;
     // AFMBP-2802: phones and tablets: 25% bigger ("How" 35px), the H's left edge on the nav logo's 'b' (its stem 23/357 of
-    // the logo's height in), as much room at the right; smaller only to fit.
+    // the logo's height in), as much room at the right; smaller only to fit. AFMBP-2823 (owner, 12-10): phones (630px and
+    // narrower): 85% of that at every width ("How" 29.75px), still on the 'b'.
     const navx = M.navLogo.x + M.navLogo.h * 23 / 357;
-    const tu = M.howFont.fs / 52.691, wantTu = wide ? Math.max(u, 28 / 52.691) : Math.min(35 / 52.691, (M.vw - 2 * navx) / 444);
+    const tu = M.howFont.fs / 52.691, wantTu = wide ? Math.max(u, 28 / 52.691) : (W <= 630 ? 0.85 : 1) * Math.min(35 / 52.691, (M.vw - 2 * navx) / 444);
     ok(near(tu, wantTu, 0.002) && near(M.worksFont.fs, 53 * tu, 0.05), `${key}: "How" ${f1(M.howFont.fs)}px (want ${f1(52.691 * wantTu)}), "works" ${f1(M.worksFont.fs)}px (Figma's 53 to 52.691)`);
     if (wide) {
       ok(M.h2pos === 'absolute' && near(M.h2.x - M.sec.x, TITLE.x * u, 0.6) && near(M.sec.b - M.h2.b, TITLE.bottom * u, 0.6) && near(M.h2.h, TITLE.h * tu, 0.6) && M.h2pt === 0,

@@ -68,6 +68,13 @@
   .howitworks__title { color: #ffffff; }
   .howitworks__logo { filter: brightness(0) invert(1); }
 }
+/* AFMBP-2823 (owner, 12-10: "Reduce the size of the title on mobile by 15% too"): on phones (630px and narrower, as the
+   white above) the whole title is 85% of its AFMBP-2802 size at every width: "How" 29.75px (was 35), and where it was
+   already smaller to fit, 85% of that. It still starts on the nav logo's 'b' (its left padding follows --tu); the space
+   above and below it stays, its box is the smaller logo's height. */
+@media (max-width: 630px) {
+  .howitworks { --tu: calc(0.85 * min(calc(35px / 52.691), calc((100cqw - 2 * var(--navx)) / 444))); }
+}
 
 /* ---- the stage (spin-phone.js builds its layers: the floor shadow, the phone, the screen, the ambient effects,
    the marker call-outs) ---- */
