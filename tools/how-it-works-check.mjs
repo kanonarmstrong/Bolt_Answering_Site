@@ -8,6 +8,9 @@
 //     owner's 12-10 update of 3061:1452; "works" was Permanent Marker), the logo Figma's image, fading in like the
 //     other sections' titles; the three parts' ink placed as in Figma's title; sized "How" 28px on phones (smaller
 //     only to fit), Figma's size at the page's width on computers (never under 28px);
+//   - AFMBP-2816: on phones (630px and narrower) the whole title is white (#ffffff: "How", "works" and the logo drawn
+//     white), on tablets and computers navy; on phones, with no video (none loads here), the ground under its ink is
+//     the section's top-row purple, the white readable on it (4.5:1 or more);
 //   - computers: the title at Figma's bottom-left place (102 in, the logo's bottom 142.53 above the section's, in
 //     Figma px of the page's width), over the stage, its ink clear of the phone and of every call-out on every
 //     screen; phones: above the stage, its ink centered on the page;
@@ -82,6 +85,18 @@ const MUTATE = {
   titleright: ['how-it-works.css', 'left: calc(102 * var(--u)); bottom: calc(142.53 * var(--u));', 'left: calc(560 * var(--u)); bottom: calc(142.53 * var(--u));'],
   // AFMBP-2813: a white protector behind the title again.
   titleprot: ['how-it-works.css', '.howitworks__how { font-size: calc(52.691 * var(--tu));', '.howitworks__title::before { content: ""; position: absolute; z-index: -1; inset: 0; background: #fff; }\n.howitworks__how { font-size: calc(52.691 * var(--tu));'],
+  // AFMBP-2816: phones: the title navy again (not white).
+  titlenavy: ['how-it-works.css', '  .howitworks__title { color: #ffffff; }\n', '  .howitworks__title { color: var(--navy); }\n'],
+  // AFMBP-2816: phones: the logo left navy (only the words white).
+  logonavy: ['how-it-works.css', '  .howitworks__logo { filter: brightness(0) invert(1); }\n', ''],
+  // AFMBP-2816: no purple behind the title under the video: with no video the white title is on near-white.
+  nofallback: ['how-it-works.css', '  .howitworks__bg { background: linear-gradient(#7361a9 0 calc(clamp(32px, 8vw, 48px) + 66.867 * var(--tu) + clamp(8px, 2vw, 16px)), transparent 0); }\n', ''],
+  // AFMBP-2816: a pale purple behind the title under the video: with no video the white title barely reads.
+  palefallback: ['how-it-works.css', 'linear-gradient(#7361a9 0 calc(', 'linear-gradient(#c9c0ea 0 calc('],
+  // AFMBP-2816: the title white on tablets too (on the video's yellow squares there).
+  whitetablet: ['how-it-works.css', '@media (max-width: 630px) {\n  .howitworks__bg', '@media (max-width: 999.98px) {\n  .howitworks__bg'],
+  // AFMBP-2816: the title white on computers too.
+  whitewide: ['how-it-works.css', '@media (max-width: 630px) {\n  .howitworks__bg', '@media all {\n  .howitworks__bg'],
   // AFMBP-2808: computers: the animation back at full size.
   fullsize: ['how-it-works.css', ' transform: scale(0.8); transform-origin: 50% 50%; }', ' }'],
   // AFMBP-2801: phones: the arrows back at full length.
@@ -216,6 +231,10 @@ const near = (a, b, tol) => Math.abs(a - b) <= tol;
 const f1 = (v) => (Math.round(v * 10) / 10).toString();
 const box = (q) => `[${q.map(f1).join(', ')}]`;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+// WCAG's contrast ratio of two sRGB colors ([r, g, b], 0-255).
+const lumOf = (c) => { const [r, g, b] = c.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+const contrast = (a, b) => { const x = lumOf(a), y = lumOf(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+const hex = (c) => (c ? '#' + c.map((v) => v.toString(16).padStart(2, '0')).join('') : '-');
 
 // The committed logo is Figma's image; the spin phone's screens are the handoff's captures, 2x WebP, light.
 const logoSha = createHash('sha256').update(readFileSync(join(ROOT, LOGO))).digest('hex');
@@ -304,20 +323,22 @@ try {
     await vis('.hiwphone', 'hidden');   // the band's 3D phone hangs into the room over the title and repaints
     for (const s of Object.values(PARTS)) await vis(s, 'hidden');
     await frames(); await sleep(60);
-    const base = await shot(clip), out = {};
+    const base = await shot(clip), out = {}, px = {};
     for (const [k, s] of Object.entries(PARTS)) {
       await vis(s, 'visible'); await frames(); await sleep(60);
       const A = await shot(clip); await vis(s, 'hidden');
-      let l = 1e9, tp = 1e9, r = -1, b = -1;
+      let l = 1e9, tp = 1e9, r = -1, b = -1, top = -1;
       for (let y = 0; y < A.h; y++) for (let x = 0; x < A.w; x++) {
-        const a = A.at(x, y), c = base.at(x, y);
-        if (Math.abs(a[0] - c[0]) + Math.abs(a[1] - c[1]) + Math.abs(a[2] - c[2]) > 90) { if (x < l) l = x; if (x > r) r = x; if (y < tp) tp = y; if (y > b) b = y; }
+        const a = A.at(x, y), c = base.at(x, y), d = Math.abs(a[0] - c[0]) + Math.abs(a[1] - c[1]) + Math.abs(a[2] - c[2]);
+        if (d > 90) { if (x < l) l = x; if (x > r) r = x; if (y < tp) tp = y; if (y > b) b = y; }
+        if (d > top) { top = d; px[k] = a; }   // AFMBP-2816: the part's own color, where it differs most from its ground
       }
       out[k] = r < 0 ? null : [clip.x + l, clip.y + tp, clip.x + r + 1, clip.y + b + 1];
     }
     for (const s of Object.values(PARTS)) await vis(s, '');
     await vis('.hiwphone', '');
-    return out;
+    // (not enumerable: the boxes stay the only values)
+    return Object.defineProperties(out, { px: { value: px }, base: { value: base }, clip: { value: clip } });
   };
   // The call-outs' words (each call-out's text, in page px) and the phone's display quad (rest pose, page px).
   const CALLOUTS = `(() => { const st = document.querySelector('.hiw-stage').getBoundingClientRect();
@@ -354,8 +375,11 @@ try {
     ok(M.next === 'pricing' && near(M.nextTop, M.sec.b, 0.5), `${key}: the next shown section is ${M.next}, starting ${M.nextTop == null ? '-' : f1(M.nextTop - M.sec.b)}px after this one ends (want pricing, 0)`);
     ok(M.label && M.h2tag === 'H2' && M.said === 'How Bolt works', `${key}: the section is labelled by its heading, which reads "${M.said}" (want "How Bolt works")`);
     ok(M.howText === 'How' && M.worksText === 'works' && M.logoAlt === 'Bolt', `${key}: the parts are "${M.howText}", the logo (alt "${M.logoAlt}"), "${M.worksText}"`);
-    ok(/^"?Inter/.test(M.howFont.fam) && M.howFont.w === '500' && M.howFont.color === 'rgb(24, 10, 83)', `${key}: "How" is Inter 500 navy (${M.howFont.fam.split(',')[0]} ${M.howFont.w} ${M.howFont.color})`);
-    ok(/^"?Inter/.test(M.worksFont.fam) && M.worksFont.w === '500' && M.worksFont.tt === 'none' && M.worksFont.color === 'rgb(24, 10, 83)', `${key}: "works" is Inter 500 navy like "How" (the owner's 12-10 node; ${M.worksFont.fam.split(',')[0]} ${M.worksFont.w}, text-transform ${M.worksFont.tt}, ${M.worksFont.color})`);
+    // AFMBP-2816 (owner, 12-10): on phones (630px and narrower) the title is white (#ffffff); tablets and computers keep
+    // it navy (wider, it sits on the video's yellow squares, where the white barely reads).
+    const white = W <= 630, inkColor = white ? 'rgb(255, 255, 255)' : 'rgb(24, 10, 83)', inkName = white ? 'white (#ffffff)' : 'navy';
+    ok(/^"?Inter/.test(M.howFont.fam) && M.howFont.w === '500' && M.howFont.color === inkColor, `${key}: "How" is Inter 500 ${inkName} (${M.howFont.fam.split(',')[0]} ${M.howFont.w} ${M.howFont.color})`);
+    ok(/^"?Inter/.test(M.worksFont.fam) && M.worksFont.w === '500' && M.worksFont.tt === 'none' && M.worksFont.color === inkColor, `${key}: "works" is Inter 500 ${inkName} like "How" (the owner's 12-10 node; ${M.worksFont.fam.split(',')[0]} ${M.worksFont.w}, text-transform ${M.worksFont.tt}, ${M.worksFont.color})`);
     ok(M.logoSrc === `/${LOGO}` && M.logoNat[0] === 554 && M.logoNat[1] === 230, `${key}: the logo is ${M.logoSrc} (${M.logoNat.join('x')}; want /${LOGO}, 554x230)`);
     ok(M.rv && M.rvIn && M.opacity === '1', `${key}: the title fades in once the section is on screen (rv ${M.rv}, shown ${M.rvIn}, opacity ${M.opacity})`);
     ok(M.fonts, `${key}: Inter and Permanent Marker are loaded`);
@@ -399,6 +423,17 @@ try {
       // AFMBP-2813 (owner): no protector behind the title (it had one since AFMBP-2776, solid since AFMBP-2802).
       const P = await ev(`(() => { const h = document.querySelector('.howitworks__title'), c = getComputedStyle(h, '::before'); return { content: c.content, bg: c.backgroundColor, w: c.width }; })()`);
       ok(P.content === 'none' || P.content === 'normal', `${key}: no protector behind the title's ink (::before ${JSON.stringify(P)})`);
+      // AFMBP-2816: each part drawn in the title's color (its pixel that differs most from the ground: one it covers),
+      // the logo too (drawn white on phones); on phones, with no video (none loads here), the ground under each part's
+      // ink is the section's top-row purple, the white readable on it (4.5:1 or more).
+      const want = white ? [255, 255, 255] : [24, 10, 83];
+      const offBy = (c) => (c ? Math.max(...c.map((v, j) => Math.abs(v - want[j]))) : 255);
+      ok(Object.keys(INK).every((k) => offBy(ink.px[k]) <= 8), `${key}: the title's parts are drawn ${inkName}: ${Object.keys(INK).map((k) => `${k} ${hex(ink.px[k])}`).join(', ')} (want ${hex(want)}, within 8 levels)`);
+      if (white) {
+        let lo = Infinity, at = null;
+        for (const k of Object.keys(INK)) { const q = ink[k]; for (let y = q[1]; y < q[3]; y++) for (let x = q[0]; x < q[2]; x++) { const c = ink.base.at(x - ink.clip.x, y - ink.clip.y), v = contrast(want, c); if (v < lo) { lo = v; at = c; } } }
+        ok(lo >= 4.5, `${key}: with no video the white title still reads: the ground under its ink ${hex(at)}, ${lo.toFixed(2)}:1 (want 4.5:1 or more)`);
+      }
       const cx = M.how.x;
       // Chrome's Inter runs up to 2.5 Figma px wider than Figma's at 2560 (1.33x); on a solid white behind it
       // (AFMBP-2802) the letters' faintest edge pixels count as ink too (up to 3.2 at 1280).

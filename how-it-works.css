@@ -56,6 +56,18 @@
   margin: 0 calc(var(--hiw-mr) * var(--tu)) 0 calc(var(--hiw-ml) * var(--tu));
 }
 .howitworks__works { font-size: calc(53 * var(--tu)); letter-spacing: calc(-0.6586 * var(--tu)); }
+/* AFMBP-2816 (owner, 12-10: "Make 'how Bolt works' section title #ffffff white on mobile"): on phones (630px and
+   narrower, the site's phone layout) the whole title is white: "How", "works" and the logo (its image drawn white:
+   every pixel black, then inverted, so its shape and soft edges stay). There it sits on the background video's darker
+   top row, mostly its purple squares. Tablets keep the navy: wider, the title moves onto the video's yellow squares
+   (white on them measured 1.5-2.4:1), and computers have it on the video's white bottom. The video loads as the
+   section nears the screen; until it shows, or if it can't, the section is near-white, so behind the title, under the
+   video, its top is the video's top-row purple (#7361a9, that row's average), as tall as the title's box. */
+@media (max-width: 630px) {
+  .howitworks__bg { background: linear-gradient(#7361a9 0 calc(clamp(32px, 8vw, 48px) + 66.867 * var(--tu) + clamp(8px, 2vw, 16px)), transparent 0); }
+  .howitworks__title { color: #ffffff; }
+  .howitworks__logo { filter: brightness(0) invert(1); }
+}
 
 /* ---- the stage (spin-phone.js builds its layers: the floor shadow, the phone, the screen, the ambient effects,
    the marker call-outs) ---- */
