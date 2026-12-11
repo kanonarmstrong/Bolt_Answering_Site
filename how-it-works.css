@@ -56,6 +56,19 @@
   margin: 0 calc(var(--hiw-mr) * var(--tu)) 0 calc(var(--hiw-ml) * var(--tu));
 }
 .howitworks__works { font-size: calc(53 * var(--tu)); letter-spacing: calc(-0.6586 * var(--tu)); }
+/* AFMBP-2824 (owner, 12-10: "i updated the how it works section with new copy on desktop" (Figma 3061:1452), "on
+   mobile, the new UX copy should be the same size as the subtitle copy in the hero section"; then "make the subtitle
+   text the same gray as the subtitle text in the hero section if it's over a light backdrop. if that isn't visible,
+   we'll make it the brand's ink color"): the line under the title, the owner's words, Inter 400. Narrower than 1000px
+   it follows the title in the page's flow at the hero line's size (.hero__lead: clamp(18px, 1.55vw, 27px), line
+   height 1.48), starting on the nav logo's 'b' like the title, 16px under the logo (Figma's 24.3 under it at 27px
+   type, at 18px). Its color, by the owner's rule: narrower, the brand's ink (navy), since behind it the video is its
+   yellow and pale purple squares, where the hero line's gray measured 1.0-1.5:1 (navy 3-5:1); computers below. */
+.howitworks__sub {
+  position: relative; z-index: 2; margin: calc(16px - clamp(8px, 2vw, 16px)) 0 0;
+  padding: 0 var(--navx) clamp(8px, 2vw, 16px);
+  font-weight: 400; font-size: clamp(18px, 1.55vw, 27px); line-height: 1.48; color: var(--navy);
+}
 /* AFMBP-2816 (owner, 12-10: "Make 'how Bolt works' section title #ffffff white on mobile"): on phones (630px and
    narrower, the site's phone layout) the whole title is white: "How", "works" and the logo (its image drawn white:
    every pixel black, then inverted, so its shape and soft edges stay). There it sits on the background video's darker
@@ -107,8 +120,23 @@
   .howitworks { --navx: calc(var(--pad) + 36px * 23 / 357); }
 }
 @media (min-width: 1000px) {
-  .howitworks { --tu: max(var(--u), calc(28px / 52.691)); }
-  .howitworks__title { position: absolute; left: calc(102 * var(--u)); bottom: calc(142.53 * var(--u)); padding: 0; text-align: left; }
+  .howitworks { --tu: max(var(--u), calc(28px / 52.691)); --hiw-ml: 14.97; --hiw-mr: 9.64; --u: calc(min(100cqw, 1920px) / 1919); --ox: max(0px, (100cqw - 1920px) / 2); }
+  /* AFMBP-2824 (Figma 3061:1452's 12-10 update): "How" and "works" Inter 500 40 (were 52.691 and 53), the logo the
+     same; the title's box 125 in, the logo's bottom 244.53 above the section's (Figma: 641.93 of 886.46); the words'
+     baseline 6.93 above the logo's bottom; the logo 14.97 after "How" and "works" 9.64 after the logo (Chrome's
+     Inter, so the ink lands on Figma's). The line under it: Inter 400 27/32, 506 wide, its box 125 in, its top 220.23
+     above the section's bottom (Figma: 666.23), three lines as in Figma, in the hero line's gray (#839393): it sits on
+     the video's pale yellow bottom left, where that gray measured 2.4-2.9:1 (the hero line on its own: 3.1:1; navy
+     13-16:1); AFMBP-2824 has the numbers. Wider than 1920 the title and the line keep
+     their 1920 size and place beside the stage, which stops growing at 1920 too (--u at most 1920 / 1919, --ox the
+     room either side of it): scaled up with the page they reached the call-outs left of the phone at 2560. */
+  .howitworks__title { position: absolute; left: calc(var(--ox) + 125 * var(--u)); bottom: calc(244.53 * var(--u)); padding: 0; text-align: left; }
+  .howitworks__how, .howitworks__works { font-size: calc(40 * var(--tu)); }
+  .howitworks__logo { vertical-align: calc(-6.93 * var(--tu)); }
+  .howitworks__sub {
+    position: absolute; left: calc(var(--ox) + 125 * var(--u)); top: calc(100% - 220.23 * var(--u)); width: calc(506 * var(--tu));
+    margin: 0; padding: 0; font-size: calc(27 * var(--tu)); line-height: calc(32 * var(--tu)); color: var(--gray);
+  }
   /* AFMBP-2808 (owner, 12-10: "on desktop, reduce the size of the phone animation (spinning phone, arrows, ux copy,
      and tornado effects) by 20%. keep the phone centered"): the whole stage drawn at 80% around its center (the
      phone, its screen and floor shadow, the call-outs, the wind and dust); its box, the section's height and the
@@ -117,3 +145,4 @@
 }
 /* No WebGL: no phone; the title stays, in the page's flow. */
 .howitworks--flat .howitworks__title { position: relative; left: auto; bottom: auto; padding: clamp(32px, 8vw, 48px) 0 clamp(8px, 2vw, 16px) calc(var(--navx) - 4 * var(--tu)); text-align: left; }
+.howitworks--flat .howitworks__sub { position: relative; left: auto; top: auto; width: auto; margin: calc(16px - clamp(8px, 2vw, 16px)) 0 0; padding: 0 var(--navx) clamp(8px, 2vw, 16px); }
