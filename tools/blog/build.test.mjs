@@ -131,6 +131,10 @@ test('AFMBP-2839: the post\'s trial button restates the floating trial button (b
   assert.equal(val(post, 'animation'), val(floating, 'animation'));
   assert.match(blog, /@media \(prefers-reduced-motion: reduce\) \{ \.bchy \.article_txt a\.btn\.btn--yellow \{ animation: none; \} \}/);
   assert.equal(val(post, 'text-transform'), 'none');
+  // AFMBP-2839: no theme link underline (benchy.css gives every link in an article paragraph a bottom border in its color).
+  assert.equal(val(post, 'border'), '0');
+  const blue = blog.match(/\.bchy \.article_txt a\.btn\.btn--blue \{([^}]*)\}/)[1];
+  assert.equal(val(blue, 'border'), '0');
 });
 
 test('AFMBP-2839: every built post ends its trial offer with the floating trial button, none with the old blue one', () => {
