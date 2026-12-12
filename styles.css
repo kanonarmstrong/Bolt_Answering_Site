@@ -67,17 +67,21 @@ ul,ol{list-style:none}
 }
 /* The trial buttons ("Start your free trial", the only .btn--yellow; owner 11-10, AFMBP-2548; before: "Start now", AFMBP-2537) are the size of the "Talk to your new
    assistant" button (.btn--blue, owner AFMBP-2327): its padding and height, and at least its width
-   (that label is 12.4em of Inter 500 at the Talk button's size, plus the padding). Their label is 15%
+   (that label is 12.7em of Inter 700 at the Talk button's size since AFMBP-2838, 12.4em at 500 before; plus the
+   padding). Their label is 15%
    larger than the Talk button's (owner, AFMBP-2482: "increase the size of the 'get started now' font
    15%", "do not widen the buttons"), so the minimum width divides the 15% back out of the em. */
 .btn--yellow{
   background:var(--yellow);color:var(--navy);
   font-size:clamp(17.25px,1.61vw,18.4px);
-  padding:0 22px;height:49px;min-width:calc(12.4em / 1.15 + 44px);box-shadow:var(--shadow-btn);
+  padding:0 22px;height:49px;min-width:calc(12.7em / 1.15 + 44px);box-shadow:var(--shadow-btn);
 }
+/* AFMBP-2838 (owner, 12-11: "bold 'talk to your new assistant' text in the buttons across all pages and make sure that the
+   margin between the text and the button edges is constant... you may need to wide the buttons"): the Talk button's
+   words in Inter 700; its width is its words plus the 22px each side, so it widens with them. */
 .btn--blue{
   background:var(--blue);color:var(--offwhite);
-  font-size:clamp(15px,1.4vw,16px);
+  font-size:clamp(15px,1.4vw,16px);font-weight:700;
   padding:0 22px;height:49px;
 }
 .btn:hover{transform:translateY(-1px);filter:brightness(1.03)}
@@ -575,7 +579,7 @@ ul,ol{list-style:none}
 @media (max-width:768px){
   .floating-cta{
     display:inline-flex;
-    position:fixed;right:16px;z-index:200;
+    position:fixed;right:var(--pad);z-index:200;  /* AFMBP-2837 (owner, 12-11): its right edge on the Menu button's (the nav's padding in) */
     top:calc(76px + 10px);                       /* start: 10px below the header bar */
     font-weight:700;                              /* bolder than the other trial buttons; the */
     /* size of every one (AFMBP-2327: as the Talk button; the bold label fits its width) */

@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from './build.mjs';
-import { sanitize, rewriteLinks, extractFaq, isAllowedImageHost, closingTrialButton, processContent, OL_CLASSES } from './lib/content.mjs';
+import { sanitize, rewriteLinks, extractFaq, isAllowedImageHost, closingTrialButton, processContent, OL_CLASSES, TRIAL_BUTTON, trialButtons } from './lib/content.mjs';
 import { normalize } from './lib/wp.mjs';
 import { changedUrls } from './indexnow.mjs';
 import { parseDraft, toWxr } from './make-wxr.mjs';
@@ -88,13 +88,63 @@ test('AFMBP-2569: the post button restates the Talk button\'s own size and colou
   const val = (rule, prop) => (rule.match(new RegExp(`(?:^|;)\\s*${prop}\\s*:\\s*([^;]+)`)) || [])[1]?.replace(/\s+/g, '');
   for (const prop of ['font-size', 'padding', 'height', 'background', 'color']) assert.equal(val(post, prop), val(talk, prop), `${prop}: blog ${val(post, prop)}, Talk button ${val(talk, prop)}`);
   // benchy.css's own .btn is uppercase, weight 600, a pill with a big blue shadow: the post button undoes all of it.
+  // AFMBP-2838: the Talk button's words are bold (its own font-weight, 700).
   const base = site.match(/\.btn\{([^}]*)\}/)[1];
-  assert.equal(val(post, 'font-weight'), val(base, 'font-weight'), 'font-weight as the site .btn');
+  assert.equal(val(post, 'font-weight'), val(talk, 'font-weight'), 'font-weight as the Talk button');
+  assert.equal(val(post, 'font-weight'), '700');
   assert.equal(val(post, 'border-radius'), val(base, 'border-radius'), 'corners as the site .btn');
   assert.equal(val(post, 'text-transform'), 'none');
   assert.equal(val(post, 'box-shadow'), 'none');
   const hover = blog.match(/\.bchy \.article_txt a\.btn\.btn--blue:hover \{([^}]*)\}/)[1];
   assert.equal(val(hover, 'box-shadow'), (site.match(/\.btn--blue:hover\{([^}]*)\}/)[1].match(/box-shadow:([^;}]+)/) || [])[1].replace(/\s+/g, ''), 'hover shadow as the Talk button');
+});
+
+test('AFMBP-2839: a post\'s free-trial button is the floating "Start your free trial" button; any other button stays blue', () => {
+  assert.equal(TRIAL_BUTTON, '<a href="https://app.boltanswering.com/signup" class="btn btn--yellow">Start your free trial</a>');
+  // the WordPress Buttons block (as sanitize leaves it) and a closing trial link (as closingTrialButton leaves it)
+  assert.equal(trialButtons('<p>Hi</p>\n<p class="post-cta">\n<a href="https://www.boltanswering.com" class="btn btn--blue">Try free for 30 days</a>\n</p>'),
+    `<p>Hi</p>\n<p class="post-cta">\n${TRIAL_BUTTON}\n</p>`);
+  assert.equal(trialButtons('<p>x</p><p class="post-cta"><a class="btn btn--blue" href="https://boltanswering.com">Try Bolt free for 30 days.</a></p>'),
+    `<p>x</p><p class="post-cta">${TRIAL_BUTTON}</p>`);
+  // a button that doesn't offer the trial keeps its own words, link and blue
+  const go = '<p class="post-cta"><a href="/blog/why-pe-buys-shops/" class="btn btn--blue">Go</a></p>';
+  assert.equal(trialButtons(go), go);
+});
+
+test('AFMBP-2839: through the whole content pipeline the trial button comes out as the floating one', async () => {
+  const post = { title: 'T', slug: 't', contentHtml: '<p>a</p><div class="wp-block-buttons"><div class="wp-block-button"><a class="wp-block-button__link" href="https://www.boltanswering.com">Try free for 30 days</a></div></div>' };
+  const { html } = await processContent(post, { wpHost: 'cms.example.test', linkMap: new Map(), repoRoot: tempRepo() });
+  assert.equal(html, `<p>a</p><p class="post-cta">${TRIAL_BUTTON}</p>`);
+});
+
+test('AFMBP-2839: the post\'s trial button restates the floating trial button (benchy.css resets every .bchy link)', () => {
+  const site = readFileSync(join(HERE, '..', '..', 'styles.css'), 'utf8');
+  const blog = readFileSync(join(HERE, '..', '..', 'blog', 'assets', 'css', 'blog.css'), 'utf8');
+  const val = (rule, prop) => (rule.match(new RegExp(`(?:^|;)\\s*${prop}\\s*:\\s*([^;]+)`)) || [])[1]?.replace(/\s+/g, '');
+  const yellow = site.match(/\.btn--yellow\{([^}]*)\}/)[1];
+  const floating = site.match(/\.floating-cta\{\s*display:inline-flex;([^}]*)\}/)[1];
+  const post = blog.match(/\.bchy \.article_txt a\.btn\.btn--yellow \{([^}]*)\}/)[1];
+  for (const prop of ['font-size', 'padding', 'height', 'background', 'color', 'min-width']) assert.equal(val(post, prop), val(yellow, prop), `${prop}: blog ${val(post, prop)}, trial button ${val(yellow, prop)}`);
+  // the floating one's own: bold, its resting shadow and its glow
+  assert.equal(val(post, 'font-weight'), val(floating.replace(/\/\*[\s\S]*?\*\//g, ''), 'font-weight'));
+  assert.equal(val(post, 'box-shadow'), val(floating, 'box-shadow'));
+  assert.equal(val(post, 'animation'), val(floating, 'animation'));
+  assert.match(blog, /@media \(prefers-reduced-motion: reduce\) \{ \.bchy \.article_txt a\.btn\.btn--yellow \{ animation: none; \} \}/);
+  assert.equal(val(post, 'text-transform'), 'none');
+});
+
+test('AFMBP-2839: every built post ends its trial offer with the floating trial button, none with the old blue one', () => {
+  const root = join(HERE, '..', '..', 'blog');
+  let n = 0;
+  for (const d of readdirSync(root)) {
+    const f = join(root, d, 'index.html');
+    if (!existsSync(f)) continue;
+    const html = readFileSync(f, 'utf8');
+    for (const m of html.matchAll(/<p class="post-cta">\s*(<a [^>]*>[^<]*<\/a>)\s*<\/p>/g)) {
+      if (/\b(free|trial)\b/i.test(m[1].replace(/<[^>]+>/g, ''))) { assert.equal(m[1], TRIAL_BUTTON, `${d}: ${m[1]}`); n++; }
+    }
+  }
+  assert.ok(n > 0, 'some built post has a trial button');
 });
 
 test('AFMBP-2570: a numbered list keeps the List style picked in WordPress, as a class blog.css styles', () => {

@@ -76,6 +76,19 @@ export function closingTrialButton(html) {
     (/\b(free|trial)\b/i.test(text) ? `<p class="post-cta"><a class="${BUTTON}" ${attrs}>${text}</a></p>` : m));
 }
 
+/**
+ * AFMBP-2839 (owner, 12-11: "change current the blue 'trial' button at the end of blog posts to the same start your free
+ * trial button that is floating on the home page"): a post button that offers the free trial (its words say free or
+ * trial) is the floating trial button: yellow, "Start your free trial", to the sign-up page, as styles.css's
+ * .floating-cta (blog.css restates its look). The words and link typed in WordPress give way to it. Any other post
+ * button stays the blue Talk button with its own words and link.
+ */
+export const TRIAL_BUTTON = '<a href="https://app.boltanswering.com/signup" class="btn btn--yellow">Start your free trial</a>';
+export function trialButtons(html) {
+  return html.replace(/(<p class="post-cta">\s*)<a [^>]*>([^<]*)<\/a>(\s*<\/p>)/g, (m, open, text, close) =>
+    (/\b(free|trial)\b/i.test(text) ? `${open}${TRIAL_BUTTON}${close}` : m));
+}
+
 /** Hosts we will download images from: the WordPress site itself and WordPress.com's CDNs. */
 export function isAllowedImageHost(host, wpHost) {
   return host === wpHost || /(^|\.)wp\.com$/.test(host) || /\.files\.wordpress\.com$/.test(host) || /(^|\.)wordpress\.com$/.test(host);
@@ -238,7 +251,7 @@ export function extractFaq(html) {
 export async function processContent(post, ctx) {
   const warnings = [];
   let html = closingTrialButton(sanitize(post.contentHtml));
-  html = rewriteLinks(html, ctx);
+  html = trialButtons(rewriteLinks(html, ctx));
   const imgs = [...html.matchAll(/<img\b[^>]*>/g)].map((m) => m[0]);
   const keepFiles = [];
   for (const tag of imgs) {

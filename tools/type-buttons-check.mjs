@@ -9,10 +9,16 @@
 //   - home page: the band's subtitle ("See why pros hire our assistants…") is the pricing line's size;
 //   - the header's trial button stays inside the header bar and the window; on phones the floating one
 //     shows wherever the page has it (the support pages don't);
+//   - AFMBP-2838 (owner, 12-11): every "Talk to your new assistant" button's words are bold (Inter 700), 22px from each
+//     of its edges (within 0.6px: the button widens with them); the trial buttons keep their weight (500; the floating
+//     one 700) and the Talk button's size;
+//   - AFMBP-2837 (owner, 12-11): on phones the floating one's right edge is the Menu button's (within 0.5px), resting
+//     under the header and dropped to the bottom, at 320, 390, 430, 630 and 768 wide;
 //   - on phones the floating one hides (can't be seen or tapped) while the pricing section's trial button
 //     is on screen, even just its top edge, and is back once the page scrolls away from it (AFMBP-2348).
 // Run: node tools/type-buttons-check.mjs [siteRoot]
-//      NC=oldtrial | NC=nominwidth | NC=bandsub | NC=navysub | NC=nohide | NC=stuck | NC=oldlabel | NC=samefont | NC=widened — negative controls on
+//      NC=oldtrial | NC=nominwidth | NC=bandsub | NC=navysub | NC=nohide | NC=stuck | NC=oldlabel | NC=samefont | NC=widened |
+//      NC=talkthin | NC=talkpad | NC=floatold — negative controls on
 //      the SERVED copy; each must FAIL.
 // Nothing leaves the machine: Chrome resolves no host but 127.0.0.1; every other request is answered locally.
 import { spawn } from 'node:child_process';
@@ -30,17 +36,23 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/ja
 // Negative controls: [served file, text, replacement].
 const MUTATE = {
   // The trial buttons back at their old 30px.
-  oldtrial: ['styles.css', 'padding:0 22px;height:49px;min-width:calc(12.4em / 1.15 + 44px);box-shadow', 'padding:0 20px;height:30px;box-shadow'],
+  oldtrial: ['styles.css', 'padding:0 22px;height:49px;min-width:calc(12.7em / 1.15 + 44px);box-shadow', 'padding:0 20px;height:30px;box-shadow'],
   // The trial buttons without the Talk button's width: their own label is narrower.
-  nominwidth: ['styles.css', 'height:49px;min-width:calc(12.4em / 1.15 + 44px);box-shadow', 'height:49px;box-shadow'],
+  nominwidth: ['styles.css', 'height:49px;min-width:calc(12.7em / 1.15 + 44px);box-shadow', 'height:49px;box-shadow'],
   // AFMBP-2482: the label back at the Talk button's size.
   samefont: ['styles.css', 'font-size:clamp(17.25px,1.61vw,18.4px);', 'font-size:clamp(15px,1.4vw,16px);'],
   // The bigger label widens the buttons (the minimum width still in the larger em).
-  widened: ['styles.css', 'min-width:calc(12.4em / 1.15 + 44px)', 'min-width:calc(12.4em + 44px)'],
+  widened: ['styles.css', 'min-width:calc(12.7em / 1.15 + 44px)', 'min-width:calc(12.7em + 44px)'],
   // The band subtitle back at its old size.
   bandsub: ['styles.css', 'font-size:clamp(17px,1.35vw,25px);line-height:1.4;max-width:660px', 'font-size:clamp(16px,1.1vw,20px);line-height:1.4;max-width:660px'],
   // The pricing line back in navy (AFMBP-2831: the hero line's gray now).
   navysub: ['styles.css', '  color: var(--gray); /* "Our pros say', '  color: var(--navy); /* "Our pros say'],
+  // AFMBP-2838: the Talk button's words back at weight 500.
+  talkthin: ['styles.css', 'font-size:clamp(15px,1.4vw,16px);font-weight:700;\n  padding:0 22px;height:49px;', 'font-size:clamp(15px,1.4vw,16px);font-weight:700;\n  padding:0 22px;height:49px;font-weight:500;'],
+  // AFMBP-2838: the Talk button a fixed width: its bold words crowd its edges.
+  talkpad: ['styles.css', 'font-size:clamp(15px,1.4vw,16px);font-weight:700;\n  padding:0 22px;height:49px;', 'font-size:clamp(15px,1.4vw,16px);font-weight:700;\n  padding:0 22px;height:49px;width:220px;'],
+  // AFMBP-2837: the floating button back 16px from the screen's right edge.
+  floatold: ['styles.css', 'position:fixed;right:var(--pad);z-index:200;', 'position:fixed;right:16px;z-index:200;'],
   // The floating button no longer hides at the pricing section (before AFMBP-2348).
   nohide: ['script.js', "cta.classList.toggle('cta-hide', es[es.length - 1].isIntersecting);", 'void es;'],
   // The floating button hides and never comes back.
@@ -100,13 +112,15 @@ try {
   const ev = async (expression) => { const r = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw new Error(JSON.stringify(r.exceptionDetails).slice(0, 400)); return r.result ? r.result.value : null; };
   const STATE = `(() => {
     const shown = (e) => { const b = e.getBoundingClientRect(); return b.width > 0 && b.height > 0 && getComputedStyle(e).visibility !== 'hidden'; };
-    const box = (e) => { const b = e.getBoundingClientRect(), c = getComputedStyle(e); return { cls: e.className, text: e.textContent.replace(/\\s+/g, ' ').trim(), w: b.width, h: b.height, top: b.top, bottom: b.bottom, right: b.right, fs: parseFloat(c.fontSize), fw: c.fontWeight }; };
+    const box = (e) => { const b = e.getBoundingClientRect(), c = getComputedStyle(e), g = document.createRange(); g.selectNodeContents(e); const t = g.getBoundingClientRect();
+      return { cls: e.className, text: e.textContent.replace(/\\s+/g, ' ').trim(), w: b.width, h: b.height, top: b.top, bottom: b.bottom, right: b.right, fs: parseFloat(c.fontSize), fw: c.fontWeight, padL: t.left - b.left, padR: b.right - t.right }; };
     const trial = [...document.querySelectorAll('a.btn--yellow')].filter(shown).map(box);
     const talk = [...document.querySelectorAll('a.btn--blue')].filter(shown).map(box);
     const nav = document.querySelector('.nav'), nb = nav && nav.getBoundingClientRect();
     const pr = [...document.querySelectorAll('.section__sub')].find((p) => /pays for itself/.test(p.textContent));
     const sub = document.querySelector('.band__sub');
-    return { trial, talk, nav: nb && { top: nb.top, bottom: nb.bottom }, vw: innerWidth, hasFloat: !!document.querySelector('.floating-cta'),
+    const menu = document.querySelector('.nav__toggle'), mb = menu && menu.getBoundingClientRect();
+    return { trial, talk, nav: nb && { top: nb.top, bottom: nb.bottom }, vw: innerWidth, hasFloat: !!document.querySelector('.floating-cta'), menuR: mb && mb.width > 0 ? mb.right : null,
       pricing: pr && { color: getComputedStyle(pr).color, fs: parseFloat(getComputedStyle(pr).fontSize) },
       bandSub: sub && { fs: parseFloat(getComputedStyle(sub).fontSize) } };
   })()`;
@@ -128,9 +142,14 @@ try {
       else if (S.hasFloat) ok(S.trial.some((b) => /floating-cta/.test(b.cls)), `${where}: the floating trial button isn't shown on a phone`);
       if (ref) for (const b of S.trial) {
         const which = /nav__cta/.test(b.cls) ? 'header' : /floating-cta/.test(b.cls) ? 'floating' : 'pricing';
-        ok(near(b.w, ref.w, 0.6) && near(b.h, ref.h, 0.6) && near(b.fs, ref.fs * 1.15, 0.05) && (which === 'floating' ? b.fw === '700' : b.fw === ref.fw),
+        ok(near(b.w, ref.w, 0.6) && near(b.h, ref.h, 0.6) && near(b.fs, ref.fs * 1.15, 0.05) && (which === 'floating' ? b.fw === '700' : b.fw === '500'),
           `${where}: the ${which} trial button is ${b.w.toFixed(1)}x${b.h.toFixed(1)} at ${b.fs}px weight ${b.fw}; "Talk to your new assistant" is ${ref.w.toFixed(1)}x${ref.h.toFixed(1)} at ${ref.fs}px weight ${ref.fw}`);
       }
+      // AFMBP-2838: the Talk buttons' words bold, 22px from each edge.
+      for (const t of S.talk) ok(t.fw === '700' && near(t.padL, 22, 0.6) && near(t.padR, 22, 0.6), `${where}: "${t.text}" in weight ${t.fw} (want 700), its words ${t.padL.toFixed(1)}px / ${t.padR.toFixed(1)}px from the button's left / right edges (want 22 each)`);
+      // AFMBP-2837: on phones the floating button's right edge is the Menu button's.
+      const fl = S.trial.find((b) => /floating-cta/.test(b.cls));
+      if (w <= 768 && fl) ok(S.menuR != null && near(fl.right, S.menuR, 0.5), `${where}: the floating trial button's right edge ${fl.right.toFixed(1)} (want the Menu button's, ${S.menuR != null ? S.menuR.toFixed(1) : 'none'})`);
       // The header's trial button stays inside the header bar and the window.
       const navCta = S.trial.find((b) => /nav__cta/.test(b.cls));
       if (navCta && S.nav) ok(navCta.top >= S.nav.top - 0.5 && navCta.bottom <= S.nav.bottom + 0.5 && navCta.right <= S.vw + 0.5, `${where}: the header's trial button spans y ${navCta.top.toFixed(1)}-${navCta.bottom.toFixed(1)}, right ${navCta.right.toFixed(1)}; the header bar is ${S.nav.top.toFixed(1)}-${S.nav.bottom.toFixed(1)} in a ${S.vw}px window`);
@@ -155,6 +174,19 @@ try {
       }
     }
     console.log(`${page}: ${SIZES.map(([w]) => w).join(', ')} checked`);
+  }
+  // AFMBP-2837: on the home page at more phone widths, resting under the header and dropped to the bottom (cta-down),
+  // the floating button's right edge is the Menu button's.
+  for (const w of [320, 390, 430, 630, 768]) {
+    await send('Emulation.setDeviceMetricsOverride', { width: w, height: 844, deviceScaleFactor: 1, mobile: true });
+    await send('Page.navigate', { url: `http://127.0.0.1:${PORT}/?bolt_qa=1` });
+    for (let i = 0; i < 100; i++) { if ((await ev("document.readyState === 'complete'")) === true) break; await sleep(100); }
+    await ev('document.fonts.ready.then(() => true)');
+    const EDGE = `(() => { const f = document.querySelector('.floating-cta').getBoundingClientRect(), m = document.querySelector('.nav__toggle').getBoundingClientRect(); return { f: f.right, m: m.right, top: f.top, down: document.querySelector('.floating-cta').classList.contains('cta-down') }; })()`;
+    const rest = await ev(EDGE);
+    await ev('(() => { scrollTo(0, 600); return true; })()'); await sleep(900);
+    const drop = await ev(EDGE);
+    ok(near(rest.f, rest.m, 0.5) && near(drop.f, drop.m, 0.5) && drop.down, `/ ${w}: the floating trial button's right edge ${rest.f.toFixed(1)} resting, ${drop.f.toFixed(1)} dropped (${drop.down ? 'cta-down' : 'not dropped'}), want the Menu button's ${rest.m.toFixed(1)}`);
   }
   console.log(bad ? `FAIL ${bad} of ${good + bad}` : `PASS ${good} checks`);
   ws.close();
