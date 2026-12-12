@@ -7,10 +7,12 @@
 //   - "FREE" has not moved (the owner: "do not change the position of the word FREE"): on computers it starts at the
 //     green panel's left padding (46px) and is left-aligned, on phones it spans the panel's padded width centered,
 //     at its own size, line height and margins (56px / .9 / 2px 0 14px on phones, 66px / .85 / 2px 0 0 on computers);
-//   - the pricing line ("Our pros say it pays for itself, but you can still try Bolt for free.") is the size of the
+//   - the pricing line ("Our pros say it pays for itself, but you can still try Bolt for free. Cancel anytime.": the
+//     owner's words since AFMBP-2828) is the size of the
 //     trust section's line ("Takes calls and sorts real opportunities...", .trust .section__sub: clamp(17px, 1.35vw, 25px),
 //     found by its place, not its words, so a copy change can't hide it) and as wide a
-//     box (940px at most), navy (the owner, AFMBP-2783); on the home page it equals the trust line's computed size,
+//     box (940px at most; on phones the 'b'-to-Menu box, AFMBP-2835), in the hero line's gray (#839393, the owner,
+//     AFMBP-2831; navy since AFMBP-2783 before); on the home page it equals the trust line's computed size,
 //     and the band's subtitle ("See why pros hire our assistants...") stays the pricing line's size (AFMBP-2327).
 // Run: node tools/pricing-trial-check.mjs [siteRoot]     SIZES=1440x900,390x844 / PAGES=index.html runs only those.
 //      NC=<name> mutates the SERVED copy (see MUTATE); each must FAIL.
@@ -29,8 +31,10 @@ const SIZES = (process.env.SIZES || '1920x1080,1440x900,1100x800,1024x768,769x10
 const PAGES = (process.env.PAGES ? process.env.PAGES.split(',') : readdirSync(ROOT).filter((f) => f.endsWith('.html')))
   .filter((f) => readFileSync(join(ROOT, f), 'utf8').includes('class="mchev__amt"')).sort();
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.json': 'application/json', '.woff2': 'font/woff2', '.glb': 'model/gltf-binary', '.mp4': 'video/mp4' };
-const PRICING_LINE = 'Our pros say it pays for itself, but you can still try Bolt for free.';
-const NAVY = 'rgb(24, 10, 83)';
+const PRICING_LINE = 'Our pros say it pays for itself, but you can still try Bolt for free. Cancel anytime.';
+const OLD_LINE = 'Our pros say it pays for itself, but you can still try Bolt for free.';
+const GRAY = 'rgb(131, 147, 147)';
+const PHONE = 630;   // the phone layout from here down
 // "FREE" as it was before AFMBP-2782 (and must stay): [font-size, line-height, margin] on phones / computers.
 const FREE_PHONE = ['56px', '50.4px', '2px 0px 14px'], FREE_DESK = ['66px', '56.1px', '2px 0px 0px'];
 const DESK = 769;   // the horizontal chevron from here up
@@ -46,7 +50,13 @@ const MUTATE = {
   // The pricing line back at its old size (16-20px).
   oldsub: ['index.html', `<p class="section__sub rv">${PRICING_LINE}</p>`, `<p class="section__sub rv" style="font-size:clamp(16px,1.1vw,20px)">${PRICING_LINE}</p>`],
   // The pricing line in a narrower box: it wraps where the trust line's wouldn't.
-  narrow: ['styles.css', '  color: var(--navy); /* "Our pros say', '  max-width: 680px; color: var(--navy); /* "Our pros say'],
+  narrow: ['styles.css', '  color: var(--gray); /* "Our pros say', '  max-width: 680px; color: var(--gray); /* "Our pros say'],
+  // AFMBP-2828: the line without the owner's "Cancel anytime".
+  oldline: ['index.html', PRICING_LINE + '</p>', OLD_LINE + '</p>'],
+  // AFMBP-2828: "Cancel anytime" without the owner's period.
+  noperiod: ['index.html', 'Cancel anytime.</p>', 'Cancel anytime</p>'],
+  // AFMBP-2831: the line back in navy (not the hero line's gray).
+  navyline: ['styles.css', '  color: var(--gray); /* "Our pros say', '  color: var(--navy); /* "Our pros say'],
   // The band's subtitle left at its old size: no longer the pricing line's (AFMBP-2327).
   bandold: ['styles.css', '.band__sub{color:rgba(255,255,255,.5);font-size:clamp(17px,1.35vw,25px);', '.band__sub{color:rgba(255,255,255,.5);font-size:clamp(16px,1.1vw,20px);'],
 };
@@ -178,7 +188,8 @@ try {
 
       // AFMBP-2783: the pricing line at the trust line's size.
       const want = Math.min(25, Math.max(17, 0.0135 * W));
-      ok(M.pl && M.pl.text === PRICING_LINE && near(M.pl.fs, want, 0.05) && M.pl.mw === '940px' && M.pl.color === NAVY, `${key}: the pricing line reads as before, at ${M.pl ? f2(M.pl.fs) : '?'}px (want the trust line's clamp(17px, 1.35vw, 25px) = ${f2(want)}px), box up to ${M.pl ? M.pl.mw : '?'} (want 940px), ${M.pl ? M.pl.color : '?'}; ${M.pl ? M.pl.lines : '?'} line(s)`);
+      const wantMw = W <= PHONE ? 'none' : '940px';
+      ok(M.pl && M.pl.text === PRICING_LINE && near(M.pl.fs, want, 0.05) && M.pl.mw === wantMw && M.pl.color === GRAY, `${key}: the pricing line reads "${M.pl ? M.pl.text : '?'}" (want the owner's, ending "Cancel anytime."), at ${M.pl ? f2(M.pl.fs) : '?'}px (want the trust line's clamp(17px, 1.35vw, 25px) = ${f2(want)}px), box up to ${M.pl ? M.pl.mw : '?'} (want ${wantMw}), ${M.pl ? M.pl.color : '?'} (want the hero line's gray ${GRAY}); ${M.pl ? M.pl.lines : '?'} line(s)`);
       if (page === 'index.html') {
         ok(M.tl && M.pl && near(M.pl.fs, M.tl.fs, 0.01), `${key}: the pricing line is the trust line's size (${M.pl ? f2(M.pl.fs) : '?'} vs ${M.tl ? f2(M.tl.fs) : '?'}px)`);
         ok(M.bs && M.pl && near(M.bs.fs, M.pl.fs, 0.01), `${key}: the band's subtitle stays the pricing line's size (${M.bs ? f2(M.bs.fs) : '?'} vs ${M.pl ? f2(M.pl.fs) : '?'}px)`);

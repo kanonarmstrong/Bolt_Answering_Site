@@ -130,9 +130,9 @@
   font-size: calc(40 * var(--tu)); line-height: calc(33.8 * var(--tu)); font-weight: 500;
   letter-spacing: calc(-0.5 * var(--tu)); color: var(--navy); white-space: nowrap;
 }
-/* The marker words as Figma sets them: Permanent Marker's own lowercase letters (no uppercasing, unlike the
-   shared .marker class), sitting in the 33.8 line without growing it (Figma's box stays 41 tall). */
-.testimonials__title .marker { font-size: calc(58 * var(--tu)); line-height: 0; letter-spacing: inherit; text-transform: none; color: #000; }
+/* AFMBP-2830 (owner, 12-11: "change 'what pros in your area are saying...' to 'what pros are saying...'"): the title is
+   "What Pros are saying...", all Inter: its Permanent Marker words ("in your area", Figma's marker 58) are gone. Here
+   one line in the same box and place; .testimonials__l2 ("are saying...") is its own line only on phones. */
 /* AFMBP-2754: the six cards (the three and their copies, testimonials.js) share card 1's place, each
    moved by its own animation along a ring of six places one card apart: in view (0, 1 and, on wide
    screens, the edge of 2), waiting at the right (3, 4) and at the left (-1: AFMBP-2811/2812, the peek on a
@@ -289,9 +289,11 @@
   .tcard--jamie { --lx: 826.48; --ly: 392.94; --ls: 106.84; }
 }
 
-/* The trust section's heading sits Figma's 57px under the band on a 1920 screen (48px at most
-   widths: the trust section's own phone spacing); the band's bottom margin (AFMBP-2765) is above it. */
-.testimonials + .trust .section__head { padding-top: clamp(48px, 2.97vw, 57px); }
+/* The trust section's heading sat Figma's 57px under the band on a 1920 screen (48px at most
+   widths: the trust section's own phone spacing); the band's bottom margin (AFMBP-2765) is above it.
+   AFMBP-2829 (owner, 12-11: "on mobile and web Home page, reduce the margin between top of the title in the 'trust'
+   section by 30%"): 70% of that at every width: 33.6px on phones and most computers (was 48), 39.9px at 1920 (was 57). */
+.testimonials + .trust .section__head { padding-top: calc(0.7 * clamp(48px, 2.97vw, 57px)); }
 
 /* Tablets and phones: the hero phone sits inside the hero, its lowest pixel 11px above the hero's
    bottom, so the band's content starts 11px below the hero: the title (AFMBP-2774), then the cards its
@@ -317,18 +319,17 @@
 
 /* AFMBP-2806 (owner, 12-10): on phones (the band's phone layout) the title takes the trust heading's type ("What Pros"
    and "are saying..." as "Why" and "Pros trust Bolt": Inter 500 28px, letter-spacing -0.5px, line-height 1.15,
-   styles.css .trust__heading at phone widths) and "in your area" grows with them in Figma's ratio (58 to 40: 40.6px).
-   Too wide for one line, it takes three, as the trust heading does: "What Pros" / "in your area" (its own line,
-   line-height 1) / "are saying...": 32.2 + 40.6 + 32.2 = 105px. Its room above the cards is those 105px and Figma's
-   47 under them; above it the band now starts 32px under the hero (was 11px), and the band keeps as much space
-   under the cards as above them (AFMBP-2765: cards and video centered top to bottom). The protector (AFMBP-2789)
-   covers the three lines: from 23 Figma px left of the title's box and 13 above it, as on a computer, as wide as
-   the widest line (--tw3) plus 46, as tall as the three lines plus 33 (the descenders of "saying"). */
+   styles.css .trust__heading at phone widths). AFMBP-2830 (owner, 12-11): without "in your area" (it was its own
+   marker line) it takes two lines, "What Pros" / "are saying...": 2 x 32.2 = 64.4px (was 105). Its room above the
+   cards is those 64.4px and Figma's 47 under them; above it the band starts 32px under the hero, and the space
+   under the cards stays half the space above them (AFMBP-2814). The protector (AFMBP-2789) covers the two lines:
+   from 23 Figma px left of the title's box and 13 above it, as on a computer, as wide as the wider line (--tw2,
+   "are saying...", 157px measured with its letters' edges) plus 46, as tall as the two lines plus 33 (the descenders of "saying"). */
 @media (max-width: 630px) {
-  .testimonials { --tr: calc(105px + 47 * var(--tu)); --pt: calc(32px + var(--tr)); --tw3: 236px; }
+  .testimonials { --tr: calc(64.4px + 47 * var(--tu)); --pt: calc(32px + var(--tr)); --tw2: 157px; }
   .testimonials__title { height: auto; padding-top: 0; font-size: 28px; line-height: 1.15; letter-spacing: -0.5px; white-space: normal; }
-  .testimonials__title .marker { display: block; font-size: 40.6px; line-height: 1; letter-spacing: -0.5px; }
-  .testimonials__bg::after { width: calc(var(--tw3) + 46 * var(--tu)); height: calc(105px + 33 * var(--tu)); }
+  .testimonials__l2 { display: block; }
+  .testimonials__bg::after { width: calc(var(--tw2) + 46 * var(--tu)); height: calc(64.4px + 33 * var(--tu)); }
   /* AFMBP-2814 (owner, 12-10: "Reduce the bottom margin of the testimonials band by 50% on mobile"): on phones the space
      under the cards is half the space above them (it was the same, AFMBP-2765), on a whole pixel where it can round. */
   .testimonials { --pb: calc(var(--pt) / 2); }

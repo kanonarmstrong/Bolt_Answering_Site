@@ -39,10 +39,10 @@ export const CALLOUTS = {
     { id: "sched-detail", text: "Optimized\n|bookings & routing|", feature: "one job block", target: [372, 425],
       wide: { side: "right", y: 430, gap: 44, bend: 0.2 }, compact: { side: "bottom", x: 270, bend: 0.12, target: [260, 688] } },
   ],
-  customers: [
-    { id: "cust-list", text: "Automatic customer\n|records|", feature: "the customer list", target: [40, 400],
+  customers: [ // AFMBP-2834 (owner, 12-11): "Customer records" (was "Automatic customer records"), "Sorted customer list" (was "Automatic customer sorting")
+    { id: "cust-list", text: "Customer |records|", feature: "the customer list", target: [40, 400],
       wide: { side: "left", y: 400, gap: 44, bend: 0.2 }, compact: { side: "top", x: 130, bend: 0.1, target: [110, 330] } },
-    { id: "cust-badges", text: "Automatic customer |sorting|", feature: "the Lead / Active badges", target: [334, 495],
+    { id: "cust-badges", text: "|Sorted| customer list", feature: "the Lead / Active badges", target: [334, 495],
       wide: { side: "right", y: 520, gap: 44, bend: -0.2 }, compact: { side: "bottom", x: 390, bend: 0.08, target: [338, 495] } },
   ],
 }

@@ -478,14 +478,15 @@
     setBody([
       // Sierra (2946:1708): the owner's video, its first frame as a still until it plays (AFMBP-2800).
       art,
+      // "Available" with its dot (2946:1684), the dot pulsing (AFMBP-2792, demo.css); AFMBP-2836 (owner, 12-11):
+      // at the card's top left, above "Meet Sierra.", so it comes first to screen readers too.
+      h('p', { class: 'demo-c__live' }, [h('span', { class: 'demo-c__vh', text: 'Available' })]),
       // "Meet Sierra." and the pitch: one drawing (2946:1773); the heading and the words
       // under it reach screen readers as hidden text, the dialog's one heading first.
       h('div', { class: 'demo-c__words' }, [
         h('h2', { class: 'demo-c__vh', text: 'Meet Sierra.' }),
         h('p', { class: 'demo-c__vh', text: 'She takes your phone calls and more for less than $4 a day. (...without complaining) Cancel anytime.' })
       ]),
-      // "Available" with its dot (2946:1684), the dot blinking (AFMBP-2695, demo.css).
-      h('p', { class: 'demo-c__live' }, [h('span', { class: 'demo-c__vh', text: 'Available' })]),
       h('div', { class: 'demo-choice__btns' }, [call, get]),
       // The review (2946:1687): bubble, reviewer, stars, "4.9/5" and the quote, one drawing
       // turned 1 degree as the node turns it. Its words are hidden text.

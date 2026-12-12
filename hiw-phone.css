@@ -113,3 +113,11 @@
 }
 .band__title .band__title__hl { color: #fff; }
 .band__sub { color: rgba(255, 255, 255, 0.5); }
+
+/* AFMBP-2835 (owner, 12-11: on mobile every subtitle "shares the same left and right margins and is centrally aligned
+   with the titles", from the left edge of the nav logo's 'b' to the right edge of the Menu button): on phones the
+   band's line, whose copy runs edge to edge here (it touched the screen's edges), starts at the 'b' (the nav's
+   padding plus the stem's place in the 36px logo) and ends the nav's padding in from the right, centered. */
+@media (max-width: 630px) {
+  .band__sub { margin: 0 var(--pad) 0 calc(var(--pad) + 36px * 23 / 357); max-width: none; text-align: center; }
+}

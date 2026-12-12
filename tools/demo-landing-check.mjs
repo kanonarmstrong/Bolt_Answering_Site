@@ -137,6 +137,8 @@ const MUTATE = {
   // AFMBP-2792: the pulse fades the dot out to nothing.
   pulse_out: ['demo.css', (s) => cut(s, '@keyframes demo-c-pulse{0%,100%{opacity:1}50%{opacity:.35}}', '@keyframes demo-c-pulse{0%,100%{opacity:1}50%{opacity:0}}')],
   // AFMBP-2695: the word's copy keeps the dot (not cut clear of it): the dot never dims.
+  // AFMBP-2836: "Available" and its dot back at their old place (right, under Sierra).
+  live_old: ['demo.css', (s) => cut(s, '.demo-c__live{position:absolute;left:54.355px;top:53.312px;', '.demo-c__live{position:absolute;left:222.355px;top:243.312px;')],
   blink_word: ['demo.css', (s) => cut(s, '.demo-c__live::before{clip-path:inset(0 0 0 9.8px)}', '.demo-c__live::before{}')],
   // AFMBP-2695, AFMBP-2792: the dot pulses for someone who asked for reduced motion.
   blink_reduced: ['demo.css', (s) => cut(s, '  @media (prefers-reduced-motion:reduce){\n    .demo-backdrop[data-screen="choice"] .demo-c__live::after{animation:none}\n  }\n', '')],
@@ -259,7 +261,8 @@ const NODE = {
   // AFMBP-2800: Sierra's video box (2946:1708 in the 12-10 node), 152x250 at 159/21.
   art: { x: 159, y: 21, w: 152, h: 250 },
   words: { x: 53.688, y: 102.006, w: 250.673, h: 129.07 },
-  live: { x: 223.043, y: 244, w: 53.651, h: 8.16 },
+  // AFMBP-2836 (owner, 12-11, 2946:1678): "Available" and its dot at the card's top left (were at 223.043/244).
+  live: { x: 55.043, y: 54, w: 53.651, h: 8.16 },
   // The review's box (its drawing turns 1 degree inside it): the turned group's bounds.
   review: { x: 64.244, y: 382.484, w: 222.6, h: 84.295 },
 };
@@ -496,8 +499,8 @@ try {
   ok((await ev("(function(){var b=document.querySelector('.demo-close'), r=b.getBoundingClientRect(); return document.elementFromPoint(r.left+r.width/2, r.top+r.height/2) === b;})()")) === true, 'phone: the close button takes a tap at its centre (nothing on top of it)');
   // Both ways in take a tap at their centre (Sierra, drawn over the top of "You call her", takes none).
   ok((await ev("['.demo-choice__call','.demo-choice__get'].every(function(q){var b=document.querySelector(q), r=b.getBoundingClientRect(); return [[.5,.5],[.5,.12],[.1,.5],[.9,.5]].every(function(p){var e=document.elementFromPoint(r.left+r.width*p[0], r.top+r.height*p[1]); return e===b || b.contains(e);});})")) === true, 'phone: both ways in take a tap anywhere on them');
-  // reading order follows the picture: heading, pitch, availability, the two ways in, the review
-  const order = ['.demo-c__words h2', '.demo-c__words p', '.demo-c__live', '.demo-choice__call', '.demo-choice__get', '.demo-c__review'];
+  // reading order follows the picture: availability (top left since AFMBP-2836), heading, pitch, the two ways in, the review
+  const order = ['.demo-c__live', '.demo-c__words h2', '.demo-c__words p', '.demo-choice__call', '.demo-choice__get', '.demo-c__review'];
   ok((await ev(`(function(){var s=${JSON.stringify(order)}.map(function(q){return document.querySelector(q)}); for(var i=1;i<s.length;i++){ if(!(s[i-1].compareDocumentPosition(s[i]) & Node.DOCUMENT_POSITION_FOLLOWING)) return false; } return true;})()`)) === true, 'a11y: reading order matches the picture');
   // The drawings themselves are hidden from screen readers; their words are read.
   ok((await ev("['.demo-c__art','.demo-c__bubble'].every(function(q){var s=document.querySelector(q); return !!s && s.getAttribute('aria-hidden')==='true' && s.textContent===''})")) === true, "a11y: Sierra and the review's drawing are hidden from screen readers (aria-hidden, no words)");

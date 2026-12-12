@@ -146,13 +146,13 @@
   <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter.woff2" crossorigin />
   <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/permanent-marker-400.woff2" crossorigin />
   <link rel="stylesheet" href="/assets/fonts.css?v=1" />
-  <link rel="stylesheet" href="styles.css?v=63" />
-  <link rel="stylesheet" href="demo.css?v=46" />
-  <link rel="stylesheet" href="hiw-phone.css?v=10" />
+  <link rel="stylesheet" href="styles.css?v=64" />
+  <link rel="stylesheet" href="demo.css?v=47" />
+  <link rel="stylesheet" href="hiw-phone.css?v=11" />
   <link rel="stylesheet" href="hero-phone.css?v=4" />
   <link rel="stylesheet" href="review-carousel.css?v=14" />
-  <link rel="stylesheet" href="testimonials.css?v=14" />
-  <link rel="stylesheet" href="how-it-works.css?v=8" />
+  <link rel="stylesheet" href="testimonials.css?v=15" />
+  <link rel="stylesheet" href="how-it-works.css?v=9" />
   <noscript><style>.reviews .rq { animation-play-state: running !important; }</style></noscript>
   <!-- AFMBP-2113: fetch the 3D phone's code while the hero picture loads, at low
        priority so the picture (the page's largest paint) still goes first. -->
@@ -246,7 +246,7 @@
     <div class="testimonials__bg" aria-hidden="true">
       <iframe class="testimonials__vidframe" tabindex="-1" title="" allow="autoplay; fullscreen" loading="lazy" src="https://streamable.com/e/wt9pys?autoplay=1&amp;muted=1&amp;nocontrols=1"></iframe>
     </div>
-    <h2 class="testimonials__title" id="testimonials-title">What Pros <span class="marker">in your area</span> are saying...</h2>
+    <h2 class="testimonials__title" id="testimonials-title">What Pros <span class="testimonials__l2">are saying...</span></h2>
     <div class="testimonials__row">
       <ul class="testimonials__track" role="list">
         <li class="tslide">
@@ -410,15 +410,20 @@
     <div class="howitworks__bg" aria-hidden="true">
       <iframe class="howitworks__vidframe" tabindex="-1" title="" allow="autoplay; fullscreen" loading="lazy" src="https://streamable.com/e/mbeafi?autoplay=1&amp;muted=1&amp;nocontrols=1"></iframe>
     </div>
-    <h2 class="howitworks__title rv" id="how-it-works-title"><span class="howitworks__how">How</span> <img class="howitworks__logo" src="assets/how-it-works-logo.png?v=1" alt="Bolt" width="554" height="230" loading="lazy" decoding="async" /> <span class="howitworks__works">works</span></h2>
-    <!-- AFMBP-2824 (owner, Figma 3061:1452's 12-10 update): the line under the title, the owner's words. -->
-    <p class="howitworks__sub rv">This ain&rsquo;t another app that promises a &lsquo;better way&rsquo; but requires a ton of setup and hours of filling out forms.</p>
+    <!-- AFMBP-2825: the title and the line in one block: on phones (no video yet, or none) its purple is behind them. -->
+    <div class="howitworks__head">
+      <h2 class="howitworks__title rv" id="how-it-works-title"><span class="howitworks__how">How</span> <img class="howitworks__logo" src="assets/how-it-works-logo.png?v=1" alt="Bolt" width="554" height="230" loading="lazy" decoding="async" /> <span class="howitworks__works">works</span></h2>
+      <!-- AFMBP-2824 (owner, Figma 3061:1452's 12-10 update): the line under the title, the owner's words; AFMBP-2826
+           (owner, 12-11): "better way" in double quotes, "a ton of additional work" (was "a ton of setup") and its last
+           sentence. -->
+      <p class="howitworks__sub rv">This ain&rsquo;t another app that promises a &ldquo;better way&rdquo; but requires a ton of additional work and hours of filling out forms. Easy setup and let Bolt cook.</p>
+    </div>
     <div class="hiw-stage" aria-hidden="true"></div>
     <ul class="sr-only howitworks__feats">
       <li><h3>Calls</h3><p>Marks important calls. Detects emergencies. Qualifies leads.</p></li>
       <li><h3>Call detail</h3><p>Quick summaries. Call transcripts. One-tap replies.</p></li>
       <li><h3>Schedule</h3><p>Auto scheduling. Optimized bookings &amp; routing.</p></li>
-      <li><h3>Customers</h3><p>Automatic customer records. Automatic customer sorting.</p></li>
+      <li><h3>Customers</h3><p>Customer records. Sorted customer list.</p></li>
     </ul>
   </section>
 
@@ -490,9 +495,15 @@
 
   <!-- ===================== PRICING ===================== -->
   <section class="pricing" id="pricing" data-reveal>
+    <!-- AFMBP-2827 (owner, Figma 3036:2898: the section's frame has a video fill, FILL): the section's background is
+         their video (Streamable xi8ire), built like the trust section's: muted so it can autoplay, decorative, loaded
+         as it nears the screen. It takes no space: the section's height doesn't change. -->
+    <div class="pricing__bg" aria-hidden="true">
+      <iframe class="pricing__vidframe" tabindex="-1" title="" allow="autoplay; fullscreen" loading="lazy" src="https://streamable.com/e/xi8ire?autoplay=1&amp;muted=1&amp;nocontrols=1"></iframe>
+    </div>
     <div class="section__head">
       <h2 class="pricing__title rv">Pricing</h2>
-      <p class="section__sub rv">Our pros say it pays for itself, but you can still try Bolt for free.</p>
+      <p class="section__sub rv">Our pros say it pays for itself, but you can still try Bolt for free. Cancel anytime.</p>
     </div>
 <!-- AFMBP-1935 / AFMBP-2664: these baked numbers are the FALLBACK (no-JS /
      pre-fetch), generated from the published price by tools/pricing-sync.mjs.
@@ -573,13 +584,13 @@
 
   <script src="pricing.js?v=11"></script>
   <script src="script.js?v=30"></script>
-  <script src="demo-format.js?v=3"></script>  <script src="demo.js?v=67"></script>
+  <script src="demo-format.js?v=3"></script>  <script src="demo.js?v=68"></script>
   <script src="reveal.js?v=7"></script>
   <script src="review-carousel.js?v=1"></script>
   <script src="testimonials.js?v=3"></script>
   <script src="subscribe.js?v=1"></script>
   <script type="module" src="hero-phone.js?v=9"></script>
   <script type="module" src="hiw-phone.js?v=11"></script>
-  <script type="module" src="spin-phone.js?v=2"></script>
+  <script type="module" src="spin-phone.js?v=3"></script>
 </body>
 </html>

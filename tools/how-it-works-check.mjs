@@ -12,6 +12,13 @@
 //     white), on tablets and computers navy; on phones, with no video (none loads here), the ground under its ink is
 //     the section's top-row purple, the white readable on it (4.5:1 or more); AFMBP-2823: on phones the title is 85%
 //     of its AFMBP-2802 size ("How" 29.75px, 85% of the smaller-to-fit size where that applies);
+//   - AFMBP-2825/2826/2835 (owner, 12-11): the line under the title reads the owner's words with "Easy setup and let
+//     Bolt cook." (four lines on computers, Figma's top and width); on phones it is white, from the nav logo's 'b' to
+//     the Menu button's right edge, centered, and with no video the ground under its ink reads 4.5:1 or more;
+//   - AFMBP-2832/2833 (owner, 12-11): on phones the space from the line's last text line to the top of the phone as
+//     drawn (its rounded corner's tip, at rest), and from the phone's bottom to the pricing section, are half what
+//     they were (within 1.5px; tablets keep theirs); AFMBP-2834: the Customers call-outs read "Customer records" and
+//     "Sorted customer list";
 //   - computers: the title at Figma's bottom-left place (AFMBP-2824, the owner's 12-10 update of 3061:1452: 125 in,
 //     the logo's bottom 244.53 above the section's, in Figma px of the page's width; "How" and "works" 40), over the
 //     stage, its ink clear of the phone and of every call-out on every screen; phones: above the stage;
@@ -45,11 +52,11 @@
 // Nothing leaves the machine: Chrome resolves no host but 127.0.0.1; every other request is answered empty here.
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs';
+import { mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { extname, join, normalize } from 'node:path';
-import { inflateSync } from 'node:zlib';
+import { crc32, deflateSync, inflateSync } from 'node:zlib';
 
 const ROOT = process.argv[2] ?? new URL('..', import.meta.url).pathname;
 const NC = process.env.NC || '';
@@ -70,16 +77,26 @@ const INK_N = { how: [106, 698.23, 212, 737.23], logo: [227, 677.23, 387, 744.23
 // it (3128:1381): Inter 400 27/32, 506 wide, its box 125 in from 666.23; its three lines' ink together.
 const TITLE_W = { x: 125, y: 575.06, h: 66.867, bottom: 886.46 - 641.93 };
 const INK_W = { how: [128, 605, 209, 635], logo: [225, 575, 386, 642], works: [396, 605, 506, 635] };
-const SUB = { x: 125, y: 666.23, top: 886.46 - 666.23, w: 506, fs: 27, lh: 32, lines: 3, ink: [126, 672, 617, 762] };
-const SUB_TEXT = 'This ain\u2019t another app that promises a \u2018better way\u2019 but requires a ton of setup and hours of filling out forms.';
+// AFMBP-2826 (owner, 12-11): "better way" in double quotes, "a ton of additional work" (was "a ton of setup") and the last sentence, "Easy setup and
+// let Bolt cook.", make it four lines: Figma's
+// three lines' ink [126, 672, 617, 762] with a fourth 32 Figma px under them (the same top, left and width).
+const SUB = { x: 125, y: 666.23, top: 886.46 - 666.23, w: 506, fs: 27, lh: 32, lines: 4, ink: [126, 672, 617, 794] };
+const SUB_TEXT = 'This ain\u2019t another app that promises a \u201cbetter way\u201d but requires a ton of additional work and hours of filling out forms. Easy setup and let Bolt cook.';
 // The owner's rule (12-10): the hero line's gray (#839393) over a light backdrop, the brand's ink (navy) where the
 // gray doesn't read. Measured on the playing video: computers 2.4-2.9:1 (the hero line on its own 3.1:1), narrower
 // 1.0-1.5:1.
-const SUB_COLOR_W = 'rgb(131, 147, 147)', SUB_COLOR_N = 'rgb(24, 10, 83)';
+// AFMBP-2825 (owner, 12-11): on phones (630px and narrower) white, like the title; tablets keep the ink.
+const SUB_COLOR_W = 'rgb(131, 147, 147)', SUB_COLOR_N = 'rgb(24, 10, 83)', SUB_COLOR_P = 'rgb(255, 255, 255)';
+// AFMBP-2833: the leaning phone's body as drawn reaches this fraction of its band (Hp) past it below (spin-phone.js).
+const PHONE_OVER_B = 0.0322;
 const VIDEO = 'https://streamable.com/e/mbeafi?autoplay=1&muted=1&nocontrols=1';
 const WIDE = 1000;      // the handoff's computer layout (call-outs beside the phone) from here up
 // The handoff's check times and the screens' hold times (each screen's call-outs all written, before the wipe).
 const REF_T = ['0.3', '0.9', '2.0', '3.0', '4.5', '6.6', '9.3', '12.4', '16.5', '20.5'];
+// AFMBP-2834 (owner, 12-11: the Customers call-outs "Customer records" and "Sorted customer list"): t20.5.png, the one
+// time those words are written, is remade from the build (REF_OUT=<dir> NC=fullsize SIZES=1920x1080): there main's
+// frames matched Claude Design's at all ten times (0.6-0.9 levels, none off by more than 40) and the new frame differs
+// from main's only in the two call-outs' words; the other nine are Claude Design's.
 const HOLD = [5.2, 11.0, 16.8, 22.6];
 const SCREENS = ['calls', 'call-detail', 'schedule', 'customers'];
 
@@ -108,7 +125,9 @@ const MUTATE = {
   // AFMBP-2824: computers: "How" and "works" back at 52.691 and 53 (not Figma's 40).
   words52: ['how-it-works.css', '  .howitworks__how, .howitworks__works { font-size: calc(40 * var(--tu)); }\n', ''],
   // AFMBP-2824: the line under the title missing.
-  subgone: ['index.html', '    <p class="howitworks__sub rv">This ain&rsquo;t another app that promises a &lsquo;better way&rsquo; but requires a ton of setup and hours of filling out forms.</p>\n', ''],
+  subgone: ['index.html', '      <p class="howitworks__sub rv">This ain&rsquo;t another app that promises a &ldquo;better way&rdquo; but requires a ton of additional work and hours of filling out forms. Easy setup and let Bolt cook.</p>\n', ''],
+  // AFMBP-2826: the owner's earlier words, "a ton of setup" (now "a ton of additional work").
+  subsetup: ['index.html', 'requires a ton of additional work and hours', 'requires a ton of setup and hours'],
   // AFMBP-2824: its words changed.
   subcopy: ['index.html', 'This ain&rsquo;t another app', 'This isn&rsquo;t another app'],
   // AFMBP-2824: narrower: smaller than the hero line.
@@ -128,13 +147,25 @@ const MUTATE = {
   // AFMBP-2816: phones: the logo left navy (only the words white).
   logonavy: ['how-it-works.css', '  .howitworks__logo { filter: brightness(0) invert(1); }\n', ''],
   // AFMBP-2816: no purple behind the title under the video: with no video the white title is on near-white.
-  nofallback: ['how-it-works.css', '  .howitworks__bg { background: linear-gradient(#7361a9 0 calc(clamp(32px, 8vw, 48px) + 66.867 * var(--tu) + clamp(8px, 2vw, 16px)), transparent 0); }\n', ''],
+  nofallback: ['how-it-works.css', '  .howitworks__head { background: #7361a9; }\n', ''],
   // AFMBP-2816: a pale purple behind the title under the video: with no video the white title barely reads.
-  palefallback: ['how-it-works.css', 'linear-gradient(#7361a9 0 calc(', 'linear-gradient(#c9c0ea 0 calc('],
+  palefallback: ['how-it-works.css', '.howitworks__head { background: #7361a9; }', '.howitworks__head { background: #c9c0ea; }'],
   // AFMBP-2816: the title white on tablets too (on the video's yellow squares there).
-  whitetablet: ['how-it-works.css', '@media (max-width: 630px) {\n  .howitworks__bg', '@media (max-width: 999.98px) {\n  .howitworks__bg'],
+  whitetablet: ['how-it-works.css', '@media (max-width: 630px) {\n  .howitworks__head', '@media (max-width: 999.98px) {\n  .howitworks__head'],
   // AFMBP-2816: the title white on computers too.
-  whitewide: ['how-it-works.css', '@media (max-width: 630px) {\n  .howitworks__bg', '@media all {\n  .howitworks__bg'],
+  whitewide: ['how-it-works.css', '@media (max-width: 630px) {\n  .howitworks__head', '@media all {\n  .howitworks__head'],
+  // AFMBP-2826: the line without the owner's last sentence.
+  subold: ['index.html', 'hours of filling out forms. Easy setup and let Bolt cook.</p>', 'hours of filling out forms.</p>'],
+  // AFMBP-2825: phones: the line left navy (not white).
+  subnavyphone: ['how-it-works.css', '  .howitworks__sub { color: #ffffff; padding-right', '  .howitworks__sub { padding-right'],
+  // AFMBP-2835: phones: the line left-aligned and to the 'b''s mirror on the right (not centered to the Menu button).
+  subleft: ['how-it-works.css', 'padding-right: var(--pad); text-align: center; padding-bottom', 'padding-bottom'],
+  // AFMBP-2832/2833: phones: the bands over and under the phone kept (the spaces not halved).
+  gapfull: ['spin-phone.js', 'if (innerWidth <= 630) zone = Math.round(', 'if (innerWidth <= 0) zone = Math.round('],
+  // AFMBP-2832: phones: the line's bottom padding kept (the space over the phone short of half).
+  pbfull: ['how-it-works.css', "padding-bottom: calc((clamp(8px, 2vw, 16px) - 3.63px + 0.0076 * clamp(360px, (100cqw - 32px) * 1.12, 600px)) / 2); }", '}'],
+  // AFMBP-2834: the Customers call-outs' old words (in the phone and the hidden list alike).
+  custold: [['spin-phone-spec.js', 'text: "Customer |records|"', 'text: "Automatic customer\\n|records|"'], ['spin-phone-spec.js', 'text: "|Sorted| customer list"', 'text: "Automatic customer |sorting|"'], ['index.html', '<p>Customer records. Sorted customer list.</p>', '<p>Automatic customer records. Automatic customer sorting.</p>']],
   // AFMBP-2808: computers: the animation back at full size.
   fullsize: ['how-it-works.css', ' transform: scale(0.8); transform-origin: 50% 50%; }', ' }'],
   // AFMBP-2801: phones: the arrows back at full length.
@@ -236,6 +267,15 @@ function quarter(im) {
     const o = (y * w + x) * 3; out[o] = r / 16; out[o + 1] = g / 16; out[o + 2] = b / 16;
   }
   return { w, h, px: out };
+}
+// A quarter frame as a PNG (8-bit RGB): REF_OUT=<dir> writes each check time's frame there, to remake a reference
+// when the owner changes what the stage draws (AFMBP-2834: the Customers call-outs' words).
+function pngOf(q) {
+  const row = 1 + q.w * 3, raw = Buffer.alloc(q.h * row);
+  for (let y = 0; y < q.h; y++) for (let x = 0; x < q.w * 3; x++) raw[y * row + 1 + x] = Math.max(0, Math.min(255, Math.round(q.px[y * q.w * 3 + x])));
+  const chunk = (type, data) => { const t = Buffer.from(type, 'ascii'), len = Buffer.alloc(4), crc = Buffer.alloc(4); len.writeUInt32BE(data.length); crc.writeUInt32BE(crc32(Buffer.concat([t, data])) >>> 0); return Buffer.concat([len, t, data, crc]); };
+  const ihdr = Buffer.alloc(13); ihdr.writeUInt32BE(q.w, 0); ihdr.writeUInt32BE(q.h, 4); ihdr[8] = 8; ihdr[9] = 2;
+  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ihdr), chunk('IDAT', deflateSync(raw, { level: 9 })), chunk('IEND', Buffer.alloc(0))]);
 }
 function diffStats(q, ref) {
   let sum = 0, big = 0; const n = ref.w * ref.h;
@@ -342,9 +382,11 @@ try {
       h2: R(h2), h2pt: h2 && parseFloat(cs(h2).paddingTop), h2pos: h2 && cs(h2).position, rv: h2 && h2.classList.contains('rv'), rvIn: h2 && h2.classList.contains('rv--in'), opacity: h2 && cs(h2).opacity,
       how: R(how), howText: how && how.textContent, howFont: how && { fam: cs(how).fontFamily, w: cs(how).fontWeight, fs: parseFloat(cs(how).fontSize), color: cs(how).color },
       works: R(works), worksText: works && works.textContent, worksFont: works && { fam: cs(works).fontFamily, w: cs(works).fontWeight, fs: parseFloat(cs(works).fontSize), tt: cs(works).textTransform, color: cs(works).color },
-      navLogo: R(document.querySelector('header.nav .logo img')),
+      navLogo: R(document.querySelector('header.nav .logo img')), menu: R(document.querySelector('header.nav .nav__toggle')),
       sub: R(sub), subNext: !!sub && !!h2 && h2.nextElementSibling === sub, subText: sub && sub.textContent, subRv: sub && sub.classList.contains('rv'), subOpacity: sub && cs(sub).opacity,
-      subFont: sub && { fam: cs(sub).fontFamily, w: cs(sub).fontWeight, fs: parseFloat(cs(sub).fontSize), lh: parseFloat(cs(sub).lineHeight), color: cs(sub).color, pos: cs(sub).position, pl: parseFloat(cs(sub).paddingLeft), pr: parseFloat(cs(sub).paddingRight) },
+      subFont: sub && { fam: cs(sub).fontFamily, w: cs(sub).fontWeight, fs: parseFloat(cs(sub).fontSize), lh: parseFloat(cs(sub).lineHeight), color: cs(sub).color, pos: cs(sub).position, pl: parseFloat(cs(sub).paddingLeft), pr: parseFloat(cs(sub).paddingRight), pb: parseFloat(cs(sub).paddingBottom), ta: cs(sub).textAlign },
+      subLastB: sub ? (() => { const g = document.createRange(); g.selectNodeContents(sub); const rs = [...g.getClientRects()].filter((q) => q.width > 0); return rs.length ? Math.max(...rs.map((q) => q.bottom)) + scrollY : null; })() : null,
+      subTextX: sub ? (() => { const g = document.createRange(); g.selectNodeContents(sub); const rs = [...g.getClientRects()].filter((q) => q.width > 0); return rs.map((q) => [q.left + scrollX, q.right + scrollX]); })() : [],
       subLines: sub ? (() => { const g = document.createRange(); g.selectNodeContents(sub); return new Set([...g.getClientRects()].filter((q) => q.width > 0).map((q) => Math.round(q.top))).size; })() : 0,
       lead: lead && { fs: parseFloat(cs(lead).fontSize), lh: parseFloat(cs(lead).lineHeight) },
       logo: R(logo), logoSrc: logo && new URL(logo.currentSrc || logo.src).pathname, logoNat: logo && [logo.naturalWidth, logo.naturalHeight], logoAlt: logo && logo.getAttribute('alt'),
@@ -439,6 +481,9 @@ try {
     }
     ok(M.feats && M.feats.items === 4 && M.feats.w <= 1 && M.feats.h <= 1 && SPEC_WORDS.every((w) => M.feats.text.includes(w)) && SPEC_WORDS.length === 10,
       `${key}: a visually hidden list of the four screens holds every call-out's words (${M.feats ? `${M.feats.items} items, ${f1(M.feats.w)}x${f1(M.feats.h)}` : 'none'}; missing: ${M.feats ? SPEC_WORDS.filter((w) => !M.feats.text.includes(w)).join(' / ') || 'none' : 'all'})`);
+    // AFMBP-2834 (owner, 12-11): the Customers screen's two call-outs in the owner's words.
+    ok(SPEC_WORDS.includes('Customer records') && SPEC_WORDS.includes('Sorted customer list') && !SPEC_WORDS.some((w) => /Automatic customer/.test(w)),
+      `${key}: the Customers call-outs read "Customer records" and "Sorted customer list" (${SPEC_WORDS.filter((w) => /ustomer/.test(w)).join(' | ')})`);
 
     // The title: its size; computers at Figma's bottom-left place over the stage, phones above the stage, centered.
     // AFMBP-2824: 1 Figma px = the section's width / 1919, at most 1920 / 1919: wider, the title and the line keep their
@@ -499,8 +544,8 @@ try {
     if (!M.sub || !M.subFont) ok(false, `${key}: the line under the title (.howitworks__sub) is there`);
     else {
       ok(M.subNext && M.subText === SUB_TEXT, `${key}: the line follows the title and reads the owner's words ("${M.subText}")`);
-      const subColor = wide ? SUB_COLOR_W : SUB_COLOR_N;
-      ok(/^"?Inter/.test(M.subFont.fam) && M.subFont.w === '400' && M.subFont.color === subColor, `${key}: the line is Inter 400 in ${wide ? "the hero line's gray" : "the brand's ink, navy"} (${M.subFont.fam.split(',')[0]} ${M.subFont.w} ${M.subFont.color}; want ${subColor})`);
+      const subColor = wide ? SUB_COLOR_W : W <= 630 ? SUB_COLOR_P : SUB_COLOR_N;
+      ok(/^"?Inter/.test(M.subFont.fam) && M.subFont.w === '400' && M.subFont.color === subColor, `${key}: the line is Inter 400 in ${wide ? "the hero line's gray" : W <= 630 ? 'white, like the title (AFMBP-2825)' : "the brand's ink, navy"} (${M.subFont.fam.split(',')[0]} ${M.subFont.w} ${M.subFont.color}; want ${subColor})`);
       ok(M.subRv && M.subOpacity === '1', `${key}: the line fades in after the title (rv ${M.subRv}, opacity ${M.subOpacity})`);
       if (wide) {
         ok(M.subFont.pos === 'absolute' && near(M.sub.x - M.sec.x, ox + SUB.x * u, 0.6) && near(M.sec.b - M.sub.y, SUB.top * u, 0.6) && near(M.sub.w, SUB.w * tu, 0.6) && near(M.subFont.fs, SUB.fs * tu, 0.05) && near(M.subFont.lh, SUB.lh * tu, 0.05) && M.subLines === SUB.lines,
@@ -515,8 +560,22 @@ try {
         } else ok(false, `${key}: the line under the title drawn`);
       } else {
         ok(M.lead && near(M.subFont.fs, M.lead.fs, 0.01) && near(M.subFont.lh, M.lead.lh, 0.05), `${key}: the line is the hero line's size (${f1(M.subFont.fs)}/${f1(M.subFont.lh)}px; the hero's ${M.lead ? `${f1(M.lead.fs)}/${f1(M.lead.lh)}` : '-'})`);
-        ok(M.subFont.pos === 'relative' && near(M.sub.x + M.subFont.pl, navx, 0.5) && near(M.sub.r - M.subFont.pr, M.vw - navx, 0.5) && near(M.sub.y - M.logo.b, 16, 0.5) && near(M.stage.y, M.sub.b, 0.5),
-          `${key}: the line under the title, on the nav logo's 'b': its text ${f1(M.sub.x + M.subFont.pl)}-${f1(M.sub.r - M.subFont.pr)} (want ${f1(navx)}-${f1(M.vw - navx)}), ${f1(M.sub.y - M.logo.b)}px under the logo (want 16), the stage right after it (${f1(M.stage.y - M.sub.b)})`);
+        // AFMBP-2835 (owner, 12-11): on phones the line runs from the nav logo's 'b' to the Menu button's right edge,
+        // centered (each of its lines' ink as far from the one edge as from the other, within 1px); tablets keep the
+        // AFMBP-2824 box (the 'b' and its mirror), left-aligned.
+        const phone = W <= 630, rEdge = phone ? (M.menu ? M.menu.r : NaN) : M.vw - navx;
+        const offC = phone ? Math.max(...M.subTextX.map(([l, r]) => Math.abs((l - navx) - (rEdge - r)))) : 0;
+        ok(M.subFont.pos === 'relative' && near(M.sub.x + M.subFont.pl, navx, 0.5) && near(M.sub.r - M.subFont.pr, rEdge, 0.5) && M.subFont.ta === (phone ? 'center' : 'start') && offC <= 1 && near(M.sub.y - M.logo.b, 16, 0.5) && near(M.stage.y, M.sub.b, 0.5),
+          `${key}: the line under the title from the nav logo's 'b': its text box ${f1(M.sub.x + M.subFont.pl)}-${f1(M.sub.r - M.subFont.pr)} (want ${f1(navx)}-${f1(rEdge)}${phone ? ", the Menu button's right edge" : ''}), ${M.subFont.ta} (want ${phone ? 'center' : 'start'}${phone ? `, its lines centered: off by ${f1(offC)}` : ''}), ${f1(M.sub.y - M.logo.b)}px under the logo (want 16), the stage right after it (${f1(M.stage.y - M.sub.b)})`);
+        if (phone) {
+          // AFMBP-2825: with no video (none loads here) the ground under the white line's ink is the block's purple.
+          const li = await inkOf({ x: 0, y: Math.floor(M.sub.y), width: M.vw, height: Math.ceil(M.sub.h + 2) }, { sub: '.howitworks__sub' });
+          if (li.sub) {
+            let lo = Infinity, at = null; const q = li.sub;
+            for (let y = q[1]; y < q[3]; y++) for (let x = q[0]; x < q[2]; x++) { const c = li.base.at(x - li.clip.x, y - li.clip.y), v = contrast([255, 255, 255], c); if (v < lo) { lo = v; at = c; } }
+            ok(lo >= 4.5, `${key}: with no video the white line still reads: the ground under its ink ${hex(at)}, ${lo.toFixed(2)}:1 (want 4.5:1 or more)`);
+          } else ok(false, `${key}: the line under the title drawn`);
+        }
       }
     }
 
@@ -524,7 +583,12 @@ try {
     const SW = Math.min(M.vw - 32, 1920);
     let wantH;
     if (wide) wantH = Math.round(clamp(SW * 0.6, 560, 820));
-    else { const fs = clamp(SW * 0.056, 17, 24), zone = Math.round(fs * 5); wantH = Math.round(clamp(SW * 1.12, 360, 600)) + 2 * zone; }
+    else {
+      const fs = clamp(SW * 0.056, 17, 24), zone0 = Math.round(fs * 5), Hp = Math.round(clamp(SW * 1.12, 360, 600));
+      // AFMBP-2833: on phones the bands over and under the phone are cut so the space under it to the section's end halves.
+      const zone = M.vw <= 630 ? Math.round((zone0 + PHONE_OVER_B * Hp) / 2) : zone0;
+      wantH = Hp + 2 * zone;
+    }
     const ks = M.stageScale, SL = layoutBox(M.stage, ks);
     ok(near(SL.w, SW, 0.6) && near(SL.x, (M.vw - SW) / 2, 0.6) && near(SL.h, wantH, 0.6) && near(SL.b, M.sec.b, 0.5) && near(M.stageBox.w, SW, 0.6) && near(M.stageBox.h, wantH, 0.6), `${key}: the stage is ${f1(SL.w)}x${f1(SL.h)} at ${f1(SL.x)}, ending the section (want ${f1(SW)}x${wantH}, 16px sides, centered)`);
     // AFMBP-2808 (owner): on computers the whole animation is 20% smaller, around the stage's center.
@@ -532,6 +596,29 @@ try {
     ok(wide ? near(ks, 0.8, 0.001) && near(og[0], SW / 2, 0.6) && near(og[1], wantH / 2, 0.6) : ks === 1, `${key}: the animation drawn at ${ks} around (${M.stageOrigin}) (want ${wide ? `0.8 around the stage's center, ${f1(SW / 2)}px ${f1(wantH / 2)}px` : '1'})`);
     ok(pre && pre.started === 0 && near(pre.h, wantH, 1.5), `${key}: the CSS reserves the stage's ${wantH}px before the spin phone starts (${pre ? `${f1(pre.h)}px, ${pre.started} layer(s) then` : 'no stage'}): nothing moves when it does`);
     ok(M.stageHidden === 'true' && M.canvases === 1, `${key}: the stage is decoration (aria-hidden ${M.stageHidden}) with its one phone canvas (${M.canvases})`);
+
+    // AFMBP-2832/2833 (owner, 12-11): narrower than computers, the spaces over and under the phone, measured on the phone
+    // as drawn at rest (the canvas alone: its body's top and bottom rows, its rounded corners' tips): on phones half what
+    // they were (the bands zone0 and the line's old padding), within 1.5px; on tablets the same as they were.
+    if (!wide) {
+      await ev(`window.__spinPhone.setT(${HOLD[0]})`); await frames();
+      const Lo = await ev('window.__spinPhone.layout');
+      await ev(`(() => { const s = document.createElement('style'); s.id = 'gl-only'; s.textContent = '.hiw-stage > :not(.hiw-gl), .floating-cta { visibility: hidden !important; } .hiw-gl { filter: none !important; }'; document.head.append(s); })()`);
+      const y0 = await ev('scrollY'), sTop = M.stage.y, sH = M.stage.h, vh = H;
+      const rowsDark = async (y, h) => { await ev(`scrollTo({ top: ${Math.max(0, Math.round(y - 4))}, behavior: 'instant' })`); await frames(); await sleep(80); const sy = await ev('scrollY'); const im = await shot({ x: 0, y: Math.max(y, sy), width: M.vw, height: h }); const rows = []; for (let yy = 0; yy < im.h; yy++) { let n = 0; for (let x = 0; x < im.w; x++) { const c = im.at(x, yy); if (c[0] + c[1] + c[2] < 150) n++; } if (n >= 2) rows.push(yy); } return rows; };
+      const hh = Math.min(sH, vh - 8);
+      const topRows = await rowsDark(sTop, hh), botRows = await rowsDark(sTop + sH - hh, hh);
+      await ev(`document.getElementById('gl-only').remove(); scrollTo({ top: ${y0}, behavior: 'instant' })`); await frames();
+      if (topRows.length && botRows.length && M.subLastB != null && M.nextTop != null) {
+        const dTop = topRows[0], dBot = (sH - hh) + botRows[botRows.length - 1] + 1;   // stage px
+        const zone0 = Lo.zone0, over = Lo.zone - dTop, under = dBot - (Lo.zone + Lo.Hp);
+        const lead = M.sub.b - M.subFont.pb - M.subLastB, pbOld = clamp(0.02 * M.vw, 8, 16);
+        const gapTop = sTop + dTop - M.subLastB, gapBot = M.nextTop - (sTop + dBot);
+        const oldTop = pbOld + lead + zone0 - over, oldBot = zone0 - under, k = W <= 630 ? 0.5 : 1;
+        ok(Math.abs(gapTop - k * oldTop) <= 1.5 && Math.abs(gapBot - k * oldBot) <= 1.5,
+          `${key}: the space from the line's last text line to the phone's top ${f1(gapTop)}px (was ${f1(oldTop)}, want ${f1(k * oldTop)}) and from its bottom to the ${M.next} section ${f1(gapBot)}px (was ${f1(oldBot)}, want ${f1(k * oldBot)})${k < 1 ? ': half (AFMBP-2832/2833)' : ': as they were'}`);
+      } else ok(false, `${key}: the phone drawn in the stage (rows ${topRows.length}/${botRows.length}), the line's last line and the next section measured`);
+    }
 
     // Each screen, held after its call-outs are written: words inside the stage, clear of each other and of the phone.
     for (let s = 0; s < 4; s++) {
@@ -616,6 +703,7 @@ try {
     const quarterAt = async (tt) => { await ev(`window.__spinPhone.setT(${tt})`); await frames(); await sleep(40); return quarter(await shot({ x: st.x, y: st.y, width: 1888, height: 820 })); };
     for (const tt of REF_T) {
       const q = await quarterAt(tt), ref = scaleRef(decodePng(readFileSync(join(ROOT, 'tools/how-it-works/ref', `t${tt}.png`))), stv.k, [249, 251, 255]);
+      if (process.env.REF_OUT) writeFileSync(join(process.env.REF_OUT, `t${tt}.png`), pngOf(q));
       const d = diffStats(q, ref);
       // (drawn at 0.8, AFMBP-2808: the quarter-size reference resampled to 0.8 blurs by about half a level more: 3.0; the
       // controls that move the animation, cycle and lean, land at 32 and 8.5)
