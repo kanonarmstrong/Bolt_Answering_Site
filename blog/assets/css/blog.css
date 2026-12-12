@@ -80,13 +80,15 @@
    are bold), 6px corners, no shadow until hover, and at least as wide as the Talk button (its 12.7em bold label plus
    padding). */
 .bchy .article_txt .post-cta { display: flex; flex-wrap: wrap; gap: 12px; margin: calc(2.4 * var(--bchy-rem, 10px)) 0; padding: 0; }
-.bchy .article_txt a.btn.btn--blue { height: 49px; min-width: calc(12.7em + 44px); padding: 0 22px; font-size: clamp(15px, 1.4vw, 16px); font-weight: 700; text-transform: none; color: var(--offwhite); background: var(--blue); border-radius: 6px; box-shadow: none; text-decoration: none; transition: transform .15s ease, box-shadow .15s ease, filter .15s ease; }
+.bchy .article_txt a.btn.btn--blue { height: 49px; min-width: calc(12.7em + 44px); padding: 0 22px; font-size: clamp(15px, 1.4vw, 16px); font-weight: 700; text-transform: none; color: var(--offwhite); background: var(--blue); border: 0; border-radius: 6px; box-shadow: none; text-decoration: none; transition: transform .15s ease, box-shadow .15s ease, filter .15s ease; }
 .bchy .article_txt a.btn.btn--blue:hover { box-shadow: 0 6px 18px rgba(43, 128, 252, .4); }
 /* AFMBP-2839 (owner, 12-11): a post's free-trial button is the home page's floating "Start your free trial" button
    (styles.css .btn.btn--yellow.floating-cta), in place at the end of the post: its yellow and navy, its label 15%
    larger than the Talk button's in weight 700, 49px tall, as wide as the Talk button at least, 6px corners, its
-   shadow and its slow glow (cta-glow, styles.css; still for anyone who asked for reduced motion). */
-.bchy .article_txt a.btn.btn--yellow { height: 49px; min-width: calc(12.7em / 1.15 + 44px); padding: 0 22px; font-size: clamp(17.25px, 1.61vw, 18.4px); font-weight: 700; text-transform: none; color: var(--navy); background: var(--yellow); border-radius: 6px; box-shadow: 0 8px 22px rgba(12, 12, 13, .28); text-decoration: none; transition: transform .15s ease, box-shadow .15s ease, filter .15s ease; animation: cta-glow 2.6s ease-out infinite; }
+   shadow and its slow glow (cta-glow, styles.css; still for anyone who asked for reduced motion). Both post buttons
+   drop the theme's link underline (benchy.css .bchy .article_txt p a: a 1px bottom border in the text's color, navy
+   on the yellow button): border 0. */
+.bchy .article_txt a.btn.btn--yellow { height: 49px; min-width: calc(12.7em / 1.15 + 44px); padding: 0 22px; font-size: clamp(17.25px, 1.61vw, 18.4px); font-weight: 700; text-transform: none; color: var(--navy); background: var(--yellow); border: 0; border-radius: 6px; box-shadow: 0 8px 22px rgba(12, 12, 13, .28); text-decoration: none; transition: transform .15s ease, box-shadow .15s ease, filter .15s ease; animation: cta-glow 2.6s ease-out infinite; }
 @media (prefers-reduced-motion: reduce) { .bchy .article_txt a.btn.btn--yellow { animation: none; } }
 /* AFMBP-2570: lists in a post show their markers, as picked in WordPress. styles.css removes them site-wide
    (ul,ol{list-style:none}). A bulleted list gets round bullets (hollow, then square, when nested); a numbered list
