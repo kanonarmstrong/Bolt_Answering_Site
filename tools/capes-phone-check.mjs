@@ -13,7 +13,7 @@
 //     anti-aliased against whatever is behind).
 // The phone's soft shadow may still fall on text (owner, 10-21: the pricing line's shadow stays).
 // Run: node tools/capes-phone-check.mjs [siteRoot]      PAGES=hvac WIDTHS=820,1024 runs only those.
-//      NC=onecol | NC=narrow | NC=formunder | NC=nophone — negative controls on the SERVED copy; each must FAIL.
+//      NC=onecol | NC=narrow | NC=formunder | NC=nophone | NC=tightpricing — negative controls on the SERVED copy; each must FAIL.
 // Nothing leaves the machine: Chrome resolves no host but 127.0.0.1; every other request is answered locally.
 import { spawn } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
@@ -39,6 +39,9 @@ const MUTATE = {
   // A phone column too narrow for the tilted phone: the copy's right end runs under it.
   narrow: ['styles.css', '.tpcapes__inner{grid-template-columns:minmax(0,1fr) 240px}', '.tpcapes__inner{grid-template-columns:minmax(0,1fr) 120px}'],
   // The Subscribe form back under the phone: the phone covers the Subscribe button on hvac and handyman.
+  // AFMBP-2828: no extra room above the pricing title after the capes section: the owner's longer pricing line runs
+  // under the phone's lowest corner at 800-834px.
+  tightpricing: ['styles.css', '  .tpcapes + .pricing .section__head{padding-top:48px}\n', ''],
   formunder: ['styles.css', '.tpcapes + .subscribe .subscribe__form{position:relative;z-index:3}', '.tpcapes + .subscribe .subscribe__form{position:static}'],
   // The phone hidden below 1025px instead (the override the owner didn't pick): nothing is covered, but the phone is gone.
   nophone: ['styles.css', '.tpcapes__inner{grid-template-columns:minmax(0,1fr) 240px}', '.tpcapes__inner{grid-template-columns:1fr}.tpcapes__phone{display:none}'],

@@ -52,11 +52,14 @@
 //     a computer it sits in the band's top space beside the phone; on tablets and phones the band's top and
 //     bottom space each grow by its room (41 + 47), the cards stay centered, and the phone's lowest pixel is
 //     18-26px above the title (Figma's 22) instead of the cards;
+//     AFMBP-2830 (owner, 12-11): the title is "What Pros are saying...", all Inter (no marker words: "in your area" is
+//     gone), one line on tablets and computers (its ink from x 1 as Figma's "What Pros"); on phones two lines,
+//     "What Pros" / "are saying..." (64.4px), the band's room above the cards that much less;
 //   - the title's legibility protector (the owner, AFMBP-2789): in the video's layer (under the hero, the title and the
 //     cards), a white 0.6 rounded rectangle blurred whole (820x84 Figma px from 23 left of the title's box and 13 above
 //     it, corners 26, blur 7), so its white fades out on all four sides: its solid part (14 inside its edge) covers the
 //     title's ink with a margin, white 0.6 under every letter; from there out never rising and with no step, gone 28
-//     Figma px out, before the cards; rounded corners; the navy letters and the black marker words 7:1 over the wave's
+//     Figma px out, before the cards; rounded corners; the navy letters 7:1 over the wave's
 //     darkest pixel; not showing on the band's white;
 //   - the trust cards (the owner, AFMBP-2748, AFMBP-2753 and AFMBP-2755): titles "For growth", "For busy
 //     pros" and "For contractors" ("growth", "pros" and "contractors" in Permanent Marker, loaded),
@@ -95,8 +98,8 @@
 //      phoneplace | phoneig | phonebreak | period | noperiod | oldgap | edge | logobox | oldgrows |
 //      growmarker | oldpro | promarker | oldsierra | oldeasy | oldbiz | conmarker | noclip | overphone |
 //      bandz | novideo | oldvideo | snippet | unmuted | eager | nobottom | thinbottom | videotop |
-//      videoexact | nozoom | zoomall | zoom5 | zoomcorner | oldfigure | titlesize | notitle | titleupper |
-//      titlefont | titleedge | titlehigh | titleroom | titleblack | lowpros | noguard | hardedge | thinfade |
+//      videoexact | nozoom | zoomall | zoom5 | zoomcorner | oldfigure | titlesize | notitle | oldtitle | threelines |
+//      titlefont | titleedge | titlehigh | titleroom | trustold | lowpros | noguard | hardedge | thinfade |
 //      faint | heavy | short | squared | widefade | graywhite | oldtrustline |
 //      titlegap | oldrelax | seamjump | hoverall | noswipe | nowheel | inertcopy | norestart | noscroll |
 //      trustnovideo | trustflow | trustunmuted | trusteager | trustphoto | trusttop | trustover | trustexact
@@ -232,15 +235,17 @@ const MUTATE = {
   // Tablets and phones: the band's content (the title, AFMBP-2774) right under the hero, 11px nearer the phone.
   tabletgap: ['testimonials.css', '    .testimonials { --pt: round(calc(11px + var(--tr)), 1px); }', '    .testimonials { --pt: round(calc(0px + var(--tr)), 1px); }'],
   // AFMBP-2774: no band title.
-  notitle: ['index.html', '    <h2 class="testimonials__title" id="testimonials-title">What Pros <span class="marker">in your area</span> are saying...</h2>\n', ''],
-  // The marker words uppercased like the shared .marker class: Figma sets Permanent Marker's own lowercase letters.
-  titleupper: ['testimonials.css', 'letter-spacing: inherit; text-transform: none; color: #000; }', 'letter-spacing: inherit; color: #000; }'],
+  notitle: ['index.html', '    <h2 class="testimonials__title" id="testimonials-title">What Pros <span class="testimonials__l2">are saying...</span></h2>\n', ''],
+  // AFMBP-2830: the title's old words ("in your area" in Permanent Marker).
+  oldtitle: ['index.html', 'What Pros <span class="testimonials__l2">are saying...</span></h2>', 'What Pros <span class="marker">in your area</span> are saying...</h2>'],
+  // AFMBP-2830: phones: the band's room for a three-line title kept (the cards 40.6px further down).
+  threelines: ['testimonials.css', '  .testimonials { --tr: calc(64.4px + 47 * var(--tu));', '  .testimonials { --tr: calc(105px + 47 * var(--tu));'],
   // The title 10% smaller than Figma's 40.
   titlefont: ['testimonials.css', '  font-size: calc(40 * var(--tu)); line-height: calc(33.8 * var(--tu)); font-weight: 500;', '  font-size: calc(36 * var(--tu)); line-height: calc(33.8 * var(--tu)); font-weight: 500;'],
   // The title at the page's left edge, not the cards'.
   titleedge: ['testimonials.css', '  position: absolute; z-index: 3; left: var(--tx); top: calc(var(--pt) - var(--tr));', '  position: absolute; z-index: 3; left: 0; top: calc(var(--pt) - var(--tr));'],
   // AFMBP-2806: phones: the title back at its small one-line type.
-  smalltitle: ['testimonials.css', '  .testimonials__title { height: auto; padding-top: 0; font-size: 28px; line-height: 1.15; letter-spacing: -0.5px; white-space: normal; }\n  .testimonials__title .marker { display: block; font-size: 40.6px; line-height: 1; letter-spacing: -0.5px; }\n', ''],
+  smalltitle: ['testimonials.css', '  .testimonials__title { height: auto; padding-top: 0; font-size: 28px; line-height: 1.15; letter-spacing: -0.5px; white-space: normal; }\n  .testimonials__l2 { display: block; }\n', ''],
   // AFMBP-2806: phones: the band back at 11px under the hero.
   // (the whole-pixel declaration, round(), which Chrome takes; the plain one before it is the fallback)
   tightband: ['testimonials.css', '    .testimonials { --pt: round(calc(32px + var(--tr)), 1px); }', '    .testimonials { --pt: round(calc(11px + var(--tr)), 1px); }'],
@@ -250,8 +255,8 @@ const MUTATE = {
   titlehigh: ['testimonials.css', 'padding-top: calc(12.1 * var(--tu));', 'padding-top: calc(3.6 * var(--tu));'],
   // Tablets and phones without the title's room: the title up into the hero, the cards 11px under it.
   titleroom: ['testimonials.css', '    .testimonials { --pt: round(calc(11px + var(--tr)), 1px); }', '    .testimonials { --pt: 11px; }'],
-  // "in your area" in the title's navy, not Figma's black.
-  titleblack: ['testimonials.css', 'text-transform: none; color: #000; }', 'text-transform: none; color: var(--navy); }'],
+  // AFMBP-2829: the trust heading back at its full space under the band (48px; 57 at 1920), not 70% of it.
+  trustold: ['testimonials.css', 'padding-top: calc(0.7 * clamp(48px, 2.97vw, 57px)); }', 'padding-top: clamp(48px, 2.97vw, 57px); }'],
   // AFMBP-2789: no legibility protector behind the title.
   noguard: ['testimonials.css', '.testimonials__bg::after {', '.testimonials__bg::nothing {'],
   // The protector not blurred: a hard-edged box.
@@ -295,7 +300,7 @@ const MUTATE = {
   // Obie's old figure (the owner changed it to $74,800, AFMBP-2768; it was $186,440, AFMBP-2751).
   oldfigure: ['index.html', 'project worth $74,800', 'project worth $186,440'],
   // The trust heading at its old 90px under the cards.
-  trustgap: ['testimonials.css', '.testimonials + .trust .section__head { padding-top: clamp(48px, 2.97vw, 57px); }', ''],
+  trustgap: ['testimonials.css', '.testimonials + .trust .section__head { padding-top: calc(0.7 * clamp(48px, 2.97vw, 57px)); }', ''],
   // No copy of the cards: the ring has holes (empty space slides in).
   noloop: ['testimonials.js', '    track.appendChild(c);', ''],
   // The cards run from page load, on screen or not.
@@ -538,40 +543,42 @@ try {
     // 1 = the card's width / 811.79), on a whole pixel.
     // AFMBP-2806: on phones (the band's phone layout) the title takes three lines (105px) at the trust heading's type, and
     // the band starts 32px under the hero (was 11px).
-    const tu = cw / 811.79, phone = W <= 630, tr = phone ? 105 + 47 * tu : 88 * tu;
+    // AFMBP-2830: on phones two lines now (64.4px: "in your area" gone).
+    const tu = cw / 811.79, phone = W <= 630, tr = phone ? 64.4 + 47 * tu : 88 * tu;
     const spaceAbove = c0.y - g.band.y, spaceBelow = g.band.y + g.band.h - (c0.y + c0.h), wantPad = desk ? 142 : Math.round((phone ? 32 : 11) + tr);
     // AFMBP-2814 (owner): on phones the space under the cards is half the space above them (it was the same, AFMBP-2765).
     const wantPadB = phone ? Math.round(wantPad / 2) : wantPad;
     ok(near(spaceAbove, wantPad, 0.5) && near(spaceBelow, wantPadB, 0.5), `${key}: ${f1(spaceAbove)}px of band above the cards and ${f1(spaceBelow)}px under them, want ${wantPad} above and ${wantPadB} under (${phone ? 'AFMBP-2814: half on phones' : 'the same: centered, AFMBP-2765'}${desk ? '' : `; ${phone ? '32 (AFMBP-2806)' : '11'} + the title's room, AFMBP-2774`})`);
-    const want = Math.min(57, Math.max(48, 0.0297 * W)), bandEnd = g.band.y + g.band.h;
+    // AFMBP-2829 (owner, 12-11): 30% less space over the trust title: 70% of clamp(48px, 2.97vw, 57px).
+    const want = 0.7 * Math.min(57, Math.max(48, 0.0297 * W)), bandEnd = g.band.y + g.band.h;
     ok(near(g.headTop - bandEnd, want, 1.5), `${key}: trust heading ${f1(g.headTop - bandEnd)}px under the band, want ${f1(want)}`);
     // ---- the band's title (AFMBP-2774, Figma 3057:1015) and the trust heading's "Pros" (AFMBP-2775)
     const bt = await ev(`(() => {
       const { sec, rect } = __t, ti = sec.querySelector(':scope > .testimonials__title'), mk = ti && ti.querySelector('.marker');
       const th = [...document.querySelectorAll('.trust__heading .th-word')].pop();
       const tsub = document.querySelector('.trust .section__sub'), trustSub = tsub && tsub.textContent;
-      if (!ti || !mk) return { trust: th && th.textContent, trustSub };
-      const cs = getComputedStyle(ti), ms = getComputedStyle(mk);
+      if (!ti) return { trust: th && th.textContent, trustSub };
+      const cs = getComputedStyle(ti), l2 = ti.querySelector('.testimonials__l2');
       const g = document.createRange(); g.selectNodeContents(ti); const rs = [...g.getClientRects()].filter((q) => q.width > 0);
-      return { tag: ti.tagName, id: ti.id, label: sec.getAttribute('aria-labelledby'), aria: sec.getAttribute('aria-label'), text: ti.textContent, mark: mk.textContent,
+      return { tag: ti.tagName, id: ti.id, label: sec.getAttribute('aria-labelledby'), aria: sec.getAttribute('aria-label'), text: ti.textContent, mark: mk ? mk.textContent : null,
+        l2: l2 && { text: l2.textContent, display: getComputedStyle(l2).display },
         box: rect(ti), first: rs[0].top, last: rs[rs.length - 1].top, lines: rs.map((q) => q.top).sort((a, b) => a - b).reduce((n, t, i, a) => n + (i && t - a[i - 1] > 14 ? 1 : 0), 1), z: cs.zIndex, pos: cs.position, ws: cs.whiteSpace,
         fs: parseFloat(cs.fontSize), lh: parseFloat(cs.lineHeight), fw: cs.fontWeight, ls: parseFloat(cs.letterSpacing), pt: parseFloat(cs.paddingTop), color: cs.color, family: cs.fontFamily,
-        mfs: parseFloat(ms.fontSize), mfamily: ms.fontFamily, mcolor: ms.color, mtt: ms.textTransform, mls: parseFloat(ms.letterSpacing),
-        mfont: [...document.fonts].some((f) => f.family.replace(/["']/g, '') === 'Permanent Marker' && f.status === 'loaded'), trust: th && th.textContent, trustSub };
+        trust: th && th.textContent, trustSub };
     })()`);
     ok(bt.trust === 'Pros trust Bolt', `${key}: the trust heading ends "${bt.trust}", want "Pros trust Bolt" (the owner capitalized "Pros", AFMBP-2775)`);
     ok(bt.trustSub === TRUST_LINE, `${key}: the trust line reads ${JSON.stringify(bt.trustSub)}, want the owner's ${JSON.stringify(TRUST_LINE)} (AFMBP-2790)`);
-    ok(bt.tag === 'H2' && bt.id === 'testimonials-title' && bt.label === 'testimonials-title' && bt.aria === null && bt.text === 'What Pros in your area are saying...' && bt.mark === 'in your area',
-      `${key}: the band's title ${JSON.stringify({ tag: bt.tag, id: bt.id, label: bt.label, aria: bt.aria, text: bt.text, mark: bt.mark })}, want the section's h2 (its label) "What Pros in your area are saying..." with "in your area" marked (AFMBP-2774)`);
+    ok(bt.tag === 'H2' && bt.id === 'testimonials-title' && bt.label === 'testimonials-title' && bt.aria === null && bt.text === 'What Pros are saying...' && bt.mark === null
+      && bt.l2 && bt.l2.text === 'are saying...' && bt.l2.display === (phone ? 'block' : 'inline'),
+      `${key}: the band's title ${JSON.stringify({ tag: bt.tag, id: bt.id, label: bt.label, aria: bt.aria, text: bt.text, mark: bt.mark, l2: bt.l2 })}, want the section's h2 (its label) "What Pros are saying...", no marker words, "are saying..." ${phone ? 'its own line' : 'on the same line'} (AFMBP-2830)`);
     if (bt.tag) {
       // AFMBP-2806 (owner): on phones the trust heading's type ("Why", "Pros trust Bolt": Inter 500 28px, -0.5px, line-height
-      // 1.15) and the marker words in Figma's ratio (58 to 40: 40.6px).
-      const TY = phone ? { fs: 28, lh: 32.2, ls: -0.5, mfs: 40.6, mls: -0.5 } : { fs: 40 * tu, lh: 33.8 * tu, ls: -0.5 * tu, mfs: 58 * tu, mls: -0.5 * tu };
-      ok(/^Inter\b/.test(bt.family) && bt.fw === '500' && near(bt.fs, TY.fs, 0.05) && near(bt.lh, TY.lh, 0.05) && near(bt.ls, TY.ls, 0.02) && bt.color === 'rgb(24, 10, 83)'
-        && /^"?Permanent Marker"?/.test(bt.mfamily) && bt.mfont && near(bt.mfs, TY.mfs, 0.05) && bt.mtt === 'none' && bt.mcolor === 'rgb(0, 0, 0)' && near(bt.mls, TY.mls, 0.02),
-        `${key}: title type Inter ${bt.fw} ${f1(bt.fs)}/${f1(bt.lh)}px, letter-spacing ${bt.ls.toFixed(2)}, ${bt.color}; marker ${bt.mfamily.split(',')[0]} ${f1(bt.mfs)}px, ${bt.mtt}, ${bt.mcolor} (loaded: ${bt.mfont}); want ${phone ? "the trust heading's Inter 500 28/32.2 -0.5 navy and Permanent Marker 40.6" : `Figma's Inter 500 40/33.8 -0.5 navy and Permanent Marker 58 black, not uppercased, at ${tu.toFixed(3)}px per Figma px`}`);
+      // 1.15). AFMBP-2830: no marker words.
+      const TY = phone ? { fs: 28, lh: 32.2, ls: -0.5 } : { fs: 40 * tu, lh: 33.8 * tu, ls: -0.5 * tu };
+      ok(/^Inter\b/.test(bt.family) && bt.fw === '500' && near(bt.fs, TY.fs, 0.05) && near(bt.lh, TY.lh, 0.05) && near(bt.ls, TY.ls, 0.02) && bt.color === 'rgb(24, 10, 83)',
+        `${key}: title type Inter ${bt.fw} ${f1(bt.fs)}/${f1(bt.lh)}px, letter-spacing ${bt.ls.toFixed(2)}, ${bt.color}; want ${phone ? "the trust heading's Inter 500 28/32.2 -0.5 navy" : "Figma's Inter 500 40/33.8 -0.5 navy"}`);
       // AFMBP-2803: on tablets and phones too the title's box starts under the nav logo's 'b' (on a computer the cards do).
-      ok(near(bt.box.x, desk ? c0.x : bx, 0.5) && near(bt.box.y, c0.y - tr, 0.5) && (phone ? near(bt.box.h, 105, 1) && near(bt.pt, 0, 0.05) && bt.ws === 'normal' && bt.lines === 3 : near(bt.box.h, 41 * tu, 0.5) && near(bt.pt, 12.1 * tu, 0.05) && bt.ws === 'nowrap' && near(bt.first, bt.last, 1)) && bt.box.x + bt.box.w <= W - 11 && bt.z === '3' && bt.pos === 'absolute',
+      ok(near(bt.box.x, desk ? c0.x : bx, 0.5) && near(bt.box.y, c0.y - tr, 0.5) && (phone ? near(bt.box.h, 64.4, 1) && near(bt.pt, 0, 0.05) && bt.ws === 'normal' && bt.lines === 2 : near(bt.box.h, 41 * tu, 0.5) && near(bt.pt, 12.1 * tu, 0.05) && bt.ws === 'nowrap' && near(bt.first, bt.last, 1)) && bt.box.x + bt.box.w <= W - 11 && bt.z === '3' && bt.pos === 'absolute',
         `${key}: the title's box at (${f1(bt.box.x)}, ${f1(bt.box.y)}), ${f1(bt.box.w)}x${f1(bt.box.h)}, ${bt.lines} line(s) (${f1(bt.first)} / ${f1(bt.last)}), z ${bt.z}; want ${desk ? `at the cards' left edge ${f1(c0.x)}` : `under the nav logo's 'b' at ${f1(bx)}`}, ${f1(tr)}px above them (${phone ? 'three lines, 105px, + Figma\'s 47' : "Figma's 41 + 47"}), on screen, over the video`);
       // Its ink, drawn alone (the cards, the band's video, the hero phone, the header hidden), against Figma's.
       await ev(`(() => { const s = document.createElement('style'); s.id = '__ink'; s.textContent = '.testimonials__row, .testimonials__bg, header, .floating-cta, .hero__media img, .heroPhone { visibility: hidden !important; }'; document.head.append(s); })()`);
@@ -581,8 +588,10 @@ try {
       let ink = null; const inkPx = [];
       for (let y = Math.max(iy0, ik.sy); y < Math.min(iy1, ik.sy + ik.h); y++) for (let x = ix0; x < ix1; x++) { const [r, gg, b] = ik.doc(x, y); if (765 - r - gg - b >= 200) { inkPx.push([x, y]); ink = ink ? [Math.min(ink[0], x), Math.min(ink[1], y), Math.max(ink[2], x), Math.max(ink[3], y)] : [x, y, x, y]; } }
       await ev(`document.getElementById('__ink').remove()`);
-      const FIG_INK = [1, -81, 773, -37], fu = ink && [(ink[0] - bt.box.x) / tu, (ink[1] - c0.y) / tu, (ink[2] - bt.box.x) / tu, (ink[3] - c0.y) / tu], tol = Math.max(2.5, 1.6 / tu), tolR = Math.max(5, 2 / tu);
-      if (phone) ok(ink && ink[2] <= W - 11 && ink[3] - ink[1] >= 95 && ink[3] < c0.y - 10, `${key}: the title's three lines' ink [${ink ? ink.join(', ') : 'none'}]: on screen (to ${W - 11}), about three lines tall, clear of the cards (from ${f1(c0.y)})`);
+      // AFMBP-2830: "What Pros are saying...": left and bottom as Figma's (its "What Pros" start, "saying"'s descenders);
+      // the top is Inter's capitals now (Figma's -81 was the marker words' taller letters), the right where "saying..." ends.
+      const FIG_INK = [1, -74.5, 427, -37], fu = ink && [(ink[0] - bt.box.x) / tu, (ink[1] - c0.y) / tu, (ink[2] - bt.box.x) / tu, (ink[3] - c0.y) / tu], tol = Math.max(2.5, 1.6 / tu), tolR = Math.max(5, 2 / tu);
+      if (phone) ok(ink && ink[2] <= W - 11 && ink[3] - ink[1] >= 52 && ink[3] - ink[1] <= 70 && ink[3] < c0.y - 10, `${key}: the title's two lines' ink [${ink ? ink.join(', ') : 'none'}]: on screen (to ${W - 11}), about two lines tall (${ink ? ink[3] - ink[1] : '-'}px), clear of the cards (from ${f1(c0.y)})`);
       else ok(fu && near(fu[0], FIG_INK[0], tol) && near(fu[1], FIG_INK[1], tol) && near(fu[2], FIG_INK[2], tolR) && near(fu[3], FIG_INK[3], tol),
         `${key}: the title's ink at [${fu ? fu.map(f1).join(', ') : 'none'}] Figma px from the title's left and the first card's top, want Figma's [${FIG_INK.join(', ')}] within ${f1(tol)} (right edge ${f1(tolR)})`);
       // AFMBP-2803 (owner): the title's ink starts where the nav logo's 'b' does, on phones and tablets as on a computer.
@@ -611,7 +620,7 @@ try {
       if (pr && pr.w > 0) {
         const ink = bt.ink, A = 153; // white 0.6 over black
         const co = { x: pr.x + 14 * tu, y: pr.y + 14 * tu, w: pr.w - 28 * tu, h: pr.h - 28 * tu }; // its solid part, 14 inside its edge
-        ok(near(pr.x, bt.box.x - 23 * tu, 0.5) && near(pr.y, bt.box.y - 13 * tu, 0.5) && (phone ? near(pr.h, 105 + 33 * tu, 0.5) && pr.x + pr.w <= W : near(pr.w, 820 * tu, 0.5) && near(pr.h, 84 * tu, 0.5))
+        ok(near(pr.x, bt.box.x - 23 * tu, 0.5) && near(pr.y, bt.box.y - 13 * tu, 0.5) && (phone ? near(pr.h, 64.4 + 33 * tu, 0.5) && pr.x + pr.w <= W : near(pr.w, 820 * tu, 0.5) && near(pr.h, 84 * tu, 0.5))
           && co.x <= ink[0] - 5 * tu && co.x + co.w >= ink[2] + 1 + 5 * tu && co.y <= ink[1] - 3 * tu && co.y + co.h >= ink[3] + 1 + 3 * tu,
           `${key}: the protector drawn at (${f1(pr.x)}, ${f1(pr.y)}), ${f1(pr.w)}x${f1(pr.h)}; its solid part past the title's ink (x ${ink[0]}-${ink[2]}, y ${ink[1]}-${ink[3]}) by ${f1((ink[0] - co.x) / tu)} / ${f1((co.x + co.w - ink[2] - 1) / tu)} Figma px left / right, ${f1((ink[1] - co.y) / tu)} / ${f1((co.y + co.h - ink[3] - 1) / tu)} above / under; want it drawn 820x84 Figma px from 23 left of the title's box and 13 above it, its solid part (14 inside) at least 5 past the ink each side and 3 above and under`);
         ok(pr.zBg === '1' && +pr.zHero > +pr.zBg && +pr.zTitle > +pr.zHero && +pg.zRow > +pr.zHero,
@@ -660,12 +669,12 @@ try {
         ok(cv.some((c) => c !== null) && cv.every((c) => c === null || c <= 0.15 * A),
           `${key}: diagonally 14 Figma px out from the solid part's corners the white is ${cv.map((c) => c === null ? 'off the band' : c).join(' / ')} of 255, want under ${Math.round(0.15 * A)} (rounded; a square corner keeps ~${Math.round(0.25 * A)})`);
         // Legibility: over the wave's darkest pixel behind the title (rgb(35, 33, 48), the darkest seen in the video) the
-        // protector's white leaves the title's navy and the marker words' black at least 7:1 (WCAG's top grade).
+        // protector's white leaves the title's navy at least 7:1 (WCAG's top grade; the marker words' black went with them, AFMBP-2830).
         const dk = await paint('rgb(35, 33, 48)'), pc = dk.doc(xm, ym);
         const lum = (c) => { const l = c.map((v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * l[0] + 0.7152 * l[1] + 0.0722 * l[2]; };
         const cr = (a, b) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
-        const cNavy = cr(pc, [24, 10, 83]), cBlack = cr(pc, [0, 0, 0]);
-        ok(cNavy >= 7 && cBlack >= 7, `${key}: over the wave's darkest pixel (35, 33, 48) the protector makes it rgb(${pc.join(', ')}): the title's navy at ${cNavy.toFixed(2)}:1, the marker words' black at ${cBlack.toFixed(2)}:1, want at least 7:1`);
+        const cNavy = cr(pc, [24, 10, 83]);
+        ok(cNavy >= 7, `${key}: over the wave's darkest pixel (35, 33, 48) the protector makes it rgb(${pc.join(', ')}): the title's navy at ${cNavy.toFixed(2)}:1, want at least 7:1`);
         // On the band's white (the video not playing yet) it doesn't show: white over white.
         const wv = await paint('transparent');
         let notWhite = 0, m = 0;

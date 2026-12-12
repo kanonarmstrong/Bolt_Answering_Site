@@ -5,14 +5,14 @@
 //     (.btn--blue; on a page without one, the home page's at the same width): the same width and
 //     height, never wider (owner: "do not widen the buttons"), with its label 15% larger than the
 //     Talk button's (AFMBP-2482; the floating one stays bold);
-//   - the pricing line ("Our pros say it pays for itself…") is #180A53;
+//   - the pricing line ("Our pros say it pays for itself…") is the hero line's gray, #839393 (AFMBP-2831; #180A53 before);
 //   - home page: the band's subtitle ("See why pros hire our assistants…") is the pricing line's size;
 //   - the header's trial button stays inside the header bar and the window; on phones the floating one
 //     shows wherever the page has it (the support pages don't);
 //   - on phones the floating one hides (can't be seen or tapped) while the pricing section's trial button
 //     is on screen, even just its top edge, and is back once the page scrolls away from it (AFMBP-2348).
 // Run: node tools/type-buttons-check.mjs [siteRoot]
-//      NC=oldtrial | NC=nominwidth | NC=bandsub | NC=graysub | NC=nohide | NC=stuck | NC=oldlabel | NC=samefont | NC=widened — negative controls on
+//      NC=oldtrial | NC=nominwidth | NC=bandsub | NC=navysub | NC=nohide | NC=stuck | NC=oldlabel | NC=samefont | NC=widened — negative controls on
 //      the SERVED copy; each must FAIL.
 // Nothing leaves the machine: Chrome resolves no host but 127.0.0.1; every other request is answered locally.
 import { spawn } from 'node:child_process';
@@ -39,8 +39,8 @@ const MUTATE = {
   widened: ['styles.css', 'min-width:calc(12.4em / 1.15 + 44px)', 'min-width:calc(12.4em + 44px)'],
   // The band subtitle back at its old size.
   bandsub: ['styles.css', 'font-size:clamp(17px,1.35vw,25px);line-height:1.4;max-width:660px', 'font-size:clamp(16px,1.1vw,20px);line-height:1.4;max-width:660px'],
-  // The pricing line back in gray.
-  graysub: ['styles.css', '  color: var(--navy); /* "Our pros say', '  color: var(--gray); /* "Our pros say'],
+  // The pricing line back in navy (AFMBP-2831: the hero line's gray now).
+  navysub: ['styles.css', '  color: var(--gray); /* "Our pros say', '  color: var(--navy); /* "Our pros say'],
   // The floating button no longer hides at the pricing section (before AFMBP-2348).
   nohide: ['script.js', "cta.classList.toggle('cta-hide', es[es.length - 1].isIntersecting);", 'void es;'],
   // The floating button hides and never comes back.
@@ -134,7 +134,7 @@ try {
       // The header's trial button stays inside the header bar and the window.
       const navCta = S.trial.find((b) => /nav__cta/.test(b.cls));
       if (navCta && S.nav) ok(navCta.top >= S.nav.top - 0.5 && navCta.bottom <= S.nav.bottom + 0.5 && navCta.right <= S.vw + 0.5, `${where}: the header's trial button spans y ${navCta.top.toFixed(1)}-${navCta.bottom.toFixed(1)}, right ${navCta.right.toFixed(1)}; the header bar is ${S.nav.top.toFixed(1)}-${S.nav.bottom.toFixed(1)} in a ${S.vw}px window`);
-      if (page !== '/support/') ok(S.pricing && S.pricing.color === NAVY, `${where}: the pricing line ("Our pros say it pays for itself…") is ${S.pricing ? S.pricing.color : 'missing'}, want #180A53 (${NAVY})`);
+      if (page !== '/support/') ok(S.pricing && S.pricing.color === 'rgb(131, 147, 147)', `${where}: the pricing line ("Our pros say it pays for itself…") is ${S.pricing ? S.pricing.color : 'missing'}, want the hero line's gray #839393 (AFMBP-2831)`);
       if (page === '/') ok(S.bandSub && S.pricing && near(S.bandSub.fs, S.pricing.fs, 0.05), `${where}: the band subtitle is ${S.bandSub ? S.bandSub.fs : '?'}px, the pricing line ${S.pricing ? S.pricing.fs : '?'}px — want the same`);
       // AFMBP-2348: on phones the floating button gets out of the way of the pricing section's own trial
       // button: hidden and untappable while any of it is on screen, back once the page scrolls away.

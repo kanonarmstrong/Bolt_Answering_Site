@@ -397,7 +397,15 @@ ul,ol{list-style:none}
 /* ============================================================
    PRICING
    ============================================================ */
-.pricing{background:var(--offwhite);padding-bottom:clamp(56px,7vw,96px)}
+.pricing{position:relative;z-index:1;background:var(--offwhite);padding-bottom:clamp(56px,7vw,96px)}
+/* AFMBP-2827 (owner, 12-11, Figma 3036:2898: the "Section - Pricing" frame's fill is their video, FILL): on every page
+   the pricing section's background is their video (Streamable xi8ire), built like the trust section's (AFMBP-2758): it
+   takes no space (absolute, behind the title, the line, the chevron and the button at z -1 in the section's own
+   layer), covers the section like the hero's video (16:9, centered both ways) and the section crops it. The frame
+   runs 1px past each edge (100% + 2px; one exactly the section's size can leave a white hairline in iPhone Safari).
+   Off-white until it plays, or if it can't load. */
+.pricing__bg{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.pricing__vidframe{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);min-width:calc(100% + 2px);min-height:calc(100% + 2px);width:auto;height:auto;aspect-ratio:16/9;border:0;pointer-events:none}
 .pricing .section__head {
   padding-top: 40px;    /* Space above the pricing title */
   padding-bottom: 20px; /* Space below the subtitle */
@@ -406,7 +414,14 @@ ul,ol{list-style:none}
 /* Reduce gap between title and subtitle */
 .pricing .section__sub {
   margin-top: 0px; /* Reduces default top margin (adjust or use negative value like -8px if needed) */
-  color: var(--navy); /* "Our pros say it pays for itself…" in #180A53 (owner, AFMBP-2327) */
+  color: var(--gray); /* "Our pros say it pays for itself…" in the hero line's gray, #839393 (owner, AFMBP-2831; it was #180A53, AFMBP-2327) */
+}
+/* AFMBP-2828: where the pricing section follows the capes section (electrical, general contractor, plumbing), the
+   tilted capes phone pokes into its top right by design (AFMBP-2377). From 769px, where that phone shows, the owner's
+   longer line ("... Cancel anytime.") reaches under the phone's lowest corner at 800-834px wide: its box, about 4px
+   above its letters. 8px more room above the title keeps every line clear of it (tools/capes-phone-check.mjs). */
+@media (min-width:769px){
+  .tpcapes + .pricing .section__head{padding-top:48px}
 }
 .pricing__title{
   font-weight:500;text-transform:capitalize;color:var(--navy);
@@ -1047,4 +1062,17 @@ ul,ol{list-style:none}
   .about__list li{margin-bottom:6px}
   .about__body .about__demo{margin-top:46px}
   .btn.about__talk{width:auto;height:49px;padding:0 22px;font-size:16px}
+}
+
+/* AFMBP-2835 (owner, 12-11: "On mobile: ensure all subtitle text shares the same left and right margins and is
+   centrally aligned with the titles ... marked by the left edge of the 'b' in the bolt logo and the right edge of the
+   'menu' button in the top menu nav bar"): on phones (630px and narrower) every section's line under its title runs
+   from the nav logo's 'b' (the nav's padding, var(--pad), plus the stem's place in the 36px logo: 23 of its 357
+   rows' height in) to the Menu button's right edge (var(--pad) in from the right), its text centered like the
+   titles. Each margin is that edge less where the line's own box starts: the hero's copy and the section heads are
+   inset var(--pad), the trade pages' feature copy twice var(--pad). The band's line: hiw-phone.css (its copy runs
+   edge to edge there); the How Bolt works line: how-it-works.css. */
+@media (max-width:630px){
+  .hero__lead,.section__sub{margin-left:calc(36px * 23 / 357);margin-right:0;max-width:none;text-align:center}
+  .tpfeat__sub{margin-left:calc(36px * 23 / 357 - var(--pad));margin-right:calc(-1 * var(--pad));max-width:none;text-align:center}
 }

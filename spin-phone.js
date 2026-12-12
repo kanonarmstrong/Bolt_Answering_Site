@@ -16,7 +16,7 @@
    with a perspective transform (matrix3d), as hero-phone.js does. The section's words for screen readers and
    search are the heading and the hidden feature list in index.html; everything drawn here is decoration. */
 import { THREE, clamp, buildPhone, createRenderer, PHONE_LOOK, faceAspectForScreen } from "./three-phone.js?v=3"
-import { SCREEN_W, SCREEN_H, SCREENS, CALLOUTS, T } from "./spin-phone-spec.js?v=1"
+import { SCREEN_W, SCREEN_H, SCREENS, CALLOUTS, T } from "./spin-phone-spec.js?v=2"
 import { ANIM } from "./spin-phone-anim.js?v=1"
 
 const sec = document.querySelector(".howitworks")
@@ -174,14 +174,26 @@ function start() {
 
   /* ---------- layout (computers 1000px and wider: call-outs left and right of the phone; narrower: above and
      below it, two per screen) ---------- */
-  let L = { W: 0, H: 0, Hp: 0, fs: 28, wide: true, zone: 0 }, restH = null
+  let L = { W: 0, H: 0, Hp: 0, fs: 28, wide: true, zone: 0, zone0: 0 }, restH = null
+  // AFMBP-2833: the leaning phone's body as drawn (its rounded corners' tips) reaches past the band of Hp it is
+  // fitted to, 3.98% of Hp above it and PHONE_OVER_B below it (measured at 320 to 630 wide: the same fraction).
+  const PHONE_OVER_B = 0.0322
   function computeLayout() {
     const W = Math.round(stage.clientWidth), wide = innerWidth >= 1000
     if (!W) return false
-    let H, Hp, fs, zone = 0
+    let H, Hp, fs, zone = 0, zone0 = 0
     if (wide) { H = Math.round(clamp(W * 0.6, 560, 820)); Hp = Math.round(H * 0.9); fs = clamp(W * 0.035, 23, 67) }
-    else { fs = clamp(W * 0.056, 17, 24); zone = Math.round(fs * 5); Hp = Math.round(clamp(W * 1.12, 360, 600)); H = Hp + 2 * zone }
-    L = { W, H, Hp, fs, wide, zone }
+    else {
+      fs = clamp(W * 0.056, 17, 24); zone = zone0 = Math.round(fs * 5); Hp = Math.round(clamp(W * 1.12, 360, 600))
+      // AFMBP-2833 (owner, 12-11: on mobile "reduce the margin between the bottom of the spinning phone and the pricing
+      // section by 50%"): on phones (630px and narrower) the bands above and below the phone shrink so the space from
+      // its body's bottom to the section's end (the pricing section's top) is half what it was; the call-outs keep their
+      // places beside the phone (zone0, layoutPass). The space over it, under the line, halves too (AFMBP-2832: the
+      // same cut plus the line's smaller bottom padding, how-it-works.css).
+      if (innerWidth <= 630) zone = Math.round((zone0 + PHONE_OVER_B * Hp) / 2)
+      H = Hp + 2 * zone
+    }
+    L = { W, H, Hp, fs, wide, zone, zone0 }
     stage.style.height = H + "px"
     renderer.setPixelRatio(clamp(window.devicePixelRatio || 1, 1, 2)); renderer.setSize(W, H, false)
     camera.aspect = W / H
@@ -268,7 +280,7 @@ function start() {
     setInk()
   }
   function layoutPass() {
-    const { W, H, fs, wide, zone } = L
+    const { W, H, fs, wide, zone, zone0 } = L
     const P = (x, y) => restH.map(x, y)
     for (const co of COS) {
       const lay = wide ? co.c.wide : co.c.compact
@@ -318,8 +330,8 @@ function start() {
       const lh = size * 0.9
       co.h = n * lh; co.yc = yc; co.side = lay.side
       let base0
-      if (lay.side === "top") { ax = clamp(ax, tw / 2 + 10, W - tw / 2 - 10); base0 = zone * 0.34 + size * 0.35 }
-      else if (lay.side === "bottom") { ax = clamp(P(lay.x, SCREEN_H)[0], tw / 2 + 10, W - tw / 2 - 10); base0 = H - zone * 0.34 + size * 0.35 }
+      if (lay.side === "top") { ax = clamp(ax, tw / 2 + 10, W - tw / 2 - 10); base0 = zone - zone0 * 0.66 + size * 0.35 }
+      else if (lay.side === "bottom") { ax = clamp(P(lay.x, SCREEN_H)[0], tw / 2 + 10, W - tw / 2 - 10); base0 = H - zone + zone0 * 0.66 + size * 0.35 }
       else base0 = yc - ((n - 1) * lh) / 2 + size * 0.35
       // AFMBP-2801: phones: from where the arrow used to start (S0), the words and the arrow's start move toward the
       // point it marks (at rest) until the arrow is ARROW_COMPACT of its old length; the words stay inside the stage.

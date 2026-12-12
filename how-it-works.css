@@ -77,7 +77,7 @@
    section nears the screen; until it shows, or if it can't, the section is near-white, so behind the title, under the
    video, its top is the video's top-row purple (#7361a9, that row's average), as tall as the title's box. */
 @media (max-width: 630px) {
-  .howitworks__bg { background: linear-gradient(#7361a9 0 calc(clamp(32px, 8vw, 48px) + 66.867 * var(--tu) + clamp(8px, 2vw, 16px)), transparent 0); }
+  .howitworks__head { background: #7361a9; }
   .howitworks__title { color: #ffffff; }
   .howitworks__logo { filter: brightness(0) invert(1); }
 }
@@ -146,3 +146,22 @@
 /* No WebGL: no phone; the title stays, in the page's flow. */
 .howitworks--flat .howitworks__title { position: relative; left: auto; bottom: auto; padding: clamp(32px, 8vw, 48px) 0 clamp(8px, 2vw, 16px) calc(var(--navx) - 4 * var(--tu)); text-align: left; }
 .howitworks--flat .howitworks__sub { position: relative; left: auto; top: auto; width: auto; margin: calc(16px - clamp(8px, 2vw, 16px)) 0 0; padding: 0 var(--navx) clamp(8px, 2vw, 16px); }
+
+/* AFMBP-2825 (owner, 12-11: "on mobile web, make the subtitle text #ffffff white"): on phones (630px and narrower, the
+   white title's cut) the line under the title is white too; tablets keep the brand's ink (navy, on the video's yellow
+   squares there), computers the hero line's gray. Without the video (before it loads, or if it can't) the block behind
+   the title and the line (.howitworks__head, under the video) is the video's top-row purple, #7361a9: white reads 5:1.
+   AFMBP-2832 (owner, 12-11: on mobile "reduce the space between the spinning phone and the subtitle by 50%") and
+   AFMBP-2833 ("reduce the margin between the bottom of the spinning phone and the pricing section by 50%"): on phones
+   the space from the line's last text line to the top of the phone's body, and from its bottom to the pricing
+   section, are half what they were. spin-phone.js cuts the bands above and below the phone (the stage is the phone's
+   band, 1.12x the stage's width, 360 to 600, its body as drawn reaching 3.22% of that past it below, plus the old band,
+   5.6% of the stage's width, 85 to 120: the stage's height reserved here before it runs), and the line's bottom
+   padding takes the rest: half of (its old padding, less the 3.63px under its last line's text, plus the 0.76% of
+   the phone's band by which its body reaches further above it (3.98%) than below). AFMBP-2835 (owner, 12-11): on phones
+   the line runs from the nav logo's 'b' (--navx) to the Menu button's right edge (var(--pad) in), centered, like
+   every section's line (styles.css). */
+@media (max-width: 630px) {
+  .howitworks__sub { color: #ffffff; padding-right: var(--pad); text-align: center; padding-bottom: calc((clamp(8px, 2vw, 16px) - 3.63px + 0.0076 * clamp(360px, (100cqw - 32px) * 1.12, 600px)) / 2); }
+  .hiw-stage { height: calc(clamp(360px, (100cqw - 32px) * 1.12, 600px) * 1.0322 + clamp(85px, (100cqw - 32px) * .28, 120px)); }
+}

@@ -60,8 +60,8 @@
   <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter.woff2" crossorigin />
   <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/permanent-marker-400.woff2" crossorigin />
   <link rel="stylesheet" href="/assets/fonts.css?v=1" />
-  <link rel="stylesheet" href="styles.css?v=63" />
-  <link rel="stylesheet" href="demo.css?v=46" />
+  <link rel="stylesheet" href="styles.css?v=64" />
+  <link rel="stylesheet" href="demo.css?v=47" />
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png" />
   <link rel="icon" type="image/png" href="/assets/favicon.png" />
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
@@ -155,9 +155,15 @@
 
   <!-- ===================== PRICING ===================== -->
   <section class="pricing" id="pricing" data-reveal>
+    <!-- AFMBP-2827 (owner, Figma 3036:2898: the section's frame has a video fill, FILL): the section's background is
+         their video (Streamable xi8ire), built like the trust section's: muted so it can autoplay, decorative, loaded
+         as it nears the screen. It takes no space: the section's height doesn't change. -->
+    <div class="pricing__bg" aria-hidden="true">
+      <iframe class="pricing__vidframe" tabindex="-1" title="" allow="autoplay; fullscreen" loading="lazy" src="https://streamable.com/e/xi8ire?autoplay=1&amp;muted=1&amp;nocontrols=1"></iframe>
+    </div>
     <div class="section__head">
       <h2 class="pricing__title rv" data-rd="0">Pricing</h2>
-      <p class="section__sub rv" data-rd="120">Our pros say it pays for itself, but you can still try Bolt for free.</p>
+      <p class="section__sub rv" data-rd="120">Our pros say it pays for itself, but you can still try Bolt for free. Cancel anytime.</p>
     </div>
 <!-- AFMBP-1935 / AFMBP-2664: these baked numbers are the FALLBACK (no-JS /
      pre-fetch), generated from the published price by tools/pricing-sync.mjs.
@@ -243,7 +249,7 @@
 
   <script src="pricing.js?v=11"></script>
   <script src="script.js?v=30"></script>
-  <script src="demo-format.js?v=3"></script>  <script src="demo.js?v=67"></script>
+  <script src="demo-format.js?v=3"></script>  <script src="demo.js?v=68"></script>
   <script src="reveal.js?v=6"></script>
   <script src="capes-zoom.js?v=1"></script>
   <script src="subscribe.js?v=1"></script>
