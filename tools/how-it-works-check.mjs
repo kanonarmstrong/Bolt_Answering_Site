@@ -13,8 +13,10 @@
 //     the section's top-row purple, the white readable on it (4.5:1 or more); AFMBP-2823: on phones the title is 85%
 //     of its AFMBP-2802 size ("How" 29.75px, 85% of the smaller-to-fit size where that applies);
 //   - AFMBP-2825/2826/2835 (owner, 12-11): the line under the title reads the owner's words with "Easy setup and let
-//     Bolt cook." (four lines on computers, Figma's top and width); on phones it is white, from the nav logo's 'b' to
-//     the Menu button's right edge, centered, and with no video the ground under its ink reads 4.5:1 or more;
+//     Bolt cook." (four lines on computers, Figma's top and width); on phones it runs from the nav logo's 'b' to
+//     the Menu button's right edge, centered; AFMBP-2842 (owner, 12-13: "make this gray"): the line is the hero line's
+//     gray at every width, and on phones with no video the ground under its ink is the section's near-white (the purple
+//     block behind the title stops at the title's box), where the gray reads 3:1 or more, like the hero line's own;
 //   - AFMBP-2832/2833 (owner, 12-11): on phones the space from the line's last text line to the top of the phone as
 //     drawn (its rounded corner's tip, at rest), and from the phone's bottom to the pricing section, are half what
 //     they were (within 1.5px; tablets keep theirs); AFMBP-2834: the Customers call-outs read "Customer records" and
@@ -22,8 +24,7 @@
 //   - computers: the title at Figma's bottom-left place (AFMBP-2824, the owner's 12-10 update of 3061:1452: 125 in,
 //     the logo's bottom 244.53 above the section's, in Figma px of the page's width; "How" and "works" 40), over the
 //     stage, its ink clear of the phone and of every call-out on every screen; phones: above the stage;
-//   - AFMBP-2824: the line under the title (3128:1381), the owner's words, Inter 400; computers in the hero line's
-//     gray, narrower in the brand's ink (navy) (the owner's rule: the gray where it reads, else the ink); computers
+//   - AFMBP-2824: the line under the title (3128:1381), the owner's words, Inter 400 (its color: AFMBP-2842 above); computers
 //     at Figma's place and size (27/32, 506 wide, three lines, its ink as in Figma's, clear of the phone
 //     and of every call-out on every screen); narrower in the flow under the title at the hero line's size, on the
 //     nav logo's 'b', 16px under the logo, the stage right after it;
@@ -85,8 +86,9 @@ const SUB_TEXT = 'This ain\u2019t another app that promises a \u201cbetter way\u
 // The owner's rule (12-10): the hero line's gray (#839393) over a light backdrop, the brand's ink (navy) where the
 // gray doesn't read. Measured on the playing video: computers 2.4-2.9:1 (the hero line on its own 3.1:1), narrower
 // 1.0-1.5:1.
-// AFMBP-2825 (owner, 12-11): on phones (630px and narrower) white, like the title; tablets keep the ink.
-const SUB_COLOR_W = 'rgb(131, 147, 147)', SUB_COLOR_N = 'rgb(24, 10, 83)', SUB_COLOR_P = 'rgb(255, 255, 255)';
+// AFMBP-2825 (owner, 12-11): on phones white, tablets the ink. AFMBP-2842 (owner, 12-13: "make this gray"): the hero
+// line's gray at every width.
+const SUB_COLOR = 'rgb(131, 147, 147)', SUB_GRAY = [131, 147, 147];
 // AFMBP-2833: the leaning phone's body as drawn reaches this fraction of its band (Hp) past it below (spin-phone.js).
 const PHONE_OVER_B = 0.0322;
 const VIDEO = 'https://streamable.com/e/mbeafi?autoplay=1&muted=1&nocontrols=1';
@@ -132,8 +134,8 @@ const MUTATE = {
   subcopy: ['index.html', 'This ain&rsquo;t another app', 'This isn&rsquo;t another app'],
   // AFMBP-2824: narrower: smaller than the hero line.
   subsize: ['how-it-works.css', 'font-weight: 400; font-size: clamp(18px, 1.55vw, 27px); line-height: 1.48;', 'font-weight: 400; font-size: 16px; line-height: 1.48;'],
-  // AFMBP-2824: narrower: the hero line's gray, too faint on the video there.
-  subgray: ['how-it-works.css', 'line-height: 1.48; color: var(--navy);', 'line-height: 1.48; color: var(--gray);'],
+  // AFMBP-2842: narrower: the brand's ink again (not the hero line's gray).
+  subnavy: ['how-it-works.css', 'line-height: 1.48; color: var(--gray);', 'line-height: 1.48; color: var(--navy);'],
   // AFMBP-2824: computers: the brand's ink, not the hero line's gray.
   subinkwide: ['how-it-works.css', 'line-height: calc(32 * var(--tu)); color: var(--gray);', 'line-height: calc(32 * var(--tu)); color: var(--navy);'],
   // AFMBP-2824: narrower: tight under the logo (no 16px).
@@ -147,17 +149,27 @@ const MUTATE = {
   // AFMBP-2816: phones: the logo left navy (only the words white).
   logonavy: ['how-it-works.css', '  .howitworks__logo { filter: brightness(0) invert(1); }\n', ''],
   // AFMBP-2816: no purple behind the title under the video: with no video the white title is on near-white.
-  nofallback: ['how-it-works.css', '  .howitworks__head { background: #7361a9; }\n', ''],
+  nofallback: ['how-it-works.css', '  .howitworks__head { background: linear-gradient(#7361a9, #7361a9) 0 0 / 100% calc(clamp(32px, 8vw, 48px) + 66.867 * var(--tu) + clamp(8px, 2vw, 16px)) no-repeat; }\n', ''],
   // AFMBP-2816: a pale purple behind the title under the video: with no video the white title barely reads.
-  palefallback: ['how-it-works.css', '.howitworks__head { background: #7361a9; }', '.howitworks__head { background: #c9c0ea; }'],
+  palefallback: ['how-it-works.css', '.howitworks__head { background: linear-gradient(#7361a9, #7361a9)', '.howitworks__head { background: linear-gradient(#c9c0ea, #c9c0ea)'],
+  // AFMBP-2842: the purple block behind the line too again (AFMBP-2825's): with no video the gray line sits on purple.
+  headline: ['how-it-works.css', '.howitworks__head { background: linear-gradient(#7361a9, #7361a9) 0 0 / 100% calc(', '.howitworks__head { background: linear-gradient(#7361a9, #7361a9) 0 0 / 100% 100% no-repeat, linear-gradient(#7361a9, #7361a9) 0 0 / 100% calc('],
   // AFMBP-2816: the title white on tablets too (on the video's yellow squares there).
   whitetablet: ['how-it-works.css', '@media (max-width: 630px) {\n  .howitworks__head', '@media (max-width: 999.98px) {\n  .howitworks__head'],
   // AFMBP-2816: the title white on computers too.
   whitewide: ['how-it-works.css', '@media (max-width: 630px) {\n  .howitworks__head', '@media all {\n  .howitworks__head'],
   // AFMBP-2826: the line without the owner's last sentence.
   subold: ['index.html', 'hours of filling out forms. Easy setup and let Bolt cook.</p>', 'hours of filling out forms.</p>'],
-  // AFMBP-2825: phones: the line left navy (not white).
-  subnavyphone: ['how-it-works.css', '  .howitworks__sub { color: #ffffff; padding-right', '  .howitworks__sub { padding-right'],
+  // AFMBP-2842: narrower: no protector under the gray line (it vanishes on the video's squares).
+  noprot: ['how-it-works.css', '  .howitworks__sub::before {\n    content: "";', '  .howitworks__sub::before {\n    content: none;'],
+  // AFMBP-2842: a see-through protector (0.6, the testimonials title's): the gray still too faint on the squares.
+  weakprot: ['how-it-works.css', 'border-radius: 18px; background: rgba(255, 255, 255, 0.95); filter: blur(5px);', 'border-radius: 18px; background: rgba(255, 255, 255, 0.6); filter: blur(5px);'],
+  // AFMBP-2842: the protector reaching up over the white title.
+  protover: ['how-it-works.css', 'top: -4px; bottom: -8px; left: max(0px, var(--navx) - 18px);', 'top: -40px; bottom: -8px; left: max(0px, var(--navx) - 18px);'],
+  // AFMBP-2842: the line left above the stage (z 2): its protector's edge would wash over the phone and the call-outs.
+  subz2: ['how-it-works.css', '  .howitworks__sub { z-index: 1; }\n', ''],
+  // AFMBP-2842: phones: the line white again (AFMBP-2825's), not the hero line's gray.
+  subwhitephone: ['how-it-works.css', '  .howitworks__sub { padding-right', '  .howitworks__sub { color: #ffffff; padding-right'],
   // AFMBP-2835: phones: the line left-aligned and to the 'b''s mirror on the right (not centered to the Menu button).
   subleft: ['how-it-works.css', 'padding-right: var(--pad); text-align: center; padding-bottom', 'padding-bottom'],
   // AFMBP-2832/2833: phones: the bands over and under the phone kept (the spaces not halved).
@@ -385,6 +397,8 @@ try {
       navLogo: R(document.querySelector('header.nav .logo img')), menu: R(document.querySelector('header.nav .nav__toggle')),
       sub: R(sub), subNext: !!sub && !!h2 && h2.nextElementSibling === sub, subText: sub && sub.textContent, subRv: sub && sub.classList.contains('rv'), subOpacity: sub && cs(sub).opacity,
       subFont: sub && { fam: cs(sub).fontFamily, w: cs(sub).fontWeight, fs: parseFloat(cs(sub).fontSize), lh: parseFloat(cs(sub).lineHeight), color: cs(sub).color, pos: cs(sub).position, pl: parseFloat(cs(sub).paddingLeft), pr: parseFloat(cs(sub).paddingRight), pb: parseFloat(cs(sub).paddingBottom), ta: cs(sub).textAlign },
+      subZ: sub && cs(sub).zIndex,
+      subProt: sub && (() => { const p = getComputedStyle(sub, '::before'); return { content: p.content, pos: p.position, z: p.zIndex, bg: p.backgroundColor, filter: p.filter, top: p.top, bottom: p.bottom, left: p.left, right: p.right }; })(),
       subLastB: sub ? (() => { const g = document.createRange(); g.selectNodeContents(sub); const rs = [...g.getClientRects()].filter((q) => q.width > 0); return rs.length ? Math.max(...rs.map((q) => q.bottom)) + scrollY : null; })() : null,
       subTextX: sub ? (() => { const g = document.createRange(); g.selectNodeContents(sub); const rs = [...g.getClientRects()].filter((q) => q.width > 0); return rs.map((q) => [q.left + scrollX, q.right + scrollX]); })() : [],
       subLines: sub ? (() => { const g = document.createRange(); g.selectNodeContents(sub); return new Set([...g.getClientRects()].filter((q) => q.width > 0).map((q) => Math.round(q.top))).size; })() : 0,
@@ -544,10 +558,11 @@ try {
     if (!M.sub || !M.subFont) ok(false, `${key}: the line under the title (.howitworks__sub) is there`);
     else {
       ok(M.subNext && M.subText === SUB_TEXT, `${key}: the line follows the title and reads the owner's words ("${M.subText}")`);
-      const subColor = wide ? SUB_COLOR_W : W <= 630 ? SUB_COLOR_P : SUB_COLOR_N;
-      ok(/^"?Inter/.test(M.subFont.fam) && M.subFont.w === '400' && M.subFont.color === subColor, `${key}: the line is Inter 400 in ${wide ? "the hero line's gray" : W <= 630 ? 'white, like the title (AFMBP-2825)' : "the brand's ink, navy"} (${M.subFont.fam.split(',')[0]} ${M.subFont.w} ${M.subFont.color}; want ${subColor})`);
+      const subColor = SUB_COLOR;
+      ok(/^"?Inter/.test(M.subFont.fam) && M.subFont.w === '400' && M.subFont.color === subColor, `${key}: the line is Inter 400 in the hero line's gray at every width (AFMBP-2842) (${M.subFont.fam.split(',')[0]} ${M.subFont.w} ${M.subFont.color}; want ${subColor})`);
       ok(M.subRv && M.subOpacity === '1', `${key}: the line fades in after the title (rv ${M.subRv}, opacity ${M.subOpacity})`);
       if (wide) {
+        ok(M.subProt && M.subProt.content === 'none' && M.subZ === '2', `${key}: computers: the line on the video itself, no protector (::before ${M.subProt && M.subProt.content}, z ${M.subZ}; want none, z 2)`);
         ok(M.subFont.pos === 'absolute' && near(M.sub.x - M.sec.x, ox + SUB.x * u, 0.6) && near(M.sec.b - M.sub.y, SUB.top * u, 0.6) && near(M.sub.w, SUB.w * tu, 0.6) && near(M.subFont.fs, SUB.fs * tu, 0.05) && near(M.subFont.lh, SUB.lh * tu, 0.05) && M.subLines === SUB.lines,
           `${key}: the line at Figma's place: its box ${f1(M.sub.x - M.sec.x)} in, its top ${f1(M.sec.b - M.sub.y)} above the section's bottom, ${f1(M.sub.w)} wide, ${f1(M.subFont.fs)}/${f1(M.subFont.lh)}px, ${M.subLines} lines (want ${f1(ox + SUB.x * u)}, ${f1(SUB.top * u)}, ${f1(SUB.w * tu)}, ${f1(SUB.fs * tu)}/${f1(SUB.lh * tu)}, ${SUB.lines})`);
         const si = await inkOf({ x: 0, y: Math.floor(M.sub.y), width: M.vw, height: Math.ceil(M.sub.h + 4) }, { sub: '.howitworks__sub' });
@@ -568,13 +583,38 @@ try {
         ok(M.subFont.pos === 'relative' && near(M.sub.x + M.subFont.pl, navx, 0.5) && near(M.sub.r - M.subFont.pr, rEdge, 0.5) && M.subFont.ta === (phone ? 'center' : 'start') && offC <= 1 && near(M.sub.y - M.logo.b, 16, 0.5) && near(M.stage.y, M.sub.b, 0.5),
           `${key}: the line under the title from the nav logo's 'b': its text box ${f1(M.sub.x + M.subFont.pl)}-${f1(M.sub.r - M.subFont.pr)} (want ${f1(navx)}-${f1(rEdge)}${phone ? ", the Menu button's right edge" : ''}), ${M.subFont.ta} (want ${phone ? 'center' : 'start'}${phone ? `, its lines centered: off by ${f1(offC)}` : ''}), ${f1(M.sub.y - M.logo.b)}px under the logo (want 16), the stage right after it (${f1(M.stage.y - M.sub.b)})`);
         if (phone) {
-          // AFMBP-2825: with no video (none loads here) the ground under the white line's ink is the block's purple.
+          // AFMBP-2842: with no video (none loads here) the ground under the gray line's ink is the section's near-white
+          // (the purple block behind the title stops at the title's box): the gray reads like the hero line's own.
           const li = await inkOf({ x: 0, y: Math.floor(M.sub.y), width: M.vw, height: Math.ceil(M.sub.h + 2) }, { sub: '.howitworks__sub' });
           if (li.sub) {
             let lo = Infinity, at = null; const q = li.sub;
-            for (let y = q[1]; y < q[3]; y++) for (let x = q[0]; x < q[2]; x++) { const c = li.base.at(x - li.clip.x, y - li.clip.y), v = contrast([255, 255, 255], c); if (v < lo) { lo = v; at = c; } }
-            ok(lo >= 4.5, `${key}: with no video the white line still reads: the ground under its ink ${hex(at)}, ${lo.toFixed(2)}:1 (want 4.5:1 or more)`);
+            for (let y = q[1]; y < q[3]; y++) for (let x = q[0]; x < q[2]; x++) { const c = li.base.at(x - li.clip.x, y - li.clip.y), v = contrast(SUB_GRAY, c); if (v < lo) { lo = v; at = c; } }
+            ok(lo >= 3, `${key}: with no video the gray line reads: the ground under its ink ${hex(at)}, ${lo.toFixed(2)}:1 (want 3:1 or more, the hero line's own is 3.1)`);
           } else ok(false, `${key}: the line under the title drawn`);
+        }
+        // AFMBP-2842: narrower than computers the gray line has a soft white protector (white 0.95, blurred 5px) over the
+        // video and under its text, covering the text with room, inside the section, short of the title above it; the
+        // line sits in the stage's layer (z 1) so the phone and its call-outs draw over the protector's soft edge.
+        const P = M.subProt;
+        ok(P && P.content === '""' && P.pos === 'absolute' && P.z === '-1' && P.bg === 'rgba(255, 255, 255, 0.95)' && P.filter === 'blur(5px)' && M.subZ === '1',
+          `${key}: the line's protector: ${P ? `${P.content} ${P.pos} z ${P.z} ${P.bg} ${P.filter}` : 'none'}, the line at z ${M.subZ} (want "" absolute z -1 rgba(255, 255, 255, 0.95) blur(5px), the line at z 1)`);
+        if (P && P.content === '""' && M.subTextX.length) {
+          const pl = M.sub.x + parseFloat(P.left), pr = M.sub.r - parseFloat(P.right), pt = M.sub.y + parseFloat(P.top), pb = M.sub.b - parseFloat(P.bottom);
+          const tl = Math.min(...M.subTextX.map((a) => a[0])), tr = Math.max(...M.subTextX.map((a) => a[1]));
+          ok((tl - pl >= 10 || pl <= M.sec.x + 0.5) && (pr - tr >= 10 || pr >= M.sec.x + M.vw - 0.5) && pl >= M.sec.x - 0.5 && pr <= M.sec.x + M.vw + 0.5 && M.sub.y - pt >= 0 && M.sub.y - pt <= 12 && pb - M.subLastB >= 8,
+            `${key}: the protector ${f1(pl)}-${f1(pr)} x ${f1(pt)}-${f1(pb)} covers the line's text ${f1(tl)}-${f1(tr)} x ${f1(M.sub.y)}-${f1(M.subLastB)} with room (10px+ each side or the section's edge, 0-12px over its box, 8px+ under its last line), inside the section (0-${M.vw})`);
+          // Over a ground the gray can't read on (the gray itself, the video's worst squares), the protector still makes it read.
+          await ev(`(() => { const s = document.createElement('style'); s.id = 'k2842'; s.textContent = '.howitworks__bg { background: #839393 !important; } .howitworks__vidframe { visibility: hidden !important; }'; document.head.append(s); })()`);
+          const clip = { x: 0, y: Math.floor(M.sub.y - 2), width: M.vw, height: Math.ceil(M.sub.h + 4) };
+          await frames(); await sleep(60);
+          const A = await shot(clip);
+          await ev(`(() => { document.getElementById('k2842').textContent += ' .howitworks__sub { color: transparent !important; }'; })()`);
+          await frames(); await sleep(60);
+          const B = await shot(clip);
+          await ev(`document.getElementById('k2842').remove()`); await frames();
+          let lo = Infinity, at = null, n = 0;
+          for (let y = 0; y < A.h; y++) for (let x = 0; x < A.w; x++) { const a = A.at(x, y), b = B.at(x, y); if (Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]) > 60) { n++; const v = contrast(SUB_GRAY, b); if (v < lo) { lo = v; at = b; } } }
+          ok(n > 200 && lo >= 2.85, `${key}: on the gray itself (the video's worst squares) the protector keeps the line readable: ${lo.toFixed(2)}:1 under its ink at ${hex(at)} (${n} ink px; want 2.85:1 or more)`);
         }
       }
     }
