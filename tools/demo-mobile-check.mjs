@@ -32,6 +32,12 @@
 //   - AFMBP-2799 (owner, 12-10): a call the caller spoke in that then ended before the assistant hung up
 //     (the recap's assistantHungUp false) gets the dropped-call card too, counted as demo_call_failed with
 //     reason dropped; a finished demo (true) or one the server can't tell about (absent) is the success recap;
+//   - AFMBP-2849 (owner, 12-14): "You call her" (the visitor calls in with a code) ends the same way: a call in
+//     the caller hung up during the greeting, or that dropped before the assistant finished, ends on the
+//     dropped-call card, counted as demo_call_failed with the reason and mode inbound, never as shown; a
+//     0-second one on the call-in failure card; a late transcript keeps the how-to-call card up to 15s; a
+//     finished demo is the success recap; "Call again" there gets a new code and shows how to call again
+//     (no call placed to a number);
 //   - "You call us": the card shows THIS session's code, the same after the page is hidden
 //     and shown again, with no second code fetched.
 // AFMBP-2596 (the owner's 11-12 update; nodes 2657:1639 empty, 2891:986 filled, 2894:1135 /
@@ -59,7 +65,8 @@
 //      NC=no_zoom_floor | NC=no_x | NC=code_x_off | NC=x_dead | NC=regular_btns | NC=flat_cta |
 //      NC=old_success_pitch | NC=old_figure | NC=no_never | NC=big_help | NC=no_tel |
 //      NC=answered_any | NC=silent_ok | NC=no_wait | NC=silent_spam | NC=drop_copy | NC=drop_tall |
-//      NC=drop_btn | NC=dropped_ok | NC=dropped_any — negative controls on the SERVED copy only; each must FAIL.
+//      NC=drop_btn | NC=dropped_ok | NC=dropped_any | NC=in_guard | NC=in_redial | NC=in_nomode — negative
+//      controls on the SERVED copy only; each must FAIL.
 // AFMBP-2576 (owner, 2026-11-12): the text in the form's three fields is 20% smaller: 16.8px on
 // a phone (the node's 21px), 17.6px on a computer (22px), placeholders with it; where the phone
 // card is scaled down (under 337px) the size on screen never drops under 16px.
@@ -95,7 +102,13 @@ const MUTATE = {
   // AFMBP-2773: no wait for a late transcript: the success card at once, with an empty transcript.
   no_wait: ['demo.js', (x) => cut(x, "Date.now() - endedAt < 15000", "Date.now() - endedAt < 0")],
   // AFMBP-2791: a call that connected and dropped before the caller spoke gets the spam-blocker card again.
-  silent_spam: ['demo.js', (x) => cut(x, "return never ? onFailed() : renderCallDropped();", "return onFailed();")],
+  silent_spam: ['demo.js', (x) => cut(x, "return never ? onFailed() : renderCallDropped(!!opts.mode);", "return onFailed();")],
+  // AFMBP-2849: the end-of-call rules for "She calls you" only again: a call in that never got going ends on the success card.
+  in_guard: ['demo.js', (x) => cut(x, "            if (!recapShown) {\n              var never", "            if (!opts.mode && !recapShown) {\n              var never")],
+  // AFMBP-2849: "Call again" after a call in places a call to a number (there is none: the visitor called in).
+  in_redial: ['demo.js', (x) => cut(x, "btn.addEventListener('click', function () { if (inboundCall) callInAgain(); else placeCall(); });", "btn.addEventListener('click', function () { placeCall(); });")],
+  // AFMBP-2849: a failed call in counted without its mode (reporting can't tell the two demos apart).
+  in_nomode: ['demo.js', (x) => cut(x, "track('demo_call_failed', modeProps({ stage: 'call_status', reason: never ? 'not_answered'", "track('demo_call_failed', ({ stage: 'call_status', reason: never ? 'not_answered'")],
   // AFMBP-2799: a call that dropped after the caller spoke still ends on the success recap.
   dropped_ok: ['demo.js', (x) => cut(x, "var dropped = !never && !silent && d.assistantHungUp === false && turns.some(function (t) { return !t.assistant; });", "var dropped = false;")],
   // AFMBP-2799: any call the assistant didn't hang up treated as dropped, even when the server can't tell (null / absent).
@@ -660,6 +673,57 @@ try {
   ok((await text('.demo-success-sub')) === PER_DAY_TEXT.success(DAY) && (await text('.demo-success-cta')) === 'Start free 30-day trial', 'inbound: one shared success (same card, same copy)');
   await sleep(3500);
   ok(evs('demo_transcript_shown', (d) => d.call_id === 'in-1' && d.mode === 'inbound').length === 1, 'events: inbound success counted once, mode inbound');
+
+  // ================= AFMBP-2849: "You call her" ends like "She calls you" =================
+  console.log('[phone] AFMBP-2849: a call in that never got going ends on the dropped-call card; Call again = a new code');
+  const inFor = async (recap) => {
+    reset();
+    await load('/hvac.html?talk=1');
+    if (!(await waitScreen('choice'))) return false;
+    await sleep(300);
+    await tap('.demo-choice__call');
+    if (!(await waitScreen('inbound-call'))) return false;
+    api.inState = 'connected'; api.inCallId = 'in-1'; api.recap = recap;
+    return true;
+  };
+  for (const [name, recap, reason] of [
+    ['the caller hung up during the greeting (only the assistant spoke)', { status: 'completed', durationSec: 4, transcript: ASSISTANT_ONLY, transcriptReady: true }, 'caller_silent'],
+    ['nobody spoke (the transcript is in, empty)', { status: 'completed', durationSec: 2, transcript: [], transcriptReady: true }, 'caller_silent'],
+    ['the caller spoke, then the call dropped before the assistant finished', { status: 'completed', durationSec: 30, transcript: TRANSCRIPT, transcriptReady: true, assistantHungUp: false }, 'dropped'],
+  ]) {
+    ok(await inFor(recap), `call in, ${name}: the how-to-call card first`);
+    ok(await waitScreen('drop', 8000), `call in, ${name}: the dropped-call card (have ${await screen()})`);
+    await sleep(3500);   // more answers would arrive: nothing changes, nothing more is counted
+    const words = await text('.demo-failcard__body2');
+    ok((await screen()) === 'drop' && (await text('.demo-failcard__title2')) === 'OOPs!' && words === 'Looks like the call dropped. Call again to complete the demo!' && (await text('.demo-failcard__btn')) === 'Call again',
+      `call in, ${name}: it stays on the dropped-call card, the node's words and "Call again" (${await screen()}: ${words})`);
+    ok(evs('demo_call_failed', (d) => d.call_id === 'in-1' && d.reason === reason && d.stage === 'call_status' && d.mode === 'inbound').length === 1 && evs('demo_call_failed').length === 1 && evs('demo_transcript_shown').length === 0,
+      `call in, ${name}: demo_call_failed once with reason ${reason} and mode inbound, never shown (${JSON.stringify(api.events.filter((e) => /^demo_(call_failed|transcript_shown)$/.test(e.type)).map((e) => [e.type, e.data.reason, e.data.mode]))})`);
+  }
+  // "Call again" after a call in: a new code (the line's next session) and how to call again; no call placed to a number.
+  api.inState = 'waiting'; api.inCallId = null; api.recap = { status: 'in_call', transcript: null };
+  await tap('.demo-failcard__btn', 600);
+  ok(await waitScreen('inbound-call', 6000), `call in, Call again: the how-to-call card again (have ${await screen()})`);
+  await sleep(500);
+  ok(api.sessions === 2 && (await text('.demo-backdrop.open .demo-ihow__code')) === '4322' && (await attr('.demo-ihow__tel', 'href')) === 'tel:+18554973151,,4322' && sent('/api/demo/call').length === 0,
+    `call in, Call again: a new code, 4322, in the tap-to-dial link too, and no call placed to a number (${api.sessions} codes, ${await text('.demo-backdrop.open .demo-ihow__code')}, ${sent('/api/demo/call').length} calls)`);
+  // A 0-second call in: the call-in failure card ("OOPs! Something's wrong on our end."), as a failed one.
+  ok(await inFor({ status: 'completed', durationSec: 0, transcript: null }), 'call in, 0 seconds: the how-to-call card first');
+  ok(await waitScreen('inbound-fail', 8000), `call in, 0 seconds: the call-in failure card (have ${await screen()})`);
+  await sleep(3500);
+  ok(evs('demo_call_failed', (d) => d.call_id === 'in-1' && d.reason === 'not_answered' && d.mode === 'inbound').length === 1 && evs('demo_transcript_shown').length === 0,
+    `call in, 0 seconds: demo_call_failed once (not_answered, mode inbound), never shown (${JSON.stringify(api.events.filter((e) => /^demo_(call_failed|transcript_shown)$/.test(e.type)).map((e) => [e.type, e.data.reason, e.data.mode]))})`);
+  // A call in the assistant finished (it hung up): the success recap, never counted as failed.
+  ok(await inFor({ status: 'completed', durationSec: 60, transcript: TRANSCRIPT, transcriptReady: true, assistantHungUp: true }), 'call in, finished: the how-to-call card first');
+  ok(await waitScreen('recap', 8000), `call in, finished: the success recap (have ${await screen()})`);
+  await sleep(3500);
+  ok(evs('demo_call_failed').length === 0 && evs('demo_transcript_shown', (d) => d.call_id === 'in-1' && d.mode === 'inbound').length === 1, `call in, finished: never counted as failed, shown once (${JSON.stringify(api.events.filter((e) => /^demo_(call_failed|transcript_shown)$/.test(e.type)).map((e) => [e.type, e.data.reason]))})`);
+  // A call in whose transcript is late: the how-to-call card stays up to 15s after the end, then the success card waits for it.
+  ok(await inFor({ status: 'completed', durationSec: 40, transcript: null, transcriptReady: false }), 'call in, late transcript: the how-to-call card first');
+  const inLateT0 = Date.now();
+  await sleep(9000);
+  ok((await screen()) === 'inbound-call', `call in, late transcript: 9s after the call ended the how-to-call card is still up (have ${await screen()})`);
+  ok(await waitScreen('recap', 12000) && (Date.now() - inLateT0) >= 13000, `call in, late transcript: the success card after about 15s (${((Date.now() - inLateT0) / 1000).toFixed(1)}s)`);
 
   // ================= the close button on a phone card (AFMBP-2597) =================
   console.log('[phone] the close button on the form: a tap closes the demo, as the shade does');
