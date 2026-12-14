@@ -63,11 +63,12 @@
    it follows the title in the page's flow at the hero line's size (.hero__lead: clamp(18px, 1.55vw, 27px), line
    height 1.48), starting on the nav logo's 'b' like the title, 16px under the logo (Figma's 24.3 under it at 27px
    type, at 18px). Its color, by the owner's rule: narrower, the brand's ink (navy), since behind it the video is its
-   yellow and pale purple squares, where the hero line's gray measured 1.0-1.5:1 (navy 3-5:1); computers below. */
+   yellow and pale purple squares, where the hero line's gray measured 1.0-1.5:1 (navy 3-5:1); computers below.
+   AFMBP-2842 (owner, 12-13: "make this gray"): the hero line's gray at every width now, phones and tablets too. */
 .howitworks__sub {
   position: relative; z-index: 2; margin: calc(16px - clamp(8px, 2vw, 16px)) 0 0;
   padding: 0 var(--navx) clamp(8px, 2vw, 16px);
-  font-weight: 400; font-size: clamp(18px, 1.55vw, 27px); line-height: 1.48; color: var(--navy);
+  font-weight: 400; font-size: clamp(18px, 1.55vw, 27px); line-height: 1.48; color: var(--gray);
 }
 /* AFMBP-2816 (owner, 12-10: "Make 'how Bolt works' section title #ffffff white on mobile"): on phones (630px and
    narrower, the site's phone layout) the whole title is white: "How", "works" and the logo (its image drawn white:
@@ -75,9 +76,11 @@
    top row, mostly its purple squares. Tablets keep the navy: wider, the title moves onto the video's yellow squares
    (white on them measured 1.5-2.4:1), and computers have it on the video's white bottom. The video loads as the
    section nears the screen; until it shows, or if it can't, the section is near-white, so behind the title, under the
-   video, its top is the video's top-row purple (#7361a9, that row's average), as tall as the title's box. */
+   video, its top is the video's top-row purple (#7361a9, that row's average), as tall as the title's box (AFMBP-2842:
+   the title's box only again; the gray line under it keeps the section's near-white, where it reads like the hero's).
+   The block's own background paints under the video, so the playing video covers it. */
 @media (max-width: 630px) {
-  .howitworks__head { background: #7361a9; }
+  .howitworks__head { background: linear-gradient(#7361a9, #7361a9) 0 0 / 100% calc(clamp(32px, 8vw, 48px) + 66.867 * var(--tu) + clamp(8px, 2vw, 16px)) no-repeat; }
   .howitworks__title { color: #ffffff; }
   .howitworks__logo { filter: brightness(0) invert(1); }
 }
@@ -147,10 +150,29 @@
 .howitworks--flat .howitworks__title { position: relative; left: auto; bottom: auto; padding: clamp(32px, 8vw, 48px) 0 clamp(8px, 2vw, 16px) calc(var(--navx) - 4 * var(--tu)); text-align: left; }
 .howitworks--flat .howitworks__sub { position: relative; left: auto; top: auto; width: auto; margin: calc(16px - clamp(8px, 2vw, 16px)) 0 0; padding: 0 var(--navx) clamp(8px, 2vw, 16px); }
 
-/* AFMBP-2825 (owner, 12-11: "on mobile web, make the subtitle text #ffffff white"): on phones (630px and narrower, the
-   white title's cut) the line under the title is white too; tablets keep the brand's ink (navy, on the video's yellow
-   squares there), computers the hero line's gray. Without the video (before it loads, or if it can't) the block behind
-   the title and the line (.howitworks__head, under the video) is the video's top-row purple, #7361a9: white reads 5:1.
+/* AFMBP-2842: narrower than computers the gray line sits in the flow over the video's top squares, where on its own it
+   read 1.0-1.2:1 (the owner's video, 8 moments at 390): it would vanish. So, like the pricing title and line
+   (AFMBP-2843), it gets a soft white protector (the owner can say "no protector on the line"): white 0.95, rounded,
+   blurred 5px, covering the line's text with room (from 4px over its box, whose leading clears the text's top by about
+   7px, to 8px under it, 18px past each side, never past the section's edges), clear of the white title above it: its
+   blur ends before the title's ink (12px under the logo's bottom). The line drops to
+   the stage's layer (z 1, before the stage), so the phone and its call-outs draw over the protector's soft bottom
+   edge; the call-outs never reach the line's text (tools/how-it-works-check.mjs). There the gray reads 3:1, like the
+   hero line on its own. Computers keep the line on the video itself (gray 2.4-2.9:1 there, as before). */
+@media (max-width: 999.98px) {
+  .howitworks__sub { z-index: 1; }
+  .howitworks__sub::before {
+    content: ""; position: absolute; z-index: -1; pointer-events: none;
+    top: -4px; bottom: -8px; left: max(0px, var(--navx) - 18px); right: max(0px, var(--navx) - 18px);
+    border-radius: 18px; background: rgba(255, 255, 255, 0.95); filter: blur(5px);
+  }
+}
+@media (max-width: 630px) {
+  .howitworks__sub::before { right: max(0px, var(--pad) - 18px); }
+}
+/* AFMBP-2825 (owner, 12-11: "on mobile web, make the subtitle text #ffffff white") made the line white on phones, with
+   the purple no-video block behind the title and the line. AFMBP-2842 (owner, 12-13: "make this gray"): the line is
+   the hero line's gray at every width (above), and the purple block is the title's box only again.
    AFMBP-2832 (owner, 12-11: on mobile "reduce the space between the spinning phone and the subtitle by 50%") and
    AFMBP-2833 ("reduce the margin between the bottom of the spinning phone and the pricing section by 50%"): on phones
    the space from the line's last text line to the top of the phone's body, and from its bottom to the pricing
@@ -162,6 +184,6 @@
    the line runs from the nav logo's 'b' (--navx) to the Menu button's right edge (var(--pad) in), centered, like
    every section's line (styles.css). */
 @media (max-width: 630px) {
-  .howitworks__sub { color: #ffffff; padding-right: var(--pad); text-align: center; padding-bottom: calc((clamp(8px, 2vw, 16px) - 3.63px + 0.0076 * clamp(360px, (100cqw - 32px) * 1.12, 600px)) / 2); }
+  .howitworks__sub { padding-right: var(--pad); text-align: center; padding-bottom: calc((clamp(8px, 2vw, 16px) - 3.63px + 0.0076 * clamp(360px, (100cqw - 32px) * 1.12, 600px)) / 2); }
   .hiw-stage { height: calc(clamp(360px, (100cqw - 32px) * 1.12, 600px) * 1.0322 + clamp(85px, (100cqw - 32px) * .28, 120px)); }
 }

@@ -14,7 +14,7 @@
 //     window's edge, so the section crops it at that edge and nowhere else.
 // A failure names the elements that reach past the window's right edge.
 // Run: node tools/page-width-check.mjs [siteRoot]      PAGES=hvac,index runs only those pages.
-//      NC=visible | NC=hidden | NC=moved | NC=home | NC=phone — negative controls on the SERVED copy;
+//      NC=visible | NC=hidden | NC=moved | NC=home | NC=phone | NC=slot — negative controls on the SERVED copy;
 //      each must FAIL.
 // Nothing leaves the machine: Chrome resolves no host but 127.0.0.1; every other request is answered locally.
 import { spawn } from 'node:child_process';
@@ -28,11 +28,17 @@ const ROOT = process.argv[2] ?? new URL('..', import.meta.url).pathname;
 const NC = process.env.NC || '';
 const TRADES = ['electrical', 'general-contractor', 'handyman', 'hvac', 'plumbing'];
 const PAGES = (process.env.PAGES || ['index', ...TRADES].join(',')).split(',');
-// [width, height, phone]: a desktop window at 1x, then a 390 phone at 3x with the meta viewport applied.
-const SIZES = [[1440, 900], [1280, 800], [1024, 768], [900, 900], [800, 900], [390, 844], [390, 844, true]];
+// [width, height, phone]: a desktop window at 1x, then phones at 3x with the meta viewport applied: 390, and (AFMBP-2844,
+// owner 12-13: "remove the side scroll") 320, 360, 375, 414 and 430, where the trust heading's word slot once made the
+// page 3px wider than a 360px phone.
+const SIZES = [[1440, 900], [1280, 800], [1024, 768], [900, 900], [800, 900], [390, 844], [390, 844, true],
+  [320, 640, true], [360, 780, true], [375, 812, true], [414, 896, true], [430, 932, true]];
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.json': 'application/json', '.woff2': 'font/woff2', '.mp4': 'video/mp4' };
 // Negative controls: [served file, text, replacement].
 const MUTATE = {
+  // AFMBP-2844: the trust heading's word slot back at its fixed width on phones (main before AFMBP-2804): at 360px
+  // wide the page was 363px, 3px of sideways scroll; only the phone widths under 390 catch it.
+  slot: ['styles.css', '  .th-slot{width:100%;height:108px;margin:-24px 0}', '  .th-slot{width:clamp(350px,34vw,540px);height:108px;margin:-24px 0}'],
   // The capes section back at overflow:visible (main before AFMBP-2346): the phone widens the page.
   visible: ['styles.css', 'overflow:visible;overflow-x:clip;z-index:2', 'overflow:visible;z-index:2'],
   // Cropped on every side instead: the page fits, but the phone loses the ~100px it pokes up and down.

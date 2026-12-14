@@ -431,6 +431,21 @@ ul,ol{list-style:none}
   font-weight:500;text-transform:capitalize;color:var(--navy);
   font-size:clamp(30px,3.1vw,40px);letter-spacing:.5px;
 }
+/* AFMBP-2843 (owner, 12-13: "add a 'text protector' to "Pricing / Our pros say it pays for itself, but you can still
+   try Bolt for free. Cancel anytime."): on every page one soft white protector behind the title and its line, the
+   testimonials title's kind (AFMBP-2789): a rounded white rectangle over the section's video (AFMBP-2827), under the
+   text, its edges blurred so it fades into the video. The head hugs its text (fit-content: the line's one line on
+   computers; where the line wraps, the window less the page's padding, as before), and the protector covers it with
+   room: 22px over the title's box, 18px under the line's, 28px past each side, never past the section's edges. White
+   at 0.95: on the owner's video (8 moments at 390, 1440 and 1920) the gray line reads 2.9:1 at its worst pixel, 3.1:1
+   typically, like the hero line on its own (3.2:1); with no protector it fell to 1.0-1.5:1 where the squares crossed
+   it. Over the section's off-white, before the video plays, it barely shows. */
+.pricing .section__head{position:relative;width:fit-content}
+.pricing .section__head::before{
+  content:"";position:absolute;z-index:-1;pointer-events:none;
+  top:calc(40px - 22px);bottom:calc(20px - 18px);left:max(0px,var(--pad) - 28px);right:max(0px,var(--pad) - 28px);
+  border-radius:26px;background:rgba(255,255,255,.95);filter:blur(8px);
+}
 .pricing__chevron-wrap{
   max-width:1440px;margin:clamp(16px,2.5vw,32px) auto 0;padding:0 var(--pad);
   overflow:visible;
