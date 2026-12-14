@@ -624,7 +624,12 @@ function start() {
     draw(state.t)
     if (running()) raf = requestAnimationFrame(tick)
   }
-  const running = () => state.visible && !document.hidden && !state.rm && !state.hold && !lost && !disposed
+  // AFMBP-2846: on the home page the stage shows after the section's title and line (reveal.js, .rv-body). Its story
+  // waits for that, then starts from its beginning (the first frame's time), so a visitor sees all of it.
+  const t0 = state.t
+  let shown = !stage.classList.contains("rv-body") || stage.classList.contains("rv--in")
+  stage.addEventListener("rv:in", () => { if (shown) return; shown = true; if (!state.hold) state.t = t0; syncLoop() })
+  const running = () => shown && state.visible && !document.hidden && !state.rm && !state.hold && !lost && !disposed
   function syncLoop() {
     if (running()) { if (!raf) { last = 0; raf = requestAnimationFrame(tick) } }
     else { stopLoop(); draw(state.t) }

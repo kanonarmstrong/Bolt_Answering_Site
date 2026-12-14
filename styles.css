@@ -56,6 +56,37 @@ ul,ol{list-style:none}
   will-change:opacity,transform}
 .rv-up.rv-up--in{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){.rv-up,.rv-up.rv-up--in{opacity:1;transform:none;transition:none}}
+/* AFMBP-2846 (owner, 12-14): the home page's sections ([data-seq]) play in order as they scroll in (reveal.js):
+   the background first (.rv-bg: a section's video or picture layer; .rv-paint: its own color, through --rvbg),
+   then the title and subtitle (.rv above), then the content (.rv-body). Cards (.rv-card) rise in one after another,
+   left to right. The pricing arrows (.rv-wipe) wipe in from the left; a mask does it, so their own shapes
+   (clip-path) stay, and once in, the mask is gone again (.rv--done), shadows and all. Moves use `translate`, never
+   `transform`, which stays the element's own. Fails open: no script (noscript in index.html), Reduce Motion and
+   print show everything. */
+@property --rvbg{syntax:'<number>';inherits:false;initial-value:1}
+.rv-bg,.rv-body{opacity:0;transition:opacity .4s ease}
+.rv-bg.rv--in,.rv-body.rv--in{opacity:1}
+.rv-paint{--rvbg:0;transition:--rvbg .4s ease}
+.rv-paint.rv--in{--rvbg:1}
+.rv-card{opacity:0;translate:0 28px;transition:opacity .55s ease,translate .55s cubic-bezier(.22,.61,.36,1)}
+.rv-card.rv--in{opacity:1;translate:none}
+.rv-wipe{
+  -webkit-mask-image:linear-gradient(90deg,#000 45%,transparent 55%);mask-image:linear-gradient(90deg,#000 45%,transparent 55%);
+  -webkit-mask-size:240% 100%;mask-size:240% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+  -webkit-mask-position:100% 0;mask-position:100% 0;
+  transition:-webkit-mask-position .6s cubic-bezier(.4,0,.2,1),mask-position .6s cubic-bezier(.4,0,.2,1);
+}
+.rv-wipe.rv--in{-webkit-mask-position:0 0;mask-position:0 0}
+.rv-wipe.rv--done{-webkit-mask-image:none;mask-image:none}
+@media (prefers-reduced-motion:reduce){
+  .rv-bg,.rv-body,.rv-card,.rv-paint,.rv-wipe{opacity:1;translate:none;--rvbg:1;-webkit-mask-image:none;mask-image:none;transition:none}
+}
+@media print{
+  .rv,.rv-up,.rv-bg,.rv-body,.rv-card{opacity:1 !important;translate:none !important}
+  .rv-up{transform:none !important}
+  .rv-paint{--rvbg:1 !important}
+  .rv-wipe{-webkit-mask-image:none !important;mask-image:none !important}
+}
 
 /* ---------- Buttons ---------- */
 .btn{
@@ -88,6 +119,9 @@ ul,ol{list-style:none}
 .btn--blue:hover{box-shadow:0 6px 18px rgba(43,128,252,.4)}
 .btn--yellow:hover{box-shadow:0 6px 18px rgba(252,189,17,.4)}
 .btn:active{transform:translateY(0)}
+/* AFMBP-2846: on the home page a button in the scroll-in sequence fades in like the words around it (.btn's own
+   transition, later than .rv's, made it pop in instead). */
+[data-seq] .btn.rv{transition:opacity .3s ease,transform .15s ease,box-shadow .15s ease,filter .15s ease}
 
 /* ---------- Logo ---------- */
 .logo{display:inline-flex;align-items:center;line-height:0}
@@ -313,6 +347,8 @@ ul,ol{list-style:none}
    BAND
    ============================================================ */
 .band{background:linear-gradient(to right,var(--navy),#181e23)}
+/* AFMBP-2846: the home page's band fades its own color in first (reveal.js; the same navy-to-#181e23 run). */
+.band.rv-paint{background:linear-gradient(to right,rgb(24 10 83 / var(--rvbg)),rgb(24 30 35 / var(--rvbg)))}
 .band__inner{
   max-width:var(--maxw);margin:0 auto;padding:clamp(40px,4.5vw,64px) var(--pad);
   display:flex;align-items:center;justify-content:space-between;gap:clamp(24px,4vw,60px);
@@ -466,6 +502,9 @@ ul,ol{list-style:none}
   box-shadow:0 2px 8px rgba(0,0,0,.24);
   padding:6px 6px 6px 16px;height:65px;
 }
+/* AFMBP-2846: on the home page the email bar's own box (white, its hairline and shadow) fades in first, then the
+   field and the Subscribe button together (reveal.js). */
+.subscribe__form.rv-paint{background:rgb(255 255 255 / var(--rvbg));border-color:rgb(248 249 250 / var(--rvbg));box-shadow:0 2px 8px rgb(0 0 0 / calc(.24 * var(--rvbg)))}
 .subscribe__icon{display:flex;align-items:center;flex-shrink:0}
 .subscribe__form input{
   flex:1;border:none;outline:none;background:none;min-width:0;
@@ -480,6 +519,8 @@ ul,ol{list-style:none}
   transition:filter .15s;
 }
 .subscribe__btn:hover{filter:brightness(1.04)}
+/* AFMBP-2846: its fade in as well as its hover (its own transition above would cancel .rv-body's). */
+.subscribe__btn.rv-body{transition:opacity .4s ease,filter .15s}
 .subscribe__btn svg{transform:rotate(0)}
 /* Subscribe status line (subscribe.js) — success/error under the form. */
 .subscribe__msg{margin:12px auto 0;text-align:center;font-size:15px;line-height:1.4;max-width:520px}
@@ -495,6 +536,8 @@ ul,ol{list-style:none}
    FOOTER
    ============================================================ */
 .footer{background:var(--footer-bg);padding:24px var(--pad) 30px;text-align:center}
+/* AFMBP-2846: the home page's footer fades its own gray (--footer-bg, #e0e0e0) in first (reveal.js). */
+.footer.rv-paint{background:rgb(224 224 224 / var(--rvbg))}
 .footer__social{display:flex;justify-content:center;gap:14px;margin-bottom:22px}
 .footer__icon{
   width:50px;height:50px;border-radius:25px;background:#fff;

@@ -87,7 +87,8 @@ const read = (rel) => {
 let bad = 0, good = 0;
 const ok = (c, m) => { if (c) good++; else { bad++; console.log(`  FAIL ${m}`); } };
 const menuLinks = (html) => {
-  const menus = [...html.matchAll(/<nav class="footer__menu">([\s\S]*?)<\/nav>/g)];
+  // (AFMBP-2846: the home page's menu also carries its scroll-in class, reveal.js.)
+  const menus = [...html.matchAll(/<nav class="footer__menu(?: rv[\w-]*)*">([\s\S]*?)<\/nav>/g)];
   return menus.length === 1 ? [...menus[0][1].matchAll(/<a ([^>]*)>([^<]*)<\/a>/g)].map((m) => [m[1], m[2]]) : null;
 };
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);

@@ -109,7 +109,7 @@ try {
       await send('Page.navigate', { url: `http://127.0.0.1:${PORT}/${page}?bolt_qa=1&bolt_optout=1` });
       await ev(`new Promise((r) => { const go = () => document.fonts.ready.then(() => setTimeout(r, 300)); document.readyState === 'complete' ? go() : addEventListener('load', go, { once: true }); })`);
       // (the reveal animations settled, the floating button out of the way of the taps)
-      await ev(`(() => { const s = document.createElement('style'); s.textContent = '.rv, .rv-up { opacity: 1 !important; transform: none !important; transition: none !important; } .floating-cta { display: none !important; }'; document.head.append(s); })()`);
+      await ev(`(() => { const s = document.createElement('style'); s.textContent = '.rv, .rv-up { opacity: 1 !important; transform: none !important; transition: none !important; } .rv-bg, .rv-body, .rv-card { opacity: 1 !important; translate: none !important; transition: none !important; } .rv-paint { --rvbg: 1 !important; } .rv-wipe { -webkit-mask-image: none !important; mask-image: none !important; } .floating-cta { display: none !important; }'; document.head.append(s); })()`);
       const M = await ev(`(() => {
         const sec = document.querySelector('section.pricing'); if (!sec) return null;
         const R = (e) => { if (!e) return null; const b = e.getBoundingClientRect(); return { x: b.left + scrollX, y: b.top + scrollY, w: b.width, h: b.height }; };

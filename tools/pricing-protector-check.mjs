@@ -114,7 +114,7 @@ try {
       await send('Page.navigate', { url: `http://127.0.0.1:${PORT}/${page}?bolt_qa=1&bolt_optout=1` });
       await ev(`new Promise((r) => { const go = () => document.fonts.ready.then(() => setTimeout(r, 300)); document.readyState === 'complete' ? go() : addEventListener('load', go, { once: true }); })`);
       // (the reveal animations settled, the floating button out of the way)
-      await ev(`(() => { const s = document.createElement('style'); s.textContent = '.rv, .rv-up { opacity: 1 !important; transform: none !important; transition: none !important; } .floating-cta { display: none !important; }'; document.head.append(s); })()`);
+      await ev(`(() => { const s = document.createElement('style'); s.textContent = '.rv, .rv-up { opacity: 1 !important; transform: none !important; transition: none !important; } .rv-bg, .rv-body, .rv-card { opacity: 1 !important; translate: none !important; transition: none !important; } .rv-paint { --rvbg: 1 !important; } .rv-wipe { -webkit-mask-image: none !important; mask-image: none !important; } .floating-cta { display: none !important; }'; document.head.append(s); })()`);
       await ev(`(() => { const h = document.querySelector('.pricing .section__head'); if (h) scrollTo({ top: Math.max(0, Math.round(h.getBoundingClientRect().top + scrollY - 120)), behavior: 'instant' }); })()`);
       await frames(); await sleep(150);
       const M = await ev(`(() => {
