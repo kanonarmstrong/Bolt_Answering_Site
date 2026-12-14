@@ -1395,8 +1395,11 @@
             // owner 12-09: a call that connects and drops shows 3100:1056, not the spam-blocker
             // card). Until the transcript is in, the Calling card stays up, for at most 15s
             // after the call ended; then the recap shows as before (a real call whose
-            // transcript is late). The demo-line branch (mode inbound) is unchanged.
-            if (!opts.mode && !recapShown) {
+            // transcript is late). AFMBP-2849 (owner, 12-14): the demo-line branch ("You call her", mode
+            // inbound) ends the same way: a caller who hung up during the greeting, or a call that dropped
+            // before the assistant finished, gets the dropped-call card (its "Call again" gets a new code
+            // for another call in), a 0-second call the call-in failure card, both counted with mode inbound.
+            if (!recapShown) {
               var never = d.durationSec === 0;
               var silent = (turns.length > 0 || d.transcriptReady === true) && !turns.some(function (t) { return !t.assistant; });
               // AFMBP-2799: the caller spoke, then the call ended before the assistant finished the demo (the
@@ -1405,8 +1408,8 @@
               var dropped = !never && !silent && d.assistantHungUp === false && turns.some(function (t) { return !t.assistant; });
               if (never || silent || dropped) {
                 stopRecap(); settled();
-                track('demo_call_failed', { stage: 'call_status', reason: never ? 'not_answered' : silent ? 'caller_silent' : 'dropped', call_id: callId });
-                return never ? onFailed() : renderCallDropped();
+                track('demo_call_failed', modeProps({ stage: 'call_status', reason: never ? 'not_answered' : silent ? 'caller_silent' : 'dropped', call_id: callId }));
+                return never ? onFailed() : renderCallDropped(!!opts.mode);
               }
               if (!turns.length && Date.now() - endedAt < 15000) { recapTimer = setTimeout(tick, 3000); return; }
             }
@@ -1580,15 +1583,17 @@
   }
 
   // ---------- screen: the call connected, then dropped (AFMBP-2791) ----------
-  function renderCallDropped() {
+  // `inboundCall`: the call was a call in ("You call her", AFMBP-2849), so the visitor makes the next one.
+  function renderCallDropped(inboundCall) {
     stopConfetti();
     step = 'call_dropped';
     // The owner's 3100:1056 (12-09): a call that connected and then ended before the
     // demo got going is no spam blocker, so this card asks for another call. It is the
     // failure card's frame (2676:1163) without the help links; "Call again" places the
-    // call again, to the number already verified -> back to Calling.
+    // call again, to the number already verified -> back to Calling. After a call in, "Call again" gets a
+    // new code (the last one was used) and shows how to call again (AFMBP-2849).
     var btn = h('button', { class: 'demo-btn demo-failcard__btn', type: 'button', text: 'Call again' });
-    btn.addEventListener('click', function () { placeCall(); });
+    btn.addEventListener('click', function () { if (inboundCall) callInAgain(); else placeCall(); });
     setBody([
       h('div', { class: 'demo-failcard demo-failcard--drop' }, [
         h('p', { class: 'demo-failcard__head' }, [
@@ -1601,6 +1606,16 @@
         btn
       ])
     ], 'drop');
+  }
+
+  // AFMBP-2849: "Call again" after a call in dropped: a new code, then its how-to-call card (on a phone the
+  // number is a tap-to-dial link there). No code to be had: the call-in failure card.
+  function callInAgain() {
+    ensureInbound().then(function (s) {
+      if (!isOpen() || step !== 'call_dropped') return;
+      if (!s) return renderInboundFailed('session');
+      startInbound(s, true);
+    });
   }
 
   // ---------- demo limit reached — inline on the phone form (Figma 2370:8877) ----------
