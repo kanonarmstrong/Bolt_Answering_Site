@@ -123,7 +123,8 @@ try {
           frames: sec.querySelectorAll('iframe').length };
       })()`);
       if (!M) { ok(false, `${key}: the pricing section is there`); continue; }
-      ok(M.bgCls === 'pricing__bg' && M.bgHidden === 'true' && M.bgKids === 1 && M.frames === 1, `${key}: the section's first child is its decorative background holding one frame (${JSON.stringify({ cls: M.bgCls, hidden: M.bgHidden, kids: M.bgKids, frames: M.frames })})`);
+      // (AFMBP-2846: on the home page it also carries its scroll-in classes, reveal.js.)
+      ok(M.bgCls.split(' ').filter((c) => !/^rv-|^rv$/.test(c)).join(' ') === 'pricing__bg' && M.bgHidden === 'true' && M.bgKids === 1 && M.frames === 1, `${key}: the section's first child is its decorative background holding one frame (${JSON.stringify({ cls: M.bgCls, hidden: M.bgHidden, kids: M.bgKids, frames: M.frames })})`);
       ok(M.vid && M.vid.src === VIDEO && M.vid.cls === 'pricing__vidframe' && M.vid.lazy === 'lazy' && M.vid.tab === '-1' && M.vid.title === '' && /\bautoplay\b/.test(M.vid.allow) && M.vid.pe === 'none',
         `${key}: the owner's video (Streamable xi8ire), muted, loaded as it nears the screen, out of the Tab order, no taps (${JSON.stringify(M.vid && { src: M.vid.src, lazy: M.vid.lazy, tab: M.vid.tab, title: M.vid.title, allow: M.vid.allow, pe: M.vid.pe })})`);
       ok(near(M.hWith, M.hWithout, 0.01), `${key}: it takes no space: the section ${f1(M.hWith)}px tall with it, ${f1(M.hWithout)}px without`);

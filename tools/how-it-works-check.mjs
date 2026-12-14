@@ -465,7 +465,8 @@ try {
     await toSection();
     const ready = await waitReady();
     ok(ready, `${key}: the spin phone is built and its screens loaded once the section is on screen`);
-    await ev(`new Promise((r) => { const t0 = performance.now(); (function w() { const hs = [...document.querySelectorAll('.howitworks .rv')]; if (!hs.length || hs.every((h) => h.classList.contains('rv--in') && getComputedStyle(h).opacity === '1') || performance.now() - t0 > 4000) r(); else requestAnimationFrame(w); })(); })`);
+    // (AFMBP-2846: the section's whole scroll-in, its background and stage too, over before anything is measured.)
+    await ev(`new Promise((r) => { const t0 = performance.now(); (function w() { const hs = [...document.querySelectorAll('.howitworks .rv, .howitworks .rv-bg, .howitworks .rv-body')]; if (!hs.length || hs.every((h) => h.classList.contains('rv--in') && getComputedStyle(h).opacity === '1') || performance.now() - t0 > 4000) r(); else requestAnimationFrame(w); })(); })`);
     await ev(`(() => { const i = document.querySelector('.howitworks__logo'); return !i || (i.complete && i.naturalWidth) ? 1 : new Promise((r) => { i.onload = i.onerror = r; setTimeout(r, 5000); }); })()`);
     await ev('document.fonts.ready.then(() => 1)'); await frames();
     const M = await ev(MEASURE);
@@ -727,7 +728,8 @@ try {
     await ev(`(() => { const s = document.createElement('style'); s.textContent = 'header, .nav, .floating-cta, .hiwphone, .howitworks__title, .howitworks__sub { visibility: hidden !important; }'; document.head.append(s); })()`);
     await toSection();
     ok(await waitReady(), 'lazy: on reaching the section it starts and loads its screens');
-    // The clock runs on screen and stops off it.
+    // The clock runs on screen (AFMBP-2846: once its stage has shown, after the section's title) and stops off it.
+    await ev(`new Promise((r) => { const st = document.querySelector('.hiw-stage'), t0 = performance.now(); (function w() { if (st.classList.contains('rv--in') || performance.now() - t0 > 4000) r(); else requestAnimationFrame(w); })(); })`);
     await ev('window.__spinPhone.play()'); await sleep(300);
     const t0 = await ev('window.__spinPhone.t'); await sleep(700); const t1 = await ev('window.__spinPhone.t');
     ok(await ev('window.__spinPhone.running') && t1 - t0 > 0.4, `clock: on screen it runs (${(t1 - t0).toFixed(2)}s in 0.7s)`);

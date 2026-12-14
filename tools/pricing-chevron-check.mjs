@@ -153,6 +153,8 @@ try {
     // The band in view, its slide-in (reveal) over.
     await ev(`(() => { const c = document.querySelector('.chev-mobile'); scrollTo(0, c.getBoundingClientRect().top + scrollY - Math.max(0, (innerHeight - c.offsetHeight) / 2)); })()`);
     await sleep(1400);
+    // (AFMBP-2846: on the home page the arrows wipe in after the title: their masks off, everything at full, first.)
+    await ev(`new Promise((r) => { const t0 = performance.now(); (function w() { const done = [...document.querySelectorAll('.rv-wipe')].every((e) => e.classList.contains('rv--done')) && [...document.querySelectorAll('#pricing .rv, #pricing .rv-body')].every((e) => getComputedStyle(e).opacity === '1'); if (done || performance.now() - t0 > 5000) setTimeout(r, 150); else requestAnimationFrame(w); })(); })`);
   };
   // What the page shows of the chevron. t: the glow's time to seek (ms), or null to leave it running.
   const read = (t) => ev(`(() => {

@@ -154,7 +154,8 @@ try {
     await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }] });
     await send('Emulation.setDefaultBackgroundColorOverride', { color: { r: 0, g: 0, b: 0, a: 0 } });
     await send('Page.navigate', { url: `${ORIGIN}/?heroqa=1&bolt_qa=1&bolt_optout=1&nc=${Date.now()}` });
-    if (!(await until("!!document.querySelector('.hero__media.hero__media--3d') && !!window.__heroPhoneQA && window.__heroPhoneQA.ready()[0] === true"))) return null;
+    // (AFMBP-2846: the phone shows after the hero's title, reveal.js; captured once it has.)
+    if (!(await until("!!document.querySelector('.hero__media.hero__media--3d') && !!window.__heroPhoneQA && window.__heroPhoneQA.ready()[0] === true && getComputedStyle(document.querySelector('.hero__media')).opacity === '1'"))) return null;
     await ev(`(function(){document.querySelector('.hero__media').scrollIntoView({block:'center'});var s=document.createElement('style');s.textContent=${JSON.stringify(HIDE)};document.head.appendChild(s);return 1})()`);
     await ev('window.__heroPhoneQA.seek(0), 1');
     await frames(4); await sleep(250); await frames(2);
