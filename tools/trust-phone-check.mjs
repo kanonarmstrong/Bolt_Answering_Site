@@ -1,4 +1,5 @@
 // AFMBP-2804 + AFMBP-2805 (owner, 12-10): the trust section's heading switcher on phones and the trust cards' spacing.
+// AFMBP-2856 (owner, 12-14): the trust cards' marker words and their strokes.
 //
 //   - AFMBP-2804: on phones (630px and narrower, where the heading takes three lines: "Why", the switcher, "Pros trust
 //     Bolt") the switcher's words are 20% bigger: the animation (assets/switcher.webp, 640x360) drawn 420px wide
@@ -11,10 +12,16 @@
 //   - AFMBP-2805: the three trust cards' padding 30% less top and bottom, clamp(19.6px, 2.1vw, 33.6px) (was
 //     clamp(28px, 3vw, 48px)), and 20% less at the sides, clamp(22.4px, 2.4vw, 38.4px); the gap under each card's
 //     title 16.8px (was 24px), measured from the title's box to the text's; every card's words inside its padding.
+//   - AFMBP-2856 ("I have added underlines and changed the color of the font in the trust section boxes", Figma
+//     3036:2860): "growth", "pros" and "contractors" in black Permanent Marker with no letter-spacing, each over its own
+//     yellow paint-brush stroke: Figma's three vectors (the committed files' shas), at their tilts; each stroke's ink,
+//     drawn alone, where Figma draws it against its word's ink (within 2.5px of a 26px word, 4 at the dry right end), at
+//     every size, and clear of the text under the title.
 //
 // Run: node tools/trust-phone-check.mjs [siteRoot]    NC=<name> mutates the SERVED copy only (see MUTATE); each must FAIL.
 // Nothing leaves the machine: Chrome resolves no host but 127.0.0.1, and every other request is answered here (204).
 import { spawn } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
@@ -23,7 +30,23 @@ import { extname, join, normalize, resolve } from 'node:path';
 const ROOT = resolve(process.argv[2] ?? new URL('..', import.meta.url).pathname);
 const NC = process.env.NC || '';
 const SIZES = [[320, 640], [360, 740], [390, 844], [430, 932], [600, 900], [630, 900], [631, 900], [768, 1024], [1024, 768], [1440, 900], [1920, 1080]];
+// AFMBP-2856: each marker word's stroke: its file (and Figma's bytes), its tilt, and where its ink stands against the
+// word's, in px of Figma's 26px word: [its left - the word's left, its right - the word's right, its top - the word's
+// bottom, its bottom - the word's bottom] (Figma's exports: the first card's at 3x, the others' in the section at 1x).
+const STROKES = [
+  { word: 'growth', file: 'trust-growth.svg', sha: '54c70d3ae7f63d4987b6fb0bc261f0319baddff83868abce80d6f0c7f90113d1', tilt: -2.36, at: [-2.7, -2, 1.3, 14.3] },
+  { word: 'pros', file: 'trust-pros.svg', sha: '964b08fd48c8a2c5d48ae0a46f81163a0bcb5c982c141a3477dab8e65f1a8077', tilt: -2.36, at: [-4.4, -0.8, 3, 12] },
+  { word: 'contractors', file: 'trust-contractors.svg', sha: 'd594aa5bcc859666c71c7dc0ff8a6aa2691a2127e92f881e3db498cfe854810f', tilt: -0.62, at: [-1.4, -6, 1.9, 14.3] },
+];
 const MUTATE = {
+  // AFMBP-2856: the words navy again; spaced again (the shared .marker class's 0.5px); a stroke missing, level, 6px low,
+  // and another word's.
+  navyword: ['styles.css', '.card__title .marker{color:#000;', '.card__title .marker{color:inherit;'],
+  spaced: ['styles.css', '.card__title .marker{color:#000;letter-spacing:0;', '.card__title .marker{color:#000;'],
+  nostroke: ['styles.css', 'background-image:url("assets/brush/trust-growth.svg?v=1");', ''],
+  levelstroke: ['styles.css', 'transform:rotate(-2.36deg);transform-origin:50% 39.64%', 'transform:none'],
+  lowstroke: ['styles.css', '.brush--contractors::after{left:-.064em;top:1.2064em;', '.brush--contractors::after{left:-.064em;top:1.4371em;'],
+  wrongstroke: ['styles.css', 'assets/brush/trust-pros.svg', 'assets/brush/trust-growth.svg'],
   // The switcher at its old size on phones (the 350px slot's 0.547).
   small: ['styles.css', 'width:min(420px,(100vw - 2 * var(--pad) - 8px) * 640 / 453)', 'width:min(350px,(100vw - 2 * var(--pad) - 8px) * 640 / 453)'],
   // The lines around it pulled in further: its words over "Why" and "Pros trust Bolt".
@@ -90,6 +113,8 @@ try {
   ok(INK.n >= 2 && INK.w === 640 && INK.h === 360 && INK.u, `the switcher is an animation of ${INK.n} frames, ${INK.w}x${INK.h}, ink in [${INK.u}] (want 640x360)`);
   console.log(`switcher: ${INK.n} frames, ink union [${INK.u.join(', ')}] of ${INK.w}x${INK.h}`);
 
+  for (const q of STROKES) { const sha = createHash('sha256').update(readFileSync(join(ROOT, 'assets/brush', q.file))).digest('hex'); ok(sha === q.sha, `assets/brush/${q.file} is Figma's stroke, unchanged (sha256 ${sha.slice(0, 12)}..., want ${q.sha.slice(0, 12)}...)`); }
+
   for (const [W, H] of SIZES) {
     const key = `${W}x${H}`, phone = W <= 630;
     await send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 1, mobile: W < 769 });
@@ -150,6 +175,36 @@ try {
       const why = M.words[0].rs, pros = M.words[1].rs;
       ok(why.length && pros.length && Math.max(...why.map((r) => r[3])) <= Math.min(...ys) + 30 && Math.min(...pros.map((r) => r[1])) >= Math.max(...ys) - 30,
         `${key}: three lines: "Why" above the switcher, "Pros trust Bolt" under it`);
+    }
+  }
+  // ---- AFMBP-2856: the marker words and their strokes, each drawn alone, at every size
+  for (const [W, H] of SIZES) {
+    const key = `${W}x${H}`;
+    await send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 1, mobile: W < 769 });
+    await send('Page.navigate', { url: `http://127.0.0.1:${PORT}/?bolt_qa=1&bolt_optout=1&cb=${Date.now()}` });
+    await ev(`new Promise((r) => { const go = () => document.fonts.ready.then(() => setTimeout(r, 200)); document.readyState === 'complete' ? go() : addEventListener('load', go, { once: true }); })`);
+    await ev(`(() => { const s = document.createElement('style'); s.id = '__only'; document.head.append(s); const t = document.createElement('style'); t.textContent = '.rv-card { opacity: 1 !important; translate: none !important; transition: none !important; } header, .floating-cta, .card__body { visibility: hidden !important; } .card__title { color: transparent !important; }'; document.head.append(t); })()`);
+    // The dark (or yellow) pixels around card i's title on the screen: their box, in CSS px of the window.
+    const ink = async (i, css) => {
+      await ev(`(() => { document.getElementById('__only').textContent = ${JSON.stringify(css)}; return new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); })()`); await sleep(60);
+      const png = (await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false })).data;
+      return ev(`(async () => { const im = new Image(); im.src = 'data:image/png;base64,${png}'; await im.decode(); const c = new OffscreenCanvas(im.width, im.height), g = c.getContext('2d'); g.drawImage(im, 0, 0);
+        const b = document.querySelectorAll('.trust__cards .card__title')[${i}].getBoundingClientRect(), x0 = Math.max(0, Math.floor(b.left - 14)), y0 = Math.floor(b.top - 10), w = Math.min(im.width - x0, Math.ceil(b.width + 28)), h = Math.ceil(b.height + 26), d = g.getImageData(x0, y0, w, h).data;
+        let q = null; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const o = (y * w + x) * 4; if (765 - d[o] - d[o + 1] - d[o + 2] >= 220) q = q ? [Math.min(q[0], x), Math.min(q[1], y), Math.max(q[2], x + 1), Math.max(q[3], y + 1)] : [x, y, x + 1, y + 1]; }
+        return q && [q[0] + x0, q[1] + y0, q[2] + x0, q[3] + y0]; })()`);
+    };
+    for (const [i, q] of STROKES.entries()) {
+      await ev(`document.getElementById('__only').textContent = ''; document.querySelectorAll('.trust__cards .card__title')[${i}].scrollIntoView({ block: 'center', behavior: 'instant' })`); await sleep(120);
+      const m = await ev(`(() => { const t = document.querySelectorAll('.trust__cards .card__title')[${i}], w = t.querySelector('.marker'), s = getComputedStyle(w), b = getComputedStyle(w, '::after'), body = t.parentElement.querySelector('.card__body').getBoundingClientRect();
+        const tilt = b.transform === 'none' ? 0 : (() => { const x = new DOMMatrix(b.transform); return Math.atan2(x.b, x.a) * 180 / Math.PI; })();
+        return { word: w.textContent, fam: s.fontFamily.split(',')[0].replace(/["']/g, '').trim(), fs: parseFloat(s.fontSize), color: s.color, ls: s.letterSpacing === 'normal' ? 0 : parseFloat(s.letterSpacing), img: (b.backgroundImage.match(/[^/]+\\.svg/) || [null])[0], tilt, pe: b.pointerEvents, bodyTop: body.top, n: document.querySelectorAll('.trust__cards .brush').length }; })()`);
+      ok(m.n === 3 && m.word === q.word && m.fam === 'Permanent Marker' && m.color === 'rgb(0, 0, 0)' && m.ls === 0 && m.img === q.file && near(m.tilt, q.tilt, 0.02) && m.pe === 'none',
+        `${key}: "${m.word}" ${m.fam} ${m.color}, letter-spacing ${m.ls}, over ${m.img} tilted ${m.tilt.toFixed(2)}deg; want black Permanent Marker, 0, over ${q.file} tilted ${q.tilt}deg`);
+      const word = await ink(i, '.trust__cards .card__title .marker { color: #000 !important; } .trust__cards .brush::after { visibility: hidden !important; }');
+      const stroke = await ink(i, '.trust__cards .card__title .marker { color: transparent !important; }');
+      const k = m.fs / 26, at = word && stroke && [(stroke[0] - word[0]) / k, (stroke[2] - word[2]) / k, (stroke[1] - word[3]) / k, (stroke[3] - word[3]) / k];
+      ok(at && at.every((v, j) => Math.abs(v - q.at[j]) <= (j === 1 ? 4 : 2.5)), `${key}: the stroke under "${q.word}" stands [${at ? at.map(f1).join(', ') : 'nowhere'}] from its word's ink (left, right, top, bottom; px of a 26px word), want Figma's [${q.at.join(', ')}]`);
+      ok(stroke && m.bodyTop - stroke[3] >= 4, `${key}: the stroke under "${q.word}" ends ${stroke ? f1(m.bodyTop - stroke[3]) : '-'}px over the text's box (want 4 or more)`);
     }
   }
   console.log(failed ? `FAIL ${failed} of ${passed + failed}${NC ? ` (negative control: ${NC})` : ''}` : `PASS ${passed} checks${NC ? ` (negative control ${NC} did NOT bite)` : ''}`);

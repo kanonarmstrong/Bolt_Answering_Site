@@ -81,37 +81,39 @@
 /* AFMBP-2789 (owner): the title's "legibility protector", so the video's wave of pixels never runs through its
    letters at full strength: a see-through white (0.6) rounded rectangle over the video, under the title's letters,
    its edges blurred so its white fades out on all four sides into the band's white. In the title's units
-   (var(--tu)): drawn 820x84 from 23 left of the title's box and 13 above it, corners 26, blurred 7 (one shape,
-   blurred whole: no line where the fade starts); so it's full white 14 inside its edge, over a solid part that
-   covers all of the title's ink (Figma's: x 1 to 773, y 7 to 51 of the title's box, the marker words and the
-   tail of the y in "saying" too) with a margin (10 each side, 6 above and under), and gone 14 outside its edge,
-   just above the cards. It sits on the title's place, scaling with it, but in the video's layer (z 1): over the
-   video, under the hero (the phone that hangs into the band on a computer, and its shadow, draw over it) and
-   under the title and the cards (z 3). Over the band's white, before the video plays, it doesn't show. */
+   (var(--tt)), AFMBP-2854: around "What the Pros are saying..." and its brush: drawn 578x111 from 23 left of the
+   title's box and 17 above it, corners 26, blurred 7 (one shape, blurred whole: no line where the fade starts); so
+   it's full white 14 inside its edge, over a solid part that covers all of the title's ink (x 1 to 533, y 2 to 75 of
+   the title's box, the brush under "Pros" too) with a margin (8 or more each side, 4 or more above and under), and
+   gone 14 outside its edge, just above the cards. It sits on the title's place, scaling with it, but in the video's
+   layer (z 1): over the video, under the hero (the phone that hangs into the band on a computer, and its shadow, draw
+   over it) and under the title and the cards (z 3). Over the band's white, before the video plays, it doesn't show. */
 .testimonials__bg::after {
   content: ""; position: absolute; pointer-events: none;
-  left: calc(var(--tx) - 23 * var(--tu)); top: calc(var(--pt) - var(--tr) - 13 * var(--tu));
-  width: calc(820 * var(--tu)); height: calc(84 * var(--tu));
-  border-radius: calc(26 * var(--tu));
+  left: calc(var(--tx) - 23 * var(--tt)); top: calc(var(--pt) - var(--tr) - 17 * var(--tt));
+  width: calc(578 * var(--tt)); height: calc(111 * var(--tt));
+  border-radius: calc(26 * var(--tt));
   background: rgba(255, 255, 255, 0.6);
-  filter: blur(calc(7 * var(--tu)));
+  filter: blur(calc(7 * var(--tt)));
 }
 /* The cards stack over the hero (z 3 > 2): the hero phone's shadow passes under them. */
 .testimonials__row { position: relative; z-index: 3; }
-/* AFMBP-2774 (owner, Figma 3057:1015): the band's title, "What Pros IN YOUR AREA are saying...". Figma draws it
-   in the band's frame, whose cards are the band's own (811.79 wide on 1920), so it scales with the cards: 1 px
-   of that frame is var(--tu) = the card's width / 811.79. Its text box: 41 tall, 47 above the cards, starting
-   at the cards' left edge (on a computer under the logo's 'b'), one line: Inter Medium 40/33.8 in navy,
-   letter-spacing -0.5, and "in your area" in Permanent Marker 58, black; the line's ink where Figma draws it
-   (measured: its baseline 12.1 under the box's top, past the 41 box's center, so the text overflows it a little). Figma keeps the cards centered top to bottom in the band (128 above, 129 under) with the
-   title in the space above them, so it never moves the cards: on a computer it sits in the band's top space
-   (142px, beside the hero phone that hangs into the band, never under it); on tablets and phones, whose
-   space is only 11px, the band's top and bottom space each grow by the title's room (--tr: its 41 + the 47
-   under it), so the cards and the video stay centered (AFMBP-2765) and the title starts 11px under the hero.
-   Over the video (z 3, like the cards); no taps (the band takes none). */
+/* AFMBP-2774, AFMBP-2854 (owner, 12-14, Figma 3057:1015): the band's title, "What the Pros are saying...", on one
+   line at every width. Figma draws it in the band's frame, whose cards are the band's own (811.79 wide on 1920), so on
+   computers and tablets it scales with the cards: 1 px of that frame is var(--tu) = the card's width / 811.79, and the
+   title's own unit, var(--tt), is the same (on phones it's larger: the last block of this file). Its text box: 41
+   tall, its top 108 above the cards, starting at the cards' left edge (on a computer under the logo's 'b'): Inter
+   Medium 40/33.8 in navy, letter-spacing -0.5, "Pros" in Permanent Marker 54, black, over the owner's yellow
+   paint-brush stroke; its baseline 41.9 under the box's top, as Figma draws it. Figma keeps the cards centered top to
+   bottom in the band with the title in the space above them, so it never moves the cards: on a computer it sits in the
+   band's top space (142px, beside the hero phone that hangs into the band, never under it); on tablets and phones,
+   whose space is only 11px, the band's top and bottom space each grow by the title's room (--tr: its 41 + the 67 under
+   it), so the cards and the video stay centered (AFMBP-2765) and the title starts 11px under the hero. Over the video
+   (z 3, like the cards); no taps (the band takes none). */
 .testimonials {
   --tu: calc(var(--cw) / 811.79);
-  --tr: calc(88 * var(--tu));
+  --tt: var(--tu);
+  --tr: calc(108 * var(--tt));
   --tx: var(--inset);
 }
 /* AFMBP-2803 (owner, 12-10): on tablets and phones too the title starts under the left edge of the nav logo's 'b'
@@ -126,13 +128,18 @@
 }
 .testimonials__title {
   position: absolute; z-index: 3; left: var(--tx); top: calc(var(--pt) - var(--tr));
-  box-sizing: border-box; height: calc(41 * var(--tu)); margin: 0; padding-top: calc(12.1 * var(--tu));
-  font-size: calc(40 * var(--tu)); line-height: calc(33.8 * var(--tu)); font-weight: 500;
-  letter-spacing: calc(-0.5 * var(--tu)); color: var(--navy); white-space: nowrap;
+  box-sizing: border-box; height: calc(41 * var(--tt)); margin: 0; padding-top: calc(11.4 * var(--tt));
+  font-size: calc(40 * var(--tt)); line-height: calc(33.8 * var(--tt)); font-weight: 500;
+  letter-spacing: calc(-0.5 * var(--tt)); color: var(--navy); white-space: nowrap;
 }
-/* AFMBP-2830 (owner, 12-11: "change 'what pros in your area are saying...' to 'what pros are saying...'"): the title is
-   "What Pros are saying...", all Inter: its Permanent Marker words ("in your area", Figma's marker 58) are gone. Here
-   one line in the same box and place; .testimonials__l2 ("are saying...") is its own line only on phones. */
+/* "Pros": Permanent Marker at 54 of the title's 40, in its own letters (a capital and small capitals, not the shared
+   .marker class's capitals), black; it doesn't change the line's height. Its brush (styles.css .brush): Figma's
+   vector 3171:1477, 134.6 wide, turned -4.94deg. */
+.testimonials__pros { font-family: var(--marker); font-weight: 400; font-size: 1.35em; line-height: 0; color: #000; }
+.brush--pros::after {
+  left: -0.1893em; top: 1.1564em; width: 2.4921em; height: 0.4817em;
+  background-image: url("assets/brush/testimonials-pros.svg?v=1"); transform: rotate(-4.94deg); transform-origin: 50% 42.05%;
+}
 /* AFMBP-2754: the six cards (the three and their copies, testimonials.js) share card 1's place, each
    moved by its own animation along a ring of six places one card apart: in view (0, 1 and, on wide
    screens, the edge of 2), waiting at the right (3, 4) and at the left (-1: AFMBP-2811/2812, the peek on a
@@ -317,22 +324,18 @@
   }
 }
 
-/* AFMBP-2806 (owner, 12-10): on phones (the band's phone layout) the title takes the trust heading's type ("What Pros"
-   and "are saying..." as "Why" and "Pros trust Bolt": Inter 500 28px, letter-spacing -0.5px, line-height 1.15,
-   styles.css .trust__heading at phone widths). AFMBP-2830 (owner, 12-11): without "in your area" (it was its own
-   marker line) it takes two lines, "What Pros" / "are saying...": 2 x 32.2 = 64.4px (was 105). Its room above the
-   cards is those 64.4px and Figma's 47 under them; above it the band starts 32px under the hero, and the space
-   under the cards stays half the space above them (AFMBP-2814). The protector (AFMBP-2789) covers the two lines:
-   from 23 Figma px left of the title's box and 13 above it, as on a computer, as wide as the wider line (--tw2,
-   "are saying...", 157px measured with its letters' edges) plus 46, as tall as the two lines plus 33 (the descenders of "saying"). */
+/* AFMBP-2855 (owner, 12-14: "force the title in the testimonial section to one line on mobile"): on phones (the band's
+   phone layout) the title is one line, as large as fits between its left edge (the nav logo's 'b') and the nav's
+   padding at the right, at most the trust heading's 28px (AFMBP-2806): the line is 533 of its units wide (measured in
+   Chrome; 536 here), so a unit is the room / 536, at most 28 / 40. Its place above the cards, its marker word, its
+   brush and its protector all follow the same unit, in Figma's proportions. The band starts 32px under the hero (AFMBP-2806).
+   AFMBP-2814 (owner, 12-10: "Reduce the bottom margin of the testimonials band by 50% on mobile"): on phones the space
+   under the cards is half the space above them (it was the same, AFMBP-2765), on a whole pixel where it can round. */
 @media (max-width: 630px) {
-  .testimonials { --tr: calc(64.4px + 47 * var(--tu)); --pt: calc(32px + var(--tr)); --tw2: 157px; }
-  .testimonials__title { height: auto; padding-top: 0; font-size: 28px; line-height: 1.15; letter-spacing: -0.5px; white-space: normal; }
-  .testimonials__l2 { display: block; }
-  .testimonials__bg::after { width: calc(var(--tw2) + 46 * var(--tu)); height: calc(64.4px + 33 * var(--tu)); }
-  /* AFMBP-2814 (owner, 12-10: "Reduce the bottom margin of the testimonials band by 50% on mobile"): on phones the space
-     under the cards is half the space above them (it was the same, AFMBP-2765), on a whole pixel where it can round. */
-  .testimonials { --pb: calc(var(--pt) / 2); }
+  .testimonials {
+    --tt: min(calc(28px / 40), calc((100vw - var(--pad) - var(--tx)) / 536));
+    --pt: calc(32px + var(--tr)); --pb: calc(var(--pt) / 2);
+  }
   @supports (width: round(1.5px, 1px)) {
     .testimonials { --pt: round(calc(32px + var(--tr)), 1px); --pb: round(calc(var(--pt) / 2), 1px); }
   }
