@@ -36,9 +36,9 @@ const MUTATE = {
   // The hero's and the sections' lines from the nav's padding, not the 'b'.
   fromnav: ['styles.css', '  .hero__lead,.section__sub{margin-left:calc(36px * 23 / 357);', '  .hero__lead,.section__sub{margin-left:0;'],
   // The How Bolt works line left-aligned again.
-  hbwleft: ['how-it-works.css', 'padding-right: var(--pad); text-align: center; padding-bottom', 'padding-right: var(--pad); padding-bottom'],
+  hbwleft: ['how-it-works.css', '  .howitworks__sub { text-align: center; }\n', ''],
   // The How Bolt works line ending at the 'b''s mirror, not the Menu button.
-  hbwright: ['how-it-works.css', 'padding-right: var(--pad); text-align: center; padding-bottom', 'text-align: center; padding-bottom'],
+  hbwright: ['how-it-works.css', '  .howitworks__head { margin-top: 24px; padding-right: calc(var(--pad) - var(--cm)); }\n', '  .howitworks__head { margin-top: 24px; }\n'],
   // The trade pages' feature line back inside its copy's padding.
   featin: ['styles.css', '  .tpfeat__sub{margin-left:calc(36px * 23 / 357 - var(--pad));margin-right:calc(-1 * var(--pad));max-width:none;text-align:center}\n', ''],
   // The rule on tablets too.

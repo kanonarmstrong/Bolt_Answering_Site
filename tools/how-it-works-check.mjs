@@ -4,34 +4,30 @@
 // each landing). At every size in SIZES this proves:
 //   - it is the band's next section and the page's next shown section after it is pricing (nothing in between); it
 //     stays under the band (whose 3D phone hangs over its top) and nothing in it reaches past the window;
-//   - its heading reads "How Bolt works" (the logo's alt between the words), "How" and "works" Inter 500 navy (the
-//     owner's 12-10 update of 3061:1452; "works" was Permanent Marker), the logo Figma's image, fading in like the
-//     other sections' titles; the three parts' ink placed as in Figma's title; sized "How" 28px on phones (smaller
-//     only to fit), Figma's size at the page's width on computers (never under 28px);
-//   - AFMBP-2816: on phones (630px and narrower) the whole title is white (#ffffff: "How", "works" and the logo drawn
-//     white), on tablets and computers navy; on phones, with no video (none loads here), the ground under its ink is
-//     the section's top-row purple, the white readable on it (4.5:1 or more); AFMBP-2823: on phones the title is 85%
-//     of its AFMBP-2802 size ("How" 29.75px, 85% of the smaller-to-fit size where that applies);
-//   - AFMBP-2825/2826/2835 (owner, 12-11): the line under the title reads the owner's words with "Easy setup and let
-//     Bolt cook." (four lines on computers, Figma's top and width); on phones it runs from the nav logo's 'b' to
-//     the Menu button's right edge, centered; AFMBP-2842 (owner, 12-13: "make this gray"): the line is the hero line's
-//     gray at every width, and on phones with no video the ground under its ink is the section's near-white (the purple
-//     block behind the title stops at the title's box), where the gray reads 3:1 or more, like the hero line's own;
-//     the owner's 12-14 "no protector on the line": at every width the line is on the video itself, no protector
-//     behind it, in its own layer (z 2, over the stage);
+//   - AFMBP-2857 (owner, 12-14: "a white container instead of any text protectors for the How Bolt Works title and
+//     subtitle. I have also added an underline to the title", Figma 3061:1452's Box 3): the title and the line stand in
+//     a white card: solid #fff, corners 10, the trust cards' shadow, over the stage (z 2). Whatever is behind it (the
+//     section painted a test color here), the ground under every letter and under the stroke is #fff. No protector, no
+//     purple block, no white title is left on any size. It fades in with the title; the line comes after;
+//   - the card's place: computers, Figma's bottom-left (58.944 in, its bottom 109.48 above the section's, 592.128 x
+//     267.97, in Figma px of the page's width, at most 1920), except that up to about 1500px it stands in the middle of
+//     the room left of the phone, and from about 1730px its top is 481px down, under the "One-tap replies" call-out;
+//     on every screen the card is clear of the phone and of every call-out's words. Narrower: page-wide, 8px from the
+//     screen's edges on phones, 12px or more on tablets, 24-28px under the band, above the phone and its call-outs;
+//   - its heading reads "How Bolt works" (the logo's alt between the words), "How" and "works" Inter 500 navy, the logo
+//     Figma's image in navy, the three parts' ink placed as in Figma's title (computers: "How" and "works" 40, the words'
+//     baseline 14.38 above the logo's bottom); narrower the title starts on the nav logo's 'b', "How" 35px, on phones 85%
+//     of that (AFMBP-2802, AFMBP-2823), smaller only to fit;
+//   - the stroke under the title: Figma's vector (the committed file's sha), computers: its ink where Figma draws it;
+//     narrower: from the H to the last s; at every size under the logo and over the line;
+//   - AFMBP-2824/2835/2857: the line under the title reads the owner's words (Figma 3171:1425), Inter 400 in Figma's
+//     #707070 (4.5:1 or more on the card); computers 27/32 in three lines, its ink as in Figma's; narrower the hero
+//     line's size, 31px under the logo; on phones it runs from the nav logo's 'b' to the Menu button's right edge, centered;
 //   - AFMBP-2832/2833 (owner, 12-11): on phones the space from the line's last text line to the top of the phone as
 //     drawn (its rounded corner's tip, at rest), and from the phone's bottom to the pricing section, are half what
 //     they were (within 1.5px; tablets keep theirs); AFMBP-2834: the Customers call-outs read "Customer records" and
 //     "Sorted customer list";
-//   - computers: the title at Figma's bottom-left place (AFMBP-2824, the owner's 12-10 update of 3061:1452: 125 in,
-//     the logo's bottom 244.53 above the section's, in Figma px of the page's width; "How" and "works" 40), over the
-//     stage, its ink clear of the phone and of every call-out on every screen; phones: above the stage;
-//   - AFMBP-2824: the line under the title (3128:1381), the owner's words, Inter 400 (its color: AFMBP-2842 above); computers
-//     at Figma's place and size (27/32, 506 wide, three lines, its ink as in Figma's, clear of the phone
-//     and of every call-out on every screen); narrower in the flow under the title at the hero line's size, on the
-//     nav logo's 'b', 16px under the logo, the stage right after it;
-//   - over the owner's moving mosaic: the title on the video itself (AFMBP-2813: no protector) and every
-//     call-out's words on a blurred white 0.7 patch that covers them;
+//   - over the owner's moving mosaic: every call-out's words on a blurred white 0.7 patch that covers them;
 //   - the owner's background video (Streamable mbeafi): one frame, the owner's embed (muted, autoplay, no controls),
 //     loaded as it nears the screen, decorative, 16:9 covering the section with 1px to spare, centered;
 //   - the stage: 16px in from each side, at most 1920 wide, centered; as tall as the handoff's layout makes it
@@ -49,8 +45,9 @@
 //   - it starts only as the section nears the screen (no screen image fetched, no canvas before), animates only while
 //     on screen (off screen its clock stops), and for reduced motion draws one still frame: the first screen, its
 //     call-outs written, no wind;
-//   - its screen images are the handoff's captures as 2x WebP (804x1748), at most 100 KB each, 600 KB together.
-// Run: node tools/how-it-works-check.mjs [siteRoot]      SIZES=1440x900,390x844 runs only those.
+//   - its screen images are the handoff's captures as 2x WebP (804x1748), at most 100 KB each, 600 KB together;
+//   - without WebGL there is no phone: the card stays, in the page's flow, with room over and under it (AFMBP-2857).
+// Run: node tools/how-it-works-check.mjs [siteRoot]      SIZES=1440x900,390x844 runs only those (FLAT=1: no WebGL too).
 //      NC=<name> mutates the SERVED copy (see MUTATE); each must FAIL.
 // Nothing leaves the machine: Chrome resolves no host but 127.0.0.1; every other request is answered empty here.
 import { spawn } from 'node:child_process';
@@ -69,28 +66,22 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/ja
 // Figma's logo image (node 3068:990's fill), as committed.
 const LOGO = 'assets/how-it-works-logo.png';
 const LOGO_SHA = '3f9bfaffa4f183830a4fda5581d34427d4980ac0a3cb819db77d65a54664d4b8';
-// Figma's title (the 1919-wide render of 3061:1452): its box (the logo's box: its words sit on one line with it) at
-// 102, 687.698, 66.833 tall; the ink of each part [left, top, right, bottom], dark pixels.
-// AFMBP-2776 (the owner's 12-10 update): "works" in Inter 500 53, navy; the title 10.6 Figma px higher.
-// Phones and tablets keep these proportions (AFMBP-2802 sized them; AFMBP-2823: 15% smaller on phones).
-const TITLE_N = { x: 102, y: 677.06, h: 66.867, bottom: 886.46 - 743.93 };
+// Figma's title. Phones and tablets keep the earlier frame's proportions (the 1919-wide render of 3061:1452, 12-10;
+// AFMBP-2802 sized them, AFMBP-2823: 15% smaller on phones): its box (the logo's box: its words sit on one line with it)
+// at 102, 677.06; the ink of each part [left, top, right, bottom], dark pixels.
+const TITLE_N = { x: 102, y: 677.06, h: 66.833 };
 const INK_N = { how: [106, 698.23, 212, 737.23], logo: [227, 677.23, 387, 744.23], works: [401, 698.23, 547, 737.23] };
-// AFMBP-2824 (the owner's later 12-10 update of 3061:1452, its 1920-wide render): computers: "How" and "works" Inter
-// 500 40, the logo the same; the title's box 125 in, the logo's box from 575.06 (its bottom 641.93). The line under
-// it (3128:1381): Inter 400 27/32, 506 wide, its box 125 in from 666.23; its three lines' ink together.
-const TITLE_W = { x: 125, y: 575.06, h: 66.867, bottom: 886.46 - 641.93 };
-const INK_W = { how: [128, 605, 209, 635], logo: [225, 575, 386, 642], works: [396, 605, 506, 635] };
-// AFMBP-2826 (owner, 12-11): "better way" in double quotes, "a ton of additional work" (was "a ton of setup") and the last sentence, "Easy setup and
-// let Bolt cook.", make it four lines: Figma's
-// three lines' ink [126, 672, 617, 762] with a fourth 32 Figma px under them (the same top, left and width).
-const SUB = { x: 125, y: 666.23, top: 886.46 - 666.23, w: 506, fs: 27, lh: 32, lines: 4, ink: [126, 672, 617, 794] };
-const SUB_TEXT = 'This ain\u2019t another app that promises a \u201cbetter way\u201d but requires a ton of additional work and hours of filling out forms. Easy setup and let Bolt cook.';
-// The owner's rule (12-10): the hero line's gray (#839393) over a light backdrop, the brand's ink (navy) where the
-// gray doesn't read. Measured on the playing video: computers 2.4-2.9:1 (the hero line on its own 3.1:1), narrower
-// 1.0-1.5:1.
-// AFMBP-2825 (owner, 12-11): on phones white, tablets the ink. AFMBP-2842 (owner, 12-13: "make this gray"): the hero
-// line's gray at every width.
-const SUB_COLOR = 'rgb(131, 147, 147)', SUB_GRAY = [131, 147, 147];
+// AFMBP-2857: computers: the card (3171:1415) and, in px of the card, the ink of everything in it (its 4x export): the
+// title's parts, the stroke, the line's three lines together.
+const CARD = { x: 58.944, bottom: 109.48, w: 592.128, h: 267.97, r: 10, shadow: 'rgba(0, 0, 0, 0.24) 0px 3px 8px 0px' };
+const TITLE_W = { x: 55.064, y: 26.96, h: 66.417 };
+const INK_W = { how: [58.25, 50, 138.5, 79.5], logo: [155.75, 27, 315, 93.25], works: [326.5, 50, 436.25, 79.5] };
+const BRUSH_INK = [55, 99.25, 434.25, 116.5];
+const BRUSH = 'assets/brush/how-it-works-title.svg', BRUSH_SHA = '94043ddffdd09d21a070b9553fd9b86b4f9f9736abafcf4a4ea76347e577b40a';
+const SUB = { x: 55.064, y: 140, fs: 27, lh: 32, lines: 3, ink: [56.25, 145.75, 555, 235.75] };
+// The owner's words (the card's, 12-14), in place of the 12-11 line ("a ton of additional work ... Easy setup and let Bolt cook.").
+const SUB_TEXT = 'This ain\u2019t another app that promises a \u2018better way\u2019 but requires hours of setup and filling out forms.';
+const SUB_COLOR = 'rgb(112, 112, 112)', SUB_GRAY = [112, 112, 112];
 // AFMBP-2833: the leaning phone's body as drawn reaches this fraction of its band (Hp) past it below (spin-phone.js).
 const PHONE_OVER_B = 0.0322;
 const VIDEO = 'https://streamable.com/e/mbeafi?autoplay=1&muted=1&nocontrols=1';
@@ -113,76 +104,73 @@ const MUTATE = {
   // Started with the page, not as the section nears the screen.
   eager: ['spin-phone.js', 'if (stage) whenNear(stage, start)', 'if (stage) start()'],
   // Animating off screen too.
-  always: ['spin-phone.js', 'const running = () => state.visible && !document.hidden', 'const running = () => !document.hidden'],
+  always: ['spin-phone.js', 'const running = () => shown && state.visible && !document.hidden', 'const running = () => shown && !document.hidden'],
   // Reduced motion ignored.
   rmoff: ['spin-phone.js', 'rm: !!(rmq && rmq.matches)', 'rm: false'],
   // The call-outs crowding the phone: their words over its edge.
   crowd: ['spin-phone.js', 'const gapX = 20 //', 'const gapX = -90 //'],
-  // The title above the stage on computers too (Figma puts it at the bottom left).
-  titletop: ['how-it-works.css', '.howitworks__title { position: absolute; left: calc(var(--ox) + 125 * var(--u)); bottom: calc(244.53 * var(--u)); padding: 0; text-align: left; }', '.howitworks__title { padding-top: 48px; }'],
-  // The title moved right onto the phone on computers.
-  titleright: ['how-it-works.css', 'left: calc(var(--ox) + 125 * var(--u)); bottom: calc(244.53 * var(--u));', 'left: calc(var(--ox) + 560 * var(--u)); bottom: calc(244.53 * var(--u));'],
-  // AFMBP-2824: computers: the title back at its earlier place (102 in, the logo's bottom 142.53 up).
-  titleold: ['how-it-works.css', 'left: calc(var(--ox) + 125 * var(--u)); bottom: calc(244.53 * var(--u));', 'left: calc(var(--ox) + 102 * var(--u)); bottom: calc(142.53 * var(--u));'],
-  // AFMBP-2824: wider than 1920 the title and the line scale on with the page (into the call-outs at 2560).
+  // AFMBP-2857: no card: the title and the line on the video itself again (AFMBP-2842's).
+  cardgone: ['how-it-works.css', '  background: #fff; border-radius: 10px; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.24);\n', ''],
+  // A see-through card: the video's squares tint the ground under the words.
+  cardglass: ['how-it-works.css', '  background: #fff; border-radius: 10px;', '  background: rgba(255, 255, 255, 0.9); border-radius: 10px;'],
+  // Square corners; no shadow.
+  cardsquare: ['how-it-works.css', 'background: #fff; border-radius: 10px;', 'background: #fff; border-radius: 0;'],
+  cardflat: ['how-it-works.css', 'border-radius: 10px; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.24);', 'border-radius: 10px;'],
+  // The card under the stage: the phone's shadow and the call-outs' patches over it.
+  cardunder: ['how-it-works.css', '  position: relative; z-index: 2; box-sizing: border-box;', '  position: relative; z-index: 0; box-sizing: border-box;'],
+  // Computers: the card at Figma's own bottom on wide screens, where the page's section is shorter than the frame: over
+  // the "One-tap replies" call-out.
+  cardfigma: ['how-it-works.css', 'bottom: min(109.48 * var(--u), 339px - 267.97 * var(--tu));', 'bottom: calc(109.48 * var(--u));'],
+  // Laptops: the card at Figma's own left, against the phone.
+  cardclose: ['how-it-works.css', 'left: calc(var(--ox) + min(58.944 * var(--u), var(--room) / 2));', 'left: calc(var(--ox) + 58.944 * var(--u));'],
+  // No WebGL: the card keeps its place over a stage that isn't there (on computers the section has no height).
+  flatgone: ['how-it-works.css', '.howitworks--flat .howitworks__head { position: relative; left: auto; bottom: auto;', '.howitworks--flat .howitworks__none { position: relative; left: auto; bottom: auto;'],
+  // Wider than 1920 the card scales on with the page (into the call-outs at 2560).
   scaleon: ['how-it-works.css', ' --u: calc(min(100cqw, 1920px) / 1919); --ox: max(0px, (100cqw - 1920px) / 2); }', ' --ox: 0px; }'],
-  // AFMBP-2824: computers: "How" and "works" back at 52.691 and 53 (not Figma's 40).
+  // Phones: the card edge to edge.
+  cardbleed: ['how-it-works.css', '  .howitworks { --cm: 8px;', '  .howitworks { --cm: 0px;'],
+  // Phones: the card's bottom padding pushes the phone down (the owner's halved space under the line lost).
+  cardpush: ['how-it-works.css', 'margin: 28px var(--cm) calc(var(--cgap) - var(--cpb));', 'margin: 28px var(--cm) var(--cgap);'],
+  // The card not fading in with the title: it stands there empty before the section plays.
+  cardearly: [['index.html', '<div class="howitworks__head rv">', '<div class="howitworks__head">'], ['index.html', '<h2 class="howitworks__title" id="how-it-works-title">', '<h2 class="howitworks__title rv" id="how-it-works-title">']],
+  // Phones: the title white on the purple block again (AFMBP-2816).
+  titlewhite: ['how-it-works.css', '  .howitworks__sub { text-align: center; }\n', '  .howitworks__sub { text-align: center; }\n  .howitworks__title { color: #ffffff; }\n  .howitworks__logo { filter: brightness(0) invert(1); }\n  .howitworks__head { background: #7361a9; }\n'],
+  // A soft protector behind the title again.
+  titleprot: ['how-it-works.css', '.howitworks__how { font-size: calc(52.691 * var(--tu));', '.howitworks__title::before { content: ""; position: absolute; z-index: -1; inset: -8px; background: rgba(255, 255, 255, 0.95); filter: blur(5px); }\n.howitworks__how { font-size: calc(52.691 * var(--tu));'],
+  // Computers: "How" and "works" back at 52.691 and 53 (not Figma's 40).
   words52: ['how-it-works.css', '  .howitworks__how, .howitworks__works { font-size: calc(40 * var(--tu)); }\n', ''],
-  // AFMBP-2824: the line under the title missing.
-  subgone: ['index.html', '      <p class="howitworks__sub rv">This ain&rsquo;t another app that promises a &ldquo;better way&rdquo; but requires a ton of additional work and hours of filling out forms. Easy setup and let Bolt cook.</p>\n', ''],
-  // AFMBP-2826: the owner's earlier words, "a ton of setup" (now "a ton of additional work").
-  subsetup: ['index.html', 'requires a ton of additional work and hours', 'requires a ton of setup and hours'],
-  // AFMBP-2824: its words changed.
-  subcopy: ['index.html', 'This ain&rsquo;t another app', 'This isn&rsquo;t another app'],
-  // AFMBP-2824: narrower: smaller than the hero line.
+  // Computers: the words' baseline where the 12-10 frame had it (6.93 above the logo's bottom).
+  wordslow: ['how-it-works.css', 'vertical-align: calc(-14.38 * var(--tu));', 'vertical-align: calc(-6.93 * var(--tu));'],
+  // No stroke under the title; the stroke not tilted; 10 Figma px too low; narrower: at the computers' length (short of the s).
+  brushgone: ['how-it-works.css', '  background: url("assets/brush/how-it-works-title.svg?v=1") no-repeat 0 0 / 100% 100%;\n', ''],
+  brushlevel: ['how-it-works.css', 'transform: rotate(-0.66deg); transform-origin: 50% 38.24%;', ''],
+  brushlow: [['how-it-works.css', '--bk: 1; left: 0; top: calc(72.53 * var(--tu));', '--bk: 1; left: 0; top: calc(82.53 * var(--tu));']],
+  brushshort: ['how-it-works.css', 'pointer-events: none; --bk: 1.1667;', 'pointer-events: none; --bk: 1;'],
+  // The line missing; its 12-11 words; double quotes; in the hero line's gray (too light on white); smaller than the hero line.
+  subgone: ['index.html', '      <p class="howitworks__sub rv">This ain&rsquo;t another app that promises a &lsquo;better way&rsquo; but requires hours of setup and filling out forms.</p>\n', ''],
+  subold: ['index.html', 'promises a &lsquo;better way&rsquo; but requires hours of setup and filling out forms.</p>', 'promises a &ldquo;better way&rdquo; but requires a ton of additional work and hours of filling out forms. Easy setup and let Bolt cook.</p>'],
+  subquotes: ['index.html', '&lsquo;better way&rsquo;', '&ldquo;better way&rdquo;'],
+  subgray: ['how-it-works.css', 'line-height: 1.48; color: #707070;', 'line-height: 1.48; color: var(--gray);'],
   subsize: ['how-it-works.css', 'font-weight: 400; font-size: clamp(18px, 1.55vw, 27px); line-height: 1.48;', 'font-weight: 400; font-size: 16px; line-height: 1.48;'],
-  // AFMBP-2842: narrower: the brand's ink again (not the hero line's gray).
-  subnavy: ['how-it-works.css', 'line-height: 1.48; color: var(--gray);', 'line-height: 1.48; color: var(--navy);'],
-  // AFMBP-2824: computers: the brand's ink, not the hero line's gray.
-  subinkwide: ['how-it-works.css', 'line-height: calc(32 * var(--tu)); color: var(--gray);', 'line-height: calc(32 * var(--tu)); color: var(--navy);'],
-  // AFMBP-2824: narrower: tight under the logo (no 16px).
-  subgap: ['how-it-works.css', 'margin: calc(16px - clamp(8px, 2vw, 16px)) 0 0;\n  padding: 0 var(--navx)', 'margin: 0;\n  padding: 0 var(--navx)'],
-  // AFMBP-2824: computers: the line 40 Figma px lower than Figma's.
-  sublow: ['how-it-works.css', 'top: calc(100% - 220.23 * var(--u));', 'top: calc(100% - 180.23 * var(--u));'],
-  // AFMBP-2813: a white protector behind the title again.
-  titleprot: ['how-it-works.css', '.howitworks__how { font-size: calc(52.691 * var(--tu));', '.howitworks__title::before { content: ""; position: absolute; z-index: -1; inset: 0; background: #fff; }\n.howitworks__how { font-size: calc(52.691 * var(--tu));'],
-  // AFMBP-2816: phones: the title navy again (not white).
-  titlenavy: ['how-it-works.css', '  .howitworks__title { color: #ffffff; }\n', '  .howitworks__title { color: var(--navy); }\n'],
-  // AFMBP-2816: phones: the logo left navy (only the words white).
-  logonavy: ['how-it-works.css', '  .howitworks__logo { filter: brightness(0) invert(1); }\n', ''],
-  // AFMBP-2816: no purple behind the title under the video: with no video the white title is on near-white.
-  nofallback: ['how-it-works.css', '  .howitworks__head { background: linear-gradient(#7361a9, #7361a9) 0 0 / 100% calc(clamp(32px, 8vw, 48px) + 66.867 * var(--tu) + clamp(8px, 2vw, 16px)) no-repeat; }\n', ''],
-  // AFMBP-2816: a pale purple behind the title under the video: with no video the white title barely reads.
-  palefallback: ['how-it-works.css', '.howitworks__head { background: linear-gradient(#7361a9, #7361a9)', '.howitworks__head { background: linear-gradient(#c9c0ea, #c9c0ea)'],
-  // AFMBP-2842: the purple block behind the line too again (AFMBP-2825's): with no video the gray line sits on purple.
-  headline: ['how-it-works.css', '.howitworks__head { background: linear-gradient(#7361a9, #7361a9) 0 0 / 100% calc(', '.howitworks__head { background: linear-gradient(#7361a9, #7361a9) 0 0 / 100% 100% no-repeat, linear-gradient(#7361a9, #7361a9) 0 0 / 100% calc('],
-  // AFMBP-2816: the title white on tablets too (on the video's yellow squares there).
-  whitetablet: ['how-it-works.css', '@media (max-width: 630px) {\n  .howitworks__head', '@media (max-width: 999.98px) {\n  .howitworks__head'],
-  // AFMBP-2816: the title white on computers too.
-  whitewide: ['how-it-works.css', '@media (max-width: 630px) {\n  .howitworks__head', '@media all {\n  .howitworks__head'],
-  // AFMBP-2826: the line without the owner's last sentence.
-  subold: ['index.html', 'hours of filling out forms. Easy setup and let Bolt cook.</p>', 'hours of filling out forms.</p>'],
-  // AFMBP-2842 (owner, 12-14: "no protector on the line"): PR 231's soft white protector behind the line on phones and
-  // tablets again.
-  protback: ['how-it-works.css', '/* AFMBP-2825 (owner, 12-11: "on mobile web', '@media (max-width: 999.98px) { .howitworks__sub::before { content: ""; position: absolute; z-index: -1; pointer-events: none; top: -4px; bottom: -8px; left: max(0px, var(--navx) - 18px); right: max(0px, var(--navx) - 18px); border-radius: 18px; background: rgba(255, 255, 255, 0.95); filter: blur(5px); } }\n/* AFMBP-2825 (owner, 12-11: "on mobile web'],
-  // AFMBP-2842: PR 231's layer for the line on phones and tablets again (z 1, under the stage).
-  subz1: ['how-it-works.css', '/* AFMBP-2825 (owner, 12-11: "on mobile web', '@media (max-width: 999.98px) { .howitworks__sub { z-index: 1; } }\n/* AFMBP-2825 (owner, 12-11: "on mobile web'],
-  // AFMBP-2842: phones: the line white again (AFMBP-2825's), not the hero line's gray.
-  subwhitephone: ['how-it-works.css', '  .howitworks__sub { padding-right', '  .howitworks__sub { color: #ffffff; padding-right'],
-  // AFMBP-2835: phones: the line left-aligned and to the 'b''s mirror on the right (not centered to the Menu button).
-  subleft: ['how-it-works.css', 'padding-right: var(--pad); text-align: center; padding-bottom', 'padding-bottom'],
+  // Computers: the line's box 40 Figma px narrower: it breaks differently, in four lines.
+  subnarrow: ['how-it-works.css', 'calc(24 * var(--tu)) calc(31.97 * var(--tu)) calc(55.064 * var(--tu));', 'calc(64 * var(--tu)) calc(31.97 * var(--tu)) calc(55.064 * var(--tu));'],
+  // Narrower: the line tight under the logo (the stroke through its place).
+  subgap: ['how-it-works.css', '  margin: 31px 0 0;\n', '  margin: 16px 0 0;\n'],
+  // AFMBP-2835: phones: the line left-aligned, and to the 'b''s mirror on the right (not the Menu button).
+  subleft: ['how-it-works.css', '  .howitworks__sub { text-align: center; }\n', ''],
+  subright: ['how-it-works.css', '  .howitworks__head { margin-top: 24px; padding-right: calc(var(--pad) - var(--cm)); }\n', '  .howitworks__head { margin-top: 24px; }\n'],
   // AFMBP-2832/2833: phones: the bands over and under the phone kept (the spaces not halved).
   gapfull: ['spin-phone.js', 'if (innerWidth <= 630) zone = Math.round(', 'if (innerWidth <= 0) zone = Math.round('],
-  // AFMBP-2832: phones: the line's bottom padding kept (the space over the phone short of half).
-  pbfull: ['how-it-works.css', "padding-bottom: calc((clamp(8px, 2vw, 16px) - 3.63px + 0.0076 * clamp(360px, (100cqw - 32px) * 1.12, 600px)) / 2); }", '}'],
+  // AFMBP-2832: phones: the line's old space under it kept (the space over the phone short of half).
+  pbfull: ['how-it-works.css', ' --cgap: calc((clamp(8px, 2vw, 16px) - 3.63px + 0.0076 * clamp(360px, (100cqw - 32px) * 1.12, 600px)) / 2); }', ' }'],
   // AFMBP-2834: the Customers call-outs' old words (in the phone and the hidden list alike).
   custold: [['spin-phone-spec.js', 'text: "Customer |records|"', 'text: "Automatic customer\\n|records|"'], ['spin-phone-spec.js', 'text: "|Sorted| customer list"', 'text: "Automatic customer |sorting|"'], ['index.html', '<p>Customer records. Sorted customer list.</p>', '<p>Automatic customer records. Automatic customer sorting.</p>']],
   // AFMBP-2808: computers: the animation back at full size.
   fullsize: ['how-it-works.css', ' transform: scale(0.8); transform-origin: 50% 50%; }', ' }'],
   // AFMBP-2801: phones: the arrows back at full length.
   arrowfull: ['spin-phone.js', 'const ARROW_COMPACT = 0.5', 'const ARROW_COMPACT = 1'],
-  // AFMBP-2802: phones: the title centered again (not on the nav logo's 'b').
-  titlecenter: ['how-it-works.css', '  padding: clamp(32px, 8vw, 48px) 0 clamp(8px, 2vw, 16px) calc(var(--navx) - 4 * var(--tu)); text-align: left;\n', '  padding: clamp(32px, 8vw, 48px) calc(var(--pad) + 2 * var(--tu)) clamp(8px, 2vw, 16px) var(--pad); text-align: center;\n'],
+  // AFMBP-2802: phones: the title centered (not on the nav logo's 'b').
+  titlecenter: ['how-it-works.css', 'position: relative; width: max-content; margin: 0 0 0 calc(-4 * var(--tu));', 'position: relative; width: max-content; margin: 0 auto;'],
   // AFMBP-2802: phones: the title at its old size ("How" 28px).
   title28: ['how-it-works.css', '--tu: min(calc(35px / 52.691),', '--tu: min(calc(28px / 52.691),'],
   // AFMBP-2823: phones: the title back at its AFMBP-2802 size (not 15% smaller).
@@ -201,7 +189,7 @@ const MUTATE = {
   exact: ['how-it-works.css', 'min-width: calc(100% + 2px); min-height: calc(100% + 2px);', 'min-width: 100%; min-height: 100%;'],
   // A call-out's words changed in the phone, not in the hidden list (or the other way round).
   copy: ['spin-phone-spec.js', 'text: "Qualifies |leads|"', 'text: "Qualifies |jobs|"'],
-  // The stage's height not reserved by the CSS: the page jumps when the script runs.
+  // The stage's height not reserved by the CSS: the page jumps when the script runs (tablets: phones have their own rule).
   noreserve: ['how-it-works.css', '  height: calc(clamp(360px, (100cqw - 32px) * 1.12, 600px) + 2 * clamp(85px, (100cqw - 32px) * .28, 120px));\n', ''],
   // The stage full-bleed (no 16px sides): the call-outs' type and the frames no longer the handoff's.
   bleed: ['how-it-works.css', 'width: calc(100% - 32px); max-width: 1920px;', 'width: 100%; max-width: 1920px;'],
@@ -210,7 +198,7 @@ const MUTATE = {
   // The logo without its alt text: the heading reads "How works".
   alt: ['index.html', 'alt="Bolt" width="554"', 'alt="" width="554"'],
   // The section over the band: the band's phone goes under it.
-  over: ['how-it-works.css', 'position: relative; z-index: 0; container-type: inline-size;', 'position: relative; z-index: 5; container-type: inline-size;'],
+  over: ['how-it-works.css', 'display: flow-root; position: relative; z-index: 0; container-type: inline-size;', 'display: flow-root; position: relative; z-index: 5; container-type: inline-size;'],
   // Something between the band and the section.
   between: ['index.html', '  <!-- ===================== HOW BOLT WORKS ===================== -->', '  <section class="spacer" style="height:24px;background:#fff"></section>'],
 };
@@ -319,6 +307,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let bad = 0, good = 0;
 const ok = (c, m) => { if (c) good++; else { bad++; console.log(`  FAIL ${m}`); } };
 const near = (a, b, tol) => Math.abs(a - b) <= tol;
+const offBy3 = (c, want) => (c ? Math.max(...c.map((v, j) => Math.abs(v - want[j]))) : 255);
+let titleBottom = null;   // the stroke's lowest ink row, at the size being checked
 const f1 = (v) => (Math.round(v * 10) / 10).toString();
 const box = (q) => `[${q.map(f1).join(', ')}]`;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -329,6 +319,7 @@ const hex = (c) => (c ? '#' + c.map((v) => v.toString(16).padStart(2, '0')).join
 
 // The committed logo is Figma's image; the spin phone's screens are the handoff's captures, 2x WebP, light.
 const logoSha = createHash('sha256').update(readFileSync(join(ROOT, LOGO))).digest('hex');
+const brushSha = createHash('sha256').update(readFileSync(join(ROOT, BRUSH))).digest('hex');
 const webps = [];
 for (const d of ['assets/spin-phone', 'assets/spin-phone/clean']) for (const f of readdirSync(join(ROOT, d))) if (/\.webp$/.test(f)) {
   const b = readFileSync(join(ROOT, d, f));
@@ -369,6 +360,7 @@ try {
   const spinImgs = () => ev(`performance.getEntriesByType('resource').filter((e) => /\\/assets\\/spin-phone\\//.test(e.name)).length`);
 
   ok(logoSha === LOGO_SHA, `${LOGO} is Figma's logo image (sha256 ${logoSha.slice(0, 12)}…, want ${LOGO_SHA.slice(0, 12)}…)`);
+  ok(brushSha === BRUSH_SHA, `${BRUSH} is Figma's stroke, unchanged (sha256 ${brushSha.slice(0, 12)}…, want ${BRUSH_SHA.slice(0, 12)}…)`);
   ok(webps.length === 9 && webps.every((x) => x.riff && x.w === 804 && x.h === 1748 && x.bytes <= 100 * 1024) && webps.reduce((s, x) => s + x.bytes, 0) <= 600 * 1024,
     `the spin phone's 9 screen images are WebP at 2x (804x1748), at most 100 KB each and 600 KB together (${webps.map((x) => `${x.f.split('/').pop()} ${x.w}x${x.h} ${Math.round(x.bytes / 1024)}KB`).join(', ')})`);
 
@@ -379,7 +371,9 @@ try {
     const shown = [...document.querySelectorAll('body > section, main > section')].filter((s) => getComputedStyle(s).display !== 'none' && s.getBoundingClientRect().height > 0);
     const i = shown.indexOf(sec);
     const h2 = sec && sec.querySelector('h2'), how = sec && sec.querySelector('.howitworks__how'), logo = sec && sec.querySelector('.howitworks__logo'), works = sec && sec.querySelector('.howitworks__works');
-    const sub = sec && sec.querySelector('.howitworks__sub'), lead = document.querySelector('.hero__lead');
+    const sub = sec && sec.querySelector('.howitworks__sub'), lead = document.querySelector('.hero__lead'), head = sec && sec.querySelector('.howitworks__head');
+    // what shows: an element's opacity times its ancestors' (the card fades in with everything in it)
+    const shows = (e) => { let o = 1; for (let n = e; n && n !== sec; n = n.parentElement) o *= +getComputedStyle(n).opacity; return String(o); };
     const bg = sec && sec.querySelector('.howitworks__bg'), stage = sec && sec.querySelector('.hiw-stage'), feats = sec && sec.querySelector('.howitworks__feats');
     const cs = (e) => e && getComputedStyle(e);
     const said = (e) => [...e.childNodes].map((n) => n.nodeType === 3 ? n.textContent : n.tagName === 'IMG' ? ' ' + (n.getAttribute('alt') || '') + ' ' : said(n)).join('');
@@ -390,14 +384,17 @@ try {
       vw, sec: R(sec), id: sec && sec.id, afterBand: !!band && band.nextElementSibling === sec, next: i >= 0 && shown[i + 1] ? shown[i + 1].className.split(' ')[0] : null,
       nextTop: i >= 0 && shown[i + 1] ? R(shown[i + 1]).y : null, secZ: cs(sec).zIndex, secPos: cs(sec).position, bandZ: band && cs(band).zIndex, bandPos: band && cs(band).position,
       label: label === h2, h2tag: h2 && h2.tagName, said: h2 && said(h2).replace(/\\s+/g, ' ').trim(),
-      h2: R(h2), h2pt: h2 && parseFloat(cs(h2).paddingTop), h2pos: h2 && cs(h2).position, rv: h2 && h2.classList.contains('rv'), rvIn: h2 && h2.classList.contains('rv--in'), opacity: h2 && cs(h2).opacity,
+      h2: R(h2), h2pt: h2 && parseFloat(cs(h2).paddingTop), h2pos: h2 && cs(h2).position, opacity: h2 && shows(h2),
+      card: R(head), cardHas: !!head && head.contains(h2) && head.contains(sub), cardRv: head && [...head.classList], h2Rv: h2 && h2.classList.contains('rv'),
+      cardCs: head && { bg: cs(head).backgroundColor, img: cs(head).backgroundImage, r: cs(head).borderRadius, shadow: cs(head).boxShadow, z: cs(head).zIndex, pos: cs(head).position, filter: cs(head).filter },
+      prots: [head, h2, sub].filter(Boolean).map((e) => getComputedStyle(e, '::before').content),
+      brush: h2 && (() => { const b = getComputedStyle(h2, '::after'); return { content: b.content, img: b.backgroundImage, pos: b.position, pe: b.pointerEvents, w: parseFloat(b.width), h: parseFloat(b.height), left: parseFloat(b.left), top: parseFloat(b.top), tilt: b.transform === 'none' ? 0 : (() => { const m = new DOMMatrix(b.transform); return Math.atan2(m.b, m.a) * 180 / Math.PI; })() }; })(),
+      logoFilter: logo && cs(logo).filter,
       how: R(how), howText: how && how.textContent, howFont: how && { fam: cs(how).fontFamily, w: cs(how).fontWeight, fs: parseFloat(cs(how).fontSize), color: cs(how).color },
       works: R(works), worksText: works && works.textContent, worksFont: works && { fam: cs(works).fontFamily, w: cs(works).fontWeight, fs: parseFloat(cs(works).fontSize), tt: cs(works).textTransform, color: cs(works).color },
       navLogo: R(document.querySelector('header.nav .logo img')), menu: R(document.querySelector('header.nav .nav__toggle')),
-      sub: R(sub), subNext: !!sub && !!h2 && h2.nextElementSibling === sub, subText: sub && sub.textContent, subRv: sub && sub.classList.contains('rv'), subOpacity: sub && cs(sub).opacity,
+      sub: R(sub), subNext: !!sub && !!h2 && h2.nextElementSibling === sub, subText: sub && sub.textContent, subRv: sub && sub.classList.contains('rv'), subOpacity: sub && shows(sub),
       subFont: sub && { fam: cs(sub).fontFamily, w: cs(sub).fontWeight, fs: parseFloat(cs(sub).fontSize), lh: parseFloat(cs(sub).lineHeight), color: cs(sub).color, pos: cs(sub).position, pl: parseFloat(cs(sub).paddingLeft), pr: parseFloat(cs(sub).paddingRight), pb: parseFloat(cs(sub).paddingBottom), ta: cs(sub).textAlign },
-      subZ: sub && cs(sub).zIndex,
-      subProt: sub && (() => { const p = getComputedStyle(sub, '::before'); return { content: p.content, pos: p.position, z: p.zIndex, bg: p.backgroundColor, filter: p.filter, top: p.top, bottom: p.bottom, left: p.left, right: p.right }; })(),
       subLastB: sub ? (() => { const g = document.createRange(); g.selectNodeContents(sub); const rs = [...g.getClientRects()].filter((q) => q.width > 0); return rs.length ? Math.max(...rs.map((q) => q.bottom)) + scrollY : null; })() : null,
       subTextX: sub ? (() => { const g = document.createRange(); g.selectNodeContents(sub); const rs = [...g.getClientRects()].filter((q) => q.width > 0); return rs.map((q) => [q.left + scrollX, q.right + scrollX]); })() : [],
       subLines: sub ? (() => { const g = document.createRange(); g.selectNodeContents(sub); return new Set([...g.getClientRects()].filter((q) => q.width > 0).map((q) => Math.round(q.top))).size; })() : 0,
@@ -440,6 +437,17 @@ try {
     // (not enumerable: the boxes stay the only values)
     return Object.defineProperties(out, { px: { value: px }, base: { value: base }, clip: { value: clip } });
   };
+  // AFMBP-2857: the stroke's ink (a pseudo-element): the same shot with it and without it.
+  const strokeInk = async (clip) => {
+    await vis('.hiwphone', 'hidden'); await frames(); await sleep(60);
+    const A = await shot(clip);
+    await ev(`(() => { const s = document.createElement('style'); s.id = '__nobrush'; s.textContent = '.howitworks__title::after { visibility: hidden !important; }'; document.head.append(s); })()`); await frames(); await sleep(60);
+    const B = await shot(clip);
+    await ev(`document.getElementById('__nobrush').remove()`); await vis('.hiwphone', '');
+    let l = 1e9, tp = 1e9, r = -1, b = -1, top = -1, px = null;
+    for (let y = 0; y < A.h; y++) for (let x = 0; x < A.w; x++) { const a = A.at(x, y), c = B.at(x, y), d = Math.abs(a[0] - c[0]) + Math.abs(a[1] - c[1]) + Math.abs(a[2] - c[2]); if (d > 90) { if (x < l) l = x; if (x > r) r = x; if (y < tp) tp = y; if (y > b) b = y; } if (d > top) { top = d; px = a; } }
+    return r < 0 ? null : { box: [clip.x + l, clip.y + tp, clip.x + r + 1, clip.y + b + 1], px };
+  };
   // The call-outs' words (each call-out's text, in page px) and the phone's display quad (rest pose, page px).
   const CALLOUTS = `(() => { const st = document.querySelector('.hiw-stage').getBoundingClientRect();
     const cos = [...document.querySelectorAll('.hiw-chalk g[data-co]')].filter((g) => g.style.display !== 'none').map((g) => {
@@ -456,8 +464,8 @@ try {
   for (const [W, H] of SIZES) {
     const key = `${W}x${H}`, wide = W >= WIDE;
     await load(W, H);
-    const before = await ev(`(() => { const h = document.querySelector('.howitworks__title'); return h ? getComputedStyle(h).opacity : null; })()`);
-    ok(before === '0', `${key}: before the section is reached its title is hidden to fade in (opacity ${before}, want 0)`);
+    const before = await ev(`(() => { const h = document.querySelector('.howitworks__head'); return h ? getComputedStyle(h).opacity : null; })()`);
+    ok(before === '0', `${key}: before the section is reached its card, with the title in it, is hidden to fade in (opacity ${before}, want 0)`);
     // The stage's height is reserved by the CSS before the spin phone starts (the section is far below).
     const pre = await ev(`(() => { const s = document.querySelector('.hiw-stage'); return s && { h: s.offsetHeight, w: s.offsetWidth, started: s.children.length }; })()`);
     await ev(`(() => { const s = document.createElement('style'); s.textContent = 'header, .nav, .floating-cta { visibility: hidden !important; }'; document.head.append(s); })()`);
@@ -476,13 +484,11 @@ try {
     ok(M.next === 'pricing' && near(M.nextTop, M.sec.b, 0.5), `${key}: the next shown section is ${M.next}, starting ${M.nextTop == null ? '-' : f1(M.nextTop - M.sec.b)}px after this one ends (want pricing, 0)`);
     ok(M.label && M.h2tag === 'H2' && M.said === 'How Bolt works', `${key}: the section is labelled by its heading, which reads "${M.said}" (want "How Bolt works")`);
     ok(M.howText === 'How' && M.worksText === 'works' && M.logoAlt === 'Bolt', `${key}: the parts are "${M.howText}", the logo (alt "${M.logoAlt}"), "${M.worksText}"`);
-    // AFMBP-2816 (owner, 12-10): on phones (630px and narrower) the title is white (#ffffff); tablets and computers keep
-    // it navy (wider, it sits on the video's yellow squares, where the white barely reads).
-    const white = W <= 630, inkColor = white ? 'rgb(255, 255, 255)' : 'rgb(24, 10, 83)', inkName = white ? 'white (#ffffff)' : 'navy';
-    ok(/^"?Inter/.test(M.howFont.fam) && M.howFont.w === '500' && M.howFont.color === inkColor, `${key}: "How" is Inter 500 ${inkName} (${M.howFont.fam.split(',')[0]} ${M.howFont.w} ${M.howFont.color})`);
-    ok(/^"?Inter/.test(M.worksFont.fam) && M.worksFont.w === '500' && M.worksFont.tt === 'none' && M.worksFont.color === inkColor, `${key}: "works" is Inter 500 ${inkName} like "How" (the owner's 12-10 node; ${M.worksFont.fam.split(',')[0]} ${M.worksFont.w}, text-transform ${M.worksFont.tt}, ${M.worksFont.color})`);
+    const inkColor = 'rgb(24, 10, 83)';
+    ok(/^"?Inter/.test(M.howFont.fam) && M.howFont.w === '500' && M.howFont.color === inkColor, `${key}: "How" is Inter 500 navy (${M.howFont.fam.split(',')[0]} ${M.howFont.w} ${M.howFont.color})`);
+    ok(/^"?Inter/.test(M.worksFont.fam) && M.worksFont.w === '500' && M.worksFont.tt === 'none' && M.worksFont.color === inkColor && M.logoFilter === 'none', `${key}: "works" is Inter 500 navy like "How", the logo as drawn (${M.worksFont.fam.split(',')[0]} ${M.worksFont.w}, text-transform ${M.worksFont.tt}, ${M.worksFont.color}; logo filter ${M.logoFilter})`);
     ok(M.logoSrc === `/${LOGO}` && M.logoNat[0] === 554 && M.logoNat[1] === 230, `${key}: the logo is ${M.logoSrc} (${M.logoNat.join('x')}; want /${LOGO}, 554x230)`);
-    ok(M.rv && M.rvIn && M.opacity === '1', `${key}: the title fades in once the section is on screen (rv ${M.rv}, shown ${M.rvIn}, opacity ${M.opacity})`);
+    ok(M.cardRv && M.cardRv.includes('rv') && M.cardRv.includes('rv--in') && !M.h2Rv && M.opacity === '1', `${key}: the card fades in with the title once the section is on screen (the card ${M.cardRv && M.cardRv.join(' ')}, the title's own fade ${M.h2Rv}, opacity ${M.opacity})`);
     ok(M.fonts, `${key}: Inter and Permanent Marker are loaded`);
     ok(M.secPos === 'relative' && M.bandPos === 'relative' && +M.secZ < +M.bandZ, `${key}: the section (z ${M.secZ}) stays under the band (z ${M.bandZ}), whose phone hangs over it`);
     ok(!M.past.length && M.sec.x === 0 && near(M.sec.w, M.vw, 0.5), `${key}: the section is the window's width (${f1(M.sec.w)} of ${M.vw}) and nothing in it reaches past the window${M.past.length ? ` (${M.past.join(', ')})` : ''}`);
@@ -499,103 +505,105 @@ try {
     ok(SPEC_WORDS.includes('Customer records') && SPEC_WORDS.includes('Sorted customer list') && !SPEC_WORDS.some((w) => /Automatic customer/.test(w)),
       `${key}: the Customers call-outs read "Customer records" and "Sorted customer list" (${SPEC_WORDS.filter((w) => /ustomer/.test(w)).join(' | ')})`);
 
-    // The title: its size; computers at Figma's bottom-left place over the stage, phones above the stage, centered.
-    // AFMBP-2824: 1 Figma px = the section's width / 1919, at most 1920 / 1919: wider, the title and the line keep their
-    // 1920 size and place beside the stage (--ox: the room either side of the 1920 the stage stops at).
-    const u = Math.min(M.vw, 1920) / 1919, ox = wide ? Math.max(0, (M.vw - 1920) / 2) : 0;
-    // AFMBP-2802: phones and tablets: 25% bigger ("How" 35px), the H's left edge on the nav logo's 'b' (its stem 23/357 of
-    // the logo's height in), as much room at the right; smaller only to fit. AFMBP-2823 (owner, 12-10): phones (630px and
+    // AFMBP-2824: 1 Figma px = the section's width / 1919, at most 1920 / 1919: wider, the card keeps its 1920 size and
+    // place beside the stage (--ox: the room either side of the 1920 the stage stops at).
+    const u = Math.min(M.vw, 1920) / 1919, ox = wide ? Math.max(0, (M.vw - 1920) / 2) : 0, phone = W <= 630;
+    // AFMBP-2802: phones and tablets: "How" 35px, the H's left edge on the nav logo's 'b' (its stem 23/357 of the logo's
+    // height in), as much room at the right; smaller only to fit. AFMBP-2823 (owner, 12-10): phones (630px and
     // narrower): 85% of that at every width ("How" 29.75px), still on the 'b'.
     const navx = M.navLogo.x + M.navLogo.h * 23 / 357;
     // AFMBP-2824: computers: "How" and "works" Figma's 40 (the logo the same); narrower: the earlier 52.691 and 53.
     const T = wide ? TITLE_W : TITLE_N, IK = wide ? INK_W : INK_N, howU = wide ? 40 : 52.691, worksU = wide ? 40 : 53;
-    const tu = M.howFont.fs / howU, wantTu = wide ? Math.max(u, 28 / 52.691) : (W <= 630 ? 0.85 : 1) * Math.min(35 / 52.691, (M.vw - 2 * navx) / 444);
+    const tu = M.howFont.fs / howU, wantTu = wide ? Math.max(u, 28 / 52.691) : (phone ? 0.85 : 1) * Math.min(35 / 52.691, (M.vw - 2 * navx) / 444);
     ok(near(tu, wantTu, 0.002) && near(M.worksFont.fs, worksU * tu, 0.05), `${key}: "How" ${f1(M.howFont.fs)}px (want ${f1(howU * wantTu)}), "works" ${f1(M.worksFont.fs)}px (Figma's ${worksU} to ${howU})`);
+
+    // AFMBP-2857: the white card the title and the line stand in: its look, then its place.
+    const C0 = M.card, K = M.cardCs;
+    ok(C0 && M.cardHas && K.bg === 'rgb(255, 255, 255)' && K.img === 'none' && K.r === '10px' && K.shadow === CARD.shadow && K.filter === 'none' && K.z === '2' && M.prots.every((c) => c === 'none' || c === 'normal'),
+      `${key}: the title and the line in one white card (#fff, corners 10, the trust cards' shadow, over the stage), no protector on either (${JSON.stringify(K)}, holds both ${M.cardHas}, ::before ${M.prots.join(' / ')})`);
+    // (the stage's height on computers: 60% of its width, 560 to 820; the phone's drawn left side is 25.65% of it from the middle)
+    const stH = clamp(Math.min(M.vw - 32, 1920) * 0.6, 560, 820), room = M.vw / 2 - 0.2565 * stH - CARD.w * tu;
+    const capY = clamp(0.02 * M.vw, 8, 16), cgap = phone ? (capY - 3.63 + 0.0076 * clamp((M.vw - 32) * 1.12, 360, 600)) / 2 : capY;
     if (wide) {
-      ok(M.h2pos === 'absolute' && near(M.h2.x - M.sec.x, ox + T.x * u, 0.6) && near(M.sec.b - M.h2.b, T.bottom * u, 0.6) && near(M.h2.h, T.h * tu, 0.6) && M.h2pt === 0,
-        `${key}: the title at Figma's bottom-left place: its box ${f1(M.h2.x - M.sec.x)} in, its bottom ${f1(M.sec.b - M.h2.b)} above the section's, ${f1(M.h2.h)} tall (want ${f1(ox + T.x * u)}, ${f1(T.bottom * u)}, ${f1(T.h * tu)})`);
+      const wantL = ox + Math.min(CARD.x * u, room / 2), wantB = Math.min(CARD.bottom * u, 339 - CARD.h * tu);
+      ok(K.pos === 'absolute' && near(C0.x - M.sec.x, wantL, 0.6) && near(M.sec.b - C0.b, wantB, 0.6) && near(C0.w, CARD.w * tu, 0.6) && near(C0.h, CARD.h * tu, 1),
+        `${key}: the card ${f1(C0.w)}x${f1(C0.h)}, ${f1(C0.x - M.sec.x)} in, its bottom ${f1(M.sec.b - C0.b)} above the section's (want ${f1(CARD.w * tu)}x${f1(CARD.h * tu)}, ${f1(wantL)}, ${f1(wantB)}: Figma's, in the middle of the room left of the phone on laptops, 481px down on wide screens)`);
+      ok(near(M.h2.x - C0.x, T.x * tu, 0.6) && near(M.h2.y - C0.y, T.y * tu, 0.6) && near(M.h2.h, T.h * tu, 0.6) && M.h2pt === 0,
+        `${key}: the title at Figma's place in the card: ${f1(M.h2.x - C0.x)} in, ${f1(M.h2.y - C0.y)} down, ${f1(M.h2.h)} tall (want ${f1(T.x * tu)}, ${f1(T.y * tu)}, ${f1(T.h * tu)})`);
     } else {
-      ok(M.h2pos === 'relative' && near(M.h2.y, M.sec.y, 0.5) && M.h2.b <= M.stage.y + 0.5, `${key}: the title tops the section, above the stage (title ${f1(M.h2.y - M.sec.y)}-${f1(M.h2.b - M.sec.y)}, stage from ${f1(M.stage.y - M.sec.y)})`);
-      const wantPt = clamp(0.08 * M.vw, 32, 48);
-      ok(near(M.h2pt, wantPt, 0.5), `${key}: ${f1(M.h2pt)}px over the title (want ${f1(wantPt)})`);
+      const cm = phone ? 8 : Math.max(12, navx - 28), top = phone ? 24 : 28, pt = phone ? 22 : 28, pb = phone ? 20 : 24;
+      ok(K.pos === 'relative' && near(C0.x, cm, 0.6) && near(C0.r, M.vw - cm, 0.6) && near(C0.y - M.sec.y, top, 0.6) && near(M.h2.y - C0.y, pt, 0.6) && !!M.sub && near(C0.b - M.sub.b, pb, 0.6),
+        `${key}: the card page-wide: ${f1(C0.x)} from the left, ${f1(M.vw - C0.r)} from the right, ${f1(C0.y - M.sec.y)} under the band, ${f1(M.h2.y - C0.y)} over the title, ${M.sub ? f1(C0.b - M.sub.b) : '-'} under the line (want ${f1(cm)}, ${f1(cm)}, ${top}, ${pt}, ${pb})`);
     }
-    const lineY = M.h2.y + M.h2pt;
-    let titleInk = null;
-    await ev('window.__spinPhone.setT(5.2)'); await frames();   // a held frame: the stage under the title must not move between the shots
+    const lineY = M.h2.y; titleBottom = null;
+    await ev('window.__spinPhone.setT(5.2)'); await frames();   // a held frame: the stage behind the card must not move between the shots
+    // The section painted a color of no part of it: whatever shows through the card, or is missing from it, shows.
+    await ev(`(() => { const s = document.createElement('style'); s.id = '__paint'; s.textContent = '#how-it-works, #how-it-works .hiw-stage { background: #c800c8 !important; }'; document.head.append(s); })()`);
     const ink = await inkOf({ x: 0, y: Math.floor(M.h2.y), width: M.vw, height: Math.ceil(M.h2.h + 4) });
     const xs = Object.values(ink).filter(Boolean);
+    // The ground under every ink pixel's box: #fff, the card's (within 1 level).
+    const offWhite = (im, clip, q) => { let n = 0, at = null; for (let y = q[1]; y < q[3]; y++) for (let x = q[0]; x < q[2]; x++) { const c = im.at(x - clip.x, y - clip.y); if (Math.min(...c) < 254) { n++; at = c; } } return { n, at }; };
     if (xs.length === 3) {
       const L = Math.min(...xs.map((q) => q[0])), R = Math.max(...xs.map((q) => q[2]));
       if (!wide) ok(Math.abs(L - navx) <= 1 && R <= M.vw - navx + 1, `${key}: the title's ink starts on the nav logo's 'b' (${f1(L)}-${f1(R)}, want from ${f1(navx)}, within 1px, and ending by ${f1(M.vw - navx)})`);
-      // (computers: the screen loop below proves the ink clear of the phone and of every call-out)
-      titleInk = [L - M.stage.x, Math.min(...xs.map((q) => q[1])) - M.stage.y, R - M.stage.x, Math.max(...xs.map((q) => q[3])) - M.stage.y];
-      // AFMBP-2813 (owner): no protector behind the title (it had one since AFMBP-2776, solid since AFMBP-2802).
-      const P = await ev(`(() => { const h = document.querySelector('.howitworks__title'), c = getComputedStyle(h, '::before'); return { content: c.content, bg: c.backgroundColor, w: c.width }; })()`);
-      ok(P.content === 'none' || P.content === 'normal', `${key}: no protector behind the title's ink (::before ${JSON.stringify(P)})`);
-      // AFMBP-2816: each part drawn in the title's color (its pixel that differs most from the ground: one it covers),
-      // the logo too (drawn white on phones); on phones, with no video (none loads here), the ground under each part's
-      // ink is the section's top-row purple, the white readable on it (4.5:1 or more).
-      const want = white ? [255, 255, 255] : [24, 10, 83];
-      const offBy = (c) => (c ? Math.max(...c.map((v, j) => Math.abs(v - want[j]))) : 255);
-      ok(Object.keys(IK).every((k) => offBy(ink.px[k]) <= 8), `${key}: the title's parts are drawn ${inkName}: ${Object.keys(IK).map((k) => `${k} ${hex(ink.px[k])}`).join(', ')} (want ${hex(want)}, within 8 levels)`);
-      if (white) {
-        let lo = Infinity, at = null;
-        for (const k of Object.keys(IK)) { const q = ink[k]; for (let y = q[1]; y < q[3]; y++) for (let x = q[0]; x < q[2]; x++) { const c = ink.base.at(x - ink.clip.x, y - ink.clip.y), v = contrast(want, c); if (v < lo) { lo = v; at = c; } } }
-        ok(lo >= 4.5, `${key}: with no video the white title still reads: the ground under its ink ${hex(at)}, ${lo.toFixed(2)}:1 (want 4.5:1 or more)`);
-      }
+      const want = [24, 10, 83], offBy = (c) => (c ? Math.max(...c.map((v, j) => Math.abs(v - want[j]))) : 255);
+      ok(Object.keys(IK).every((k) => offBy(ink.px[k]) <= 8), `${key}: the title's parts are drawn navy: ${Object.keys(IK).map((k) => `${k} ${hex(ink.px[k])}`).join(', ')} (want ${hex(want)}, within 8 levels)`);
+      const w = Object.keys(IK).map((k) => [k, offWhite(ink.base, ink.clip, ink[k])]);
+      ok(w.every(([, q]) => q.n === 0), `${key}: the ground under the title is the card's #fff, whatever is behind it (${w.map(([k, q]) => `${k}: ${q.n} px off${q.n ? `, ${hex(q.at)}` : ''}`).join('; ')})`);
       const cx = M.how.x;
-      // Chrome's Inter runs up to 2.5 Figma px wider than Figma's at 2560 (1.33x); on a solid white behind it
-      // (AFMBP-2802) the letters' faintest edge pixels count as ink too (up to 3.2 at 1280).
+      // Chrome's Inter runs up to 2.5 Figma px wider than Figma's at 2560 (1.33x); on white the letters' faintest edge
+      // pixels count as ink too (up to 3.2 at 1280).
       const tol = Math.max(3.5, 2 / tu);
       for (const k of Object.keys(IK)) {
         const q = ink[k], fig = [(q[0] - cx) / tu + T.x, (q[1] - lineY) / tu + T.y, (q[2] - cx) / tu + T.x, (q[3] - lineY) / tu + T.y], d = fig.map((v, j) => v - IK[k][j]);
         ok(d.every((v) => Math.abs(v) <= tol), `${key}: "${k}" ink placed as in Figma's title: ${box(fig)} (want ${box(IK[k])}, within ${f1(tol)}; off ${box(d)})`);
       }
+      // AFMBP-2857: the stroke under the title.
+      const bc = { x: 0, y: Math.floor(M.h2.y), width: M.vw, height: Math.ceil((M.sub ? M.sub.b : M.h2.b) - M.h2.y) }, si = await strokeInk(bc), B = M.brush;
+      ok(B && B.content === '""' && B.pos === 'absolute' && B.pe === 'none' && /\/assets\/brush\/how-it-works-title\.svg/.test(B.img) && near(B.w / B.h, 379.182 / 15.308, 0.05) && near(B.tilt, -0.66, 0.02) && si && offBy3(si.px, [252, 189, 17]) <= 12,
+        `${key}: the stroke under the title: Figma's vector at its own proportions, tilted -0.66deg, in the brand's yellow (${JSON.stringify(B && { img: (B.img || '').split('/').pop(), w: f1(B.w), h: f1(B.h), tilt: B.tilt.toFixed(2) })}, drawn ${si ? hex(si.px) : 'nowhere'})`);
+      if (si) {
+        const b = si.box, logoB = ink.logo[3];
+        if (wide) {
+          const fig = [(b[0] - cx) / tu + T.x, (b[1] - lineY) / tu + T.y, (b[2] - cx) / tu + T.x, (b[3] - lineY) / tu + T.y], d = fig.map((v, j) => v - BRUSH_INK[j]);
+          ok(d.every((v) => Math.abs(v) <= tol), `${key}: the stroke's ink where Figma draws it: ${box(fig)} (want ${box(BRUSH_INK)}, within ${f1(tol)}; off ${box(d)})`);
+        } else ok(b[0] >= L - 6 * tu && b[0] <= L + 1 && b[2] >= R - 10 * tu && b[2] <= R + 4 * tu, `${key}: the stroke runs under the whole title, from the H to the last s: ${f1(b[0])}-${f1(b[2])} under the ink's ${f1(L)}-${f1(R)}`);
+        ok(b[1] >= logoB + 1, `${key}: the stroke starts ${f1(b[1] - logoB)}px under the logo (want 1 or more)`);
+        titleBottom = b[3];
+      }
     } else ok(false, `${key}: the title's three parts drawn (have ${Object.keys(ink).filter((k) => ink[k]).join(', ')})`);
 
-    // AFMBP-2824 (owner, 12-10): the line under the title, the owner's words, Inter 400 in the brand's ink.
-    let subInk = null;
+    // The line under the title, the owner's words (AFMBP-2857: the card's), Inter 400 in the card's gray.
     if (!M.sub || !M.subFont) ok(false, `${key}: the line under the title (.howitworks__sub) is there`);
     else {
       ok(M.subNext && M.subText === SUB_TEXT, `${key}: the line follows the title and reads the owner's words ("${M.subText}")`);
-      const subColor = SUB_COLOR;
-      ok(/^"?Inter/.test(M.subFont.fam) && M.subFont.w === '400' && M.subFont.color === subColor, `${key}: the line is Inter 400 in the hero line's gray at every width (AFMBP-2842) (${M.subFont.fam.split(',')[0]} ${M.subFont.w} ${M.subFont.color}; want ${subColor})`);
+      ok(/^"?Inter/.test(M.subFont.fam) && M.subFont.w === '400' && M.subFont.color === SUB_COLOR, `${key}: the line is Inter 400 in Figma's #707070 (${M.subFont.fam.split(',')[0]} ${M.subFont.w} ${M.subFont.color})`);
       ok(M.subRv && M.subOpacity === '1', `${key}: the line fades in after the title (rv ${M.subRv}, opacity ${M.subOpacity})`);
-      // AFMBP-2842 (owner, 12-14: "no protector on the line"): at every width the line is on the video itself, no
-      // protector behind it, in its own layer over the stage.
-      ok(M.subProt && M.subProt.content === 'none' && M.subZ === '2', `${key}: the line on the video itself, no protector (::before ${M.subProt && M.subProt.content}, z ${M.subZ}; want none, z 2)`);
-      if (wide) {
-        ok(M.subFont.pos === 'absolute' && near(M.sub.x - M.sec.x, ox + SUB.x * u, 0.6) && near(M.sec.b - M.sub.y, SUB.top * u, 0.6) && near(M.sub.w, SUB.w * tu, 0.6) && near(M.subFont.fs, SUB.fs * tu, 0.05) && near(M.subFont.lh, SUB.lh * tu, 0.05) && M.subLines === SUB.lines,
-          `${key}: the line at Figma's place: its box ${f1(M.sub.x - M.sec.x)} in, its top ${f1(M.sec.b - M.sub.y)} above the section's bottom, ${f1(M.sub.w)} wide, ${f1(M.subFont.fs)}/${f1(M.subFont.lh)}px, ${M.subLines} lines (want ${f1(ox + SUB.x * u)}, ${f1(SUB.top * u)}, ${f1(SUB.w * tu)}, ${f1(SUB.fs * tu)}/${f1(SUB.lh * tu)}, ${SUB.lines})`);
-        const si = await inkOf({ x: 0, y: Math.floor(M.sub.y), width: M.vw, height: Math.ceil(M.sub.h + 4) }, { sub: '.howitworks__sub' });
-        if (si.sub) {
-          const q = si.sub, fig = [(q[0] - M.sub.x) / tu + SUB.x, (q[1] - M.sub.y) / tu + SUB.y, (q[2] - M.sub.x) / tu + SUB.x, (q[3] - M.sub.y) / tu + SUB.y], d = fig.map((v, j) => v - SUB.ink[j]);
-          // (a 491-Figma-px line: Chrome's Inter runs up to about 1% wider than Figma's)
-          const tol2 = [Math.max(3.5, 2 / tu), Math.max(3.5, 2 / tu), Math.max(6, 2 / tu), Math.max(3.5, 2 / tu)];
-          ok(d.every((v, j) => Math.abs(v) <= tol2[j]), `${key}: the line's ink placed as in Figma's: ${box(fig)} (want ${box(SUB.ink)}; off ${box(d)})`);
-          subInk = [q[0] - M.stage.x, q[1] - M.stage.y, q[2] - M.stage.x, q[3] - M.stage.y];
-        } else ok(false, `${key}: the line under the title drawn`);
-      } else {
+      const li = await inkOf({ x: 0, y: Math.floor(M.sub.y), width: M.vw, height: Math.ceil(M.sub.h + 2) }, { sub: '.howitworks__sub' });
+      if (li.sub) {
+        const q = li.sub, g = offWhite(li.base, li.clip, q), cr = contrast(SUB_GRAY, [255, 255, 255]);
+        ok(g.n === 0 && cr >= 4.5, `${key}: the ground under the line is the card's #fff, whatever is behind it (${g.n} px off${g.n ? `, ${hex(g.at)}` : ''}): the gray at ${cr.toFixed(2)}:1 (want 4.5:1 or more)`);
+        ok(titleBottom != null && q[1] - titleBottom >= 8, `${key}: the line's letters start ${titleBottom == null ? '-' : f1(q[1] - titleBottom)}px under the title's stroke (want 8 or more)`);
+        if (wide) {
+          const fig = [(q[0] - C0.x) / tu, (q[1] - C0.y) / tu, (q[2] - C0.x) / tu, (q[3] - C0.y) / tu], d = fig.map((v, j) => v - SUB.ink[j]);
+          // (a 499-Figma-px line: Chrome's Inter runs up to about 1% wider than Figma's)
+          const t1 = Math.max(3.5, 2 / tu), tol2 = [t1, t1, Math.max(7, 2 / tu), t1];
+          ok(near(M.subFont.fs, SUB.fs * tu, 0.05) && near(M.subFont.lh, SUB.lh * tu, 0.05) && M.subLines === SUB.lines && d.every((v, j) => Math.abs(v) <= tol2[j]),
+            `${key}: the line ${f1(M.subFont.fs)}/${f1(M.subFont.lh)}px in ${M.subLines} lines (want ${f1(SUB.fs * tu)}/${f1(SUB.lh * tu)}, ${SUB.lines}), its ink placed as in Figma's card: ${box(fig)} (want ${box(SUB.ink)}; off ${box(d)})`);
+        }
+      } else ok(false, `${key}: the line under the title drawn`);
+      if (!wide) {
         ok(M.lead && near(M.subFont.fs, M.lead.fs, 0.01) && near(M.subFont.lh, M.lead.lh, 0.05), `${key}: the line is the hero line's size (${f1(M.subFont.fs)}/${f1(M.subFont.lh)}px; the hero's ${M.lead ? `${f1(M.lead.fs)}/${f1(M.lead.lh)}` : '-'})`);
         // AFMBP-2835 (owner, 12-11): on phones the line runs from the nav logo's 'b' to the Menu button's right edge,
         // centered (each of its lines' ink as far from the one edge as from the other, within 1px); tablets keep the
-        // AFMBP-2824 box (the 'b' and its mirror), left-aligned.
-        const phone = W <= 630, rEdge = phone ? (M.menu ? M.menu.r : NaN) : M.vw - navx;
+        // AFMBP-2824 box (the 'b' and its mirror), left-aligned. AFMBP-2832: the stage starts --cgap under it.
+        const rEdge = phone ? (M.menu ? M.menu.r : NaN) : M.vw - navx;
         const offC = phone ? Math.max(...M.subTextX.map(([l, r]) => Math.abs((l - navx) - (rEdge - r)))) : 0;
-        ok(M.subFont.pos === 'relative' && near(M.sub.x + M.subFont.pl, navx, 0.5) && near(M.sub.r - M.subFont.pr, rEdge, 0.5) && M.subFont.ta === (phone ? 'center' : 'start') && offC <= 1 && near(M.sub.y - M.logo.b, 16, 0.5) && near(M.stage.y, M.sub.b, 0.5),
-          `${key}: the line under the title from the nav logo's 'b': its text box ${f1(M.sub.x + M.subFont.pl)}-${f1(M.sub.r - M.subFont.pr)} (want ${f1(navx)}-${f1(rEdge)}${phone ? ", the Menu button's right edge" : ''}), ${M.subFont.ta} (want ${phone ? 'center' : 'start'}${phone ? `, its lines centered: off by ${f1(offC)}` : ''}), ${f1(M.sub.y - M.logo.b)}px under the logo (want 16), the stage right after it (${f1(M.stage.y - M.sub.b)})`);
-        if (phone) {
-          // AFMBP-2842: with no video (none loads here) the ground under the gray line's ink is the section's near-white
-          // (the purple block behind the title stops at the title's box): the gray reads like the hero line's own.
-          const li = await inkOf({ x: 0, y: Math.floor(M.sub.y), width: M.vw, height: Math.ceil(M.sub.h + 2) }, { sub: '.howitworks__sub' });
-          if (li.sub) {
-            let lo = Infinity, at = null; const q = li.sub;
-            for (let y = q[1]; y < q[3]; y++) for (let x = q[0]; x < q[2]; x++) { const c = li.base.at(x - li.clip.x, y - li.clip.y), v = contrast(SUB_GRAY, c); if (v < lo) { lo = v; at = c; } }
-            ok(lo >= 3, `${key}: with no video the gray line reads: the ground under its ink ${hex(at)}, ${lo.toFixed(2)}:1 (want 3:1 or more, the hero line's own is 3.1)`);
-          } else ok(false, `${key}: the line under the title drawn`);
-        }
+        ok(near(M.sub.x + M.subFont.pl, navx, 0.5) && near(M.sub.r - M.subFont.pr, rEdge, 0.5) && M.subFont.ta === (phone ? 'center' : 'start') && offC <= 1 && near(M.sub.y - M.logo.b, 31, 0.6) && near(M.stage.y, M.sub.b + cgap, 0.6),
+          `${key}: the line under the title from the nav logo's 'b': its text box ${f1(M.sub.x + M.subFont.pl)}-${f1(M.sub.r - M.subFont.pr)} (want ${f1(navx)}-${f1(rEdge)}${phone ? ", the Menu button's right edge" : ''}), ${M.subFont.ta} (want ${phone ? 'center' : 'start'}${phone ? `, its lines centered: off by ${f1(offC)}` : ''}), ${f1(M.sub.y - M.logo.b)}px under the logo (want 31), the stage ${f1(M.stage.y - M.sub.b)}px under it (want ${f1(cgap)})`);
       }
     }
+    await ev(`document.getElementById('__paint').remove()`);
 
     // The stage: size, place, reserved before the script runs.
     const SW = Math.min(M.vw - 32, 1920);
@@ -629,8 +637,9 @@ try {
       await ev(`document.getElementById('gl-only').remove(); scrollTo({ top: ${y0}, behavior: 'instant' })`); await frames();
       if (topRows.length && botRows.length && M.subLastB != null && M.nextTop != null) {
         const dTop = topRows[0], dBot = (sH - hh) + botRows[botRows.length - 1] + 1;   // stage px
+        ok(sTop + dTop - C0.b >= 12, `${key}: the phone starts ${f1(sTop + dTop - C0.b)}px under the card (want 12 or more)`);
         const zone0 = Lo.zone0, over = Lo.zone - dTop, under = dBot - (Lo.zone + Lo.Hp);
-        const lead = M.sub.b - M.subFont.pb - M.subLastB, pbOld = clamp(0.02 * M.vw, 8, 16);
+        const lead = M.sub.b - M.subLastB, pbOld = clamp(0.02 * M.vw, 8, 16);
         const gapTop = sTop + dTop - M.subLastB, gapBot = M.nextTop - (sTop + dBot);
         const oldTop = pbOld + lead + zone0 - over, oldBot = zone0 - under, k = W <= 630 ? 0.5 : 1;
         ok(Math.abs(gapTop - k * oldTop) <= 1.5 && Math.abs(gapBot - k * oldBot) <= 1.5,
@@ -656,17 +665,14 @@ try {
       const hits = [];
       for (let i = 0; i < bx.length; i++) for (let j = i + 1; j < bx.length; j++) if (boxesMeet(bx[i].box, bx[j].box)) hits.push(`${bx[i].id} / ${bx[j].id}`);
       ok(!hits.length, `${key} ${SCREENS[s]}: no call-out's words over another's${hits.length ? ` (${hits.join(', ')})` : ''}`);
-      if (wide && titleInk) {
-        const pad = [titleInk[0] - 6, titleInk[1] - 6, titleInk[2] + 6, titleInk[3] + 6];
-        const tHits = bx.filter((c) => boxesMeet(c.box, pad)).map((c) => c.id);
-        ok(!boxMeetsPoly(pad, phone) && !tHits.length, `${key} ${SCREENS[s]}: the title's ink (with 6px around it) clear of the phone and of every call-out${tHits.length ? ` (meets ${tHits.join(', ')})` : ''}${boxMeetsPoly(pad, phone) ? ' (meets the phone)' : ''}`);
+      // AFMBP-2857: the card clear of the phone and of every call-out's words, on every screen: 8px or more from the phone
+      // (its display with its frame, square-cornered here: the drawn, rounded corner is further still), 14 from the words.
+      {
+        const st = [M.stage.x, M.stage.y], card = [C0.x - st[0], C0.y - st[1], C0.r - st[0], C0.b - st[1]], grown = (d) => [card[0] - d, card[1] - d, card[2] + d, card[3] + d];
+        const cHits = bx.filter((c) => boxesMeet(c.box, grown(wide ? 14 : 6))).map((c) => c.id);
+        const onP = wide && boxMeetsPoly(grown(8), phone);
+        ok(!onP && !cHits.length, `${key} ${SCREENS[s]}: the card clear of the phone and of every call-out's words${cHits.length ? ` (meets ${cHits.join(', ')})` : ''}${onP ? ' (meets the phone)' : ''}`);
       }
-      if (wide && subInk) {
-        // AFMBP-2824: the line under the title too.
-        const pad = [subInk[0] - 6, subInk[1] - 6, subInk[2] + 6, subInk[3] + 6];
-        const sHits = bx.filter((c) => boxesMeet(c.box, pad)).map((c) => c.id);
-        ok(!boxMeetsPoly(pad, phone) && !sHits.length, `${key} ${SCREENS[s]}: the line's ink (with 6px around it) clear of the phone and of every call-out${sHits.length ? ` (meets ${sHits.join(', ')})` : ''}${boxMeetsPoly(pad, phone) ? ' (meets the phone)' : ''}`);
-      } else if (wide) ok(false, `${key} ${SCREENS[s]}: the line's ink measured`);
       // AFMBP-2776: each call-out's words sit on their soft white patch (over the owner's moving mosaic).
       const badProt = bx.filter((c) => !(c.prot && c.prot.fill === '#fff' && c.prot.a === '0.7' && +c.prot.op === 1 && c.prot.blur && c.prot.box[0] <= c.box[0] - 4 && c.prot.box[1] <= c.box[1] - 2 && c.prot.box[2] >= c.box[2] + 4 && c.prot.box[3] >= c.box[3] + 2));
       ok(!badProt.length, `${key} ${SCREENS[s]}: every call-out's words on a blurred white 0.7 patch that covers them${badProt.length ? ` (${badProt.map((c) => `${c.id} ${JSON.stringify(c.prot)} vs ${box(c.box)}`).join('; ')})` : ''}`);
@@ -701,8 +707,8 @@ try {
     const early = await ev(`(() => ({ layers: document.querySelector('.hiw-stage').children.length, api: !!window.__spinPhone }))()`);
     const earlyImgs = await spinImgs();
     ok(early.layers === 0 && !early.api && earlyImgs === 0, `lazy: at the page's top the spin phone has not started (${early.layers} layer(s), ${earlyImgs} screen image(s) fetched)`);
-    // (the title and, AFMBP-2824, the line under it hidden: the frames are the stage alone)
-    await ev(`(() => { const s = document.createElement('style'); s.textContent = 'header, .nav, .floating-cta, .hiwphone, .howitworks__title, .howitworks__sub { visibility: hidden !important; }'; document.head.append(s); })()`);
+    // (the card with the title and the line hidden: the frames are the stage alone)
+    await ev(`(() => { const s = document.createElement('style'); s.textContent = 'header, .nav, .floating-cta, .hiwphone, .howitworks__head { visibility: hidden !important; }'; document.head.append(s); })()`);
     await toSection();
     ok(await waitReady(), 'lazy: on reaching the section it starts and loads its screens');
     // The clock runs on screen (AFMBP-2846: once its stage has shown, after the section's title) and stops off it.
@@ -740,6 +746,7 @@ try {
     await ev(`(() => { const s = document.createElement('style'); s.textContent = 'header, .nav, .floating-cta, .hiwphone { visibility: hidden !important; }'; document.head.append(s); })()`);
     await toSection();
     ok(await waitReady(), 'reduced motion: the spin phone is built');
+    ok((await ev(`getComputedStyle(document.querySelector('.howitworks__head')).opacity`)) === '1', 'reduced motion: the card shows at once');
     await sleep(400);
     const rm = await ev(`(() => { const st = document.querySelector('.hiw-stage'); const shown = [...st.querySelectorAll('.hiw-chalk g[data-co]')].filter((g) => g.style.display !== 'none');
       const written = shown.length > 0 && shown.every((g) => { const ids = [...g.querySelectorAll('g[mask]')].map((m) => m.getAttribute('mask').slice(5, -1)); return ids.every((id) => { const r = document.getElementById(id).querySelector('rect'); return r && +r.getAttribute('width') > 0; }); });
@@ -750,6 +757,20 @@ try {
     ok(!rm.running && rm.screen === 'calls' && rm.shown.length === 3 && rm.written && rm.wind.every((d) => d === 'none') && still / r1.px.length > 0.999,
       `reduced motion: one still frame of the first screen, its call-outs written, no wind (${JSON.stringify(rm)}, ${(still / r1.px.length * 100).toFixed(3)}% unchanged over 0.9s)`);
     await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }] });
+  }
+  // ================= no WebGL: no phone, the card stays =================
+  if (!process.env.SIZES || process.env.FLAT) {
+    const { identifier } = await send('Page.addScriptToEvaluateOnNewDocument', { source: `(() => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, ...a) { return /webgl/.test(t) ? null : g.call(this, t, ...a); }; })()` });
+    for (const [W, H] of [[1440, 900], [768, 1024], [390, 844]]) {
+      await load(W, H);
+      await toSection();
+      await ev(`new Promise((r) => { const t0 = performance.now(); (function w() { const s = document.querySelector('.howitworks'); if ((s.classList.contains('howitworks--flat') && getComputedStyle(s.querySelector('.howitworks__head')).opacity === '1') || performance.now() - t0 > 6000) r(); else setTimeout(w, 60); })(); })`);
+      const F = await ev(`(() => { const s = document.querySelector('.howitworks'), c = s.querySelector('.howitworks__head'), st = s.querySelector('.hiw-stage'), b = (e) => { const q = e.getBoundingClientRect(); return [q.left, q.top, q.right, q.bottom]; }; return { flat: s.classList.contains('howitworks--flat'), stage: st.getBoundingClientRect().height, sec: b(s), card: b(c), in: [...c.children].every((e) => { const q = e.getBoundingClientRect(), k = c.getBoundingClientRect(); return q.left >= k.left && q.right <= k.right && q.top >= k.top && q.bottom <= k.bottom; }), vw: document.documentElement.clientWidth }; })()`);
+      const want = clamp(0.08 * W, 32, 48), over = F.card[1] - F.sec[1], under = F.sec[3] - F.card[3];
+      ok(F.flat && F.stage === 0 && near(over, want, 0.6) && near(under, want, 0.6) && F.card[0] >= 8 && F.card[2] <= F.vw - 8 + 0.5 && F.in,
+        `no WebGL ${W}x${H}: the card stands in the page with ${f1(want)}px over and under it, the title and the line in it (flat ${F.flat}, stage ${F.stage}px, ${f1(over)} / ${f1(under)}, from ${f1(F.card[0])} to ${f1(F.card[2])} of ${F.vw}, holds both ${F.in})`);
+    }
+    await send('Page.removeScriptToEvaluateOnNewDocument', { identifier });
   }
   console.log(bad ? `FAIL ${bad} of ${good + bad}` : `PASS ${good} checks`);
   ws.close();
