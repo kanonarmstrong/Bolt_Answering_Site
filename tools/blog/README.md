@@ -16,7 +16,7 @@ and an IndexNow ping to Bing on every change.
 
 ## One-time setup
 
-GitHub checks WordPress for published posts every 15 minutes, so no GitHub token is needed. The
+GitHub checks WordPress for published posts every 5 minutes, so no GitHub token is needed. The
 site's WordPress.com plan takes plugins (it runs on WordPress.com's plugin hosting), so install
 the Bolt Blog Connector (step 6). Without it, a WordPress post link, which is what sharing plugins
 such as Blog2Social post, opens the WordPress copy instead of boltanswering.com/blog.
@@ -39,12 +39,15 @@ such as Blog2Social post, opens the WordPress copy instead of boltanswering.com/
    feeds go to the public feed. Logged-in users and previews are never forwarded. If a logged-out
    visit still shows the WordPress copy a few minutes later, clear the site's cache in WordPress.com.
 
-**Publishing:** a post appears about 15 minutes after you click Publish (GitHub sometimes runs
-schedules a few minutes late). For an immediate rebuild: GitHub → Actions → "Blog" → Run workflow.
+**Publishing:** a post appears a few minutes after it is published (GitHub sometimes runs
+schedules late). For an immediate rebuild: GitHub → Actions → "Blog" → Run workflow.
+
+**Sharing:** until a post's page is on the site, a link to it has nowhere to land. Let social
+shares (Blog2Social) go out at least 30 minutes after the post's own publish time.
 
 **Optional, instant rebuilds:** Settings → Bolt Blog → paste a GitHub fine-grained token for this
 repo only with "Contents: Read and write". Each publish then rebuilds the blog at once instead
-of within 15 minutes.
+of at the next 5-minute check.
 
 ## Writing a post that does well in search and AI answers
 
@@ -66,7 +69,7 @@ of within 15 minutes.
 
 ## Day to day
 
-- **Publish / update / unpublish / trash** a post: the blog updates within about 15 minutes.
+- **Publish / update / unpublish / trash** a post: the blog updates a few minutes later.
 - **Nothing changed?** GitHub → Actions → "Blog" shows each run and its warnings. "Run workflow"
   rebuilds right away.
 - **Drafts never appear** on the site. Only published posts are read.

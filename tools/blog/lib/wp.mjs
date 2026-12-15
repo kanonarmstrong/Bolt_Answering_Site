@@ -1,6 +1,7 @@
 /* Reads published posts from WordPress's REST API (or from fixture files for tests and
    local previews) and normalizes them into the shape the templates use. Only PUBLISHED
    posts are read; drafts never reach the site. No credentials are needed or used. */
+import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { decodeEntities, stripTags, truncate, slugify } from './util.mjs';
@@ -11,10 +12,13 @@ async function getJson(url) {
   return { data: await res.json(), totalPages: Number(res.headers.get('x-wp-totalpages') || 1) };
 }
 
+/** Every page of one REST route. `fresh` is new on each request (AFMBP-2858): WordPress.com's edge cache answers a
+ *  repeated address with an old copy, which hid new posts and edits from the build for up to an hour, so links shared
+ *  when a post came out led to a page that wasn't there yet. WordPress ignores the parameter. */
 async function getAll(apiBase, route, params) {
   const out = [];
   for (let page = 1; ; page++) {
-    const qs = new URLSearchParams({ per_page: '100', page: String(page), ...params });
+    const qs = new URLSearchParams({ per_page: '100', page: String(page), ...params, fresh: randomUUID() });
     const { data, totalPages } = await getJson(`${apiBase}/${route}?${qs}`);
     out.push(...data);
     if (page >= totalPages) break;
