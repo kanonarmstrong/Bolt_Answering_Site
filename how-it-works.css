@@ -13,23 +13,25 @@
    5.6% of the width). spin-phone.js sets the same height in whole pixels; this rule reserves it before it runs,
    so nothing moves when it does.
 
-   The title keeps Figma's three parts (the owner's 12-10 update of 3061:1452, matched to its ink): "How" (Inter 500,
-   52.691, -0.6586 letter-spacing), the logo (160.31 x 66.867, Figma's FILL of its image) and "works", now Inter 500
-   53 in the navy like "How" (it was Permanent Marker 76). Computers: at Figma's bottom-left place, its left edge 102
-   Figma px in and the logo's bottom 142.53 above the section's (Figma's frame: the logo's bottom at 743.93 of 886.46;
-   1 Figma px = the section's width / 1919, never under the phones' 28px "How"), over the stage, clear of the phone
-   and every call-out (the narrower "works" clears the leaning phone's corner; the marker "works" ran into it).
-   Narrower: above the stage, centered by its ink, "How" 28px (smaller only to fit).
-   AFMBP-2802 (owner, 12-10): narrower than 1000px the title is 25% bigger ("How" 35px, smaller only to fit, keeping
-   the same room at the right as at the left: its ink is 441 Figma px wide, 444 in Chrome's Inter) and starts where the nav's Bolt logo starts: the left edge of "How"'s
-   H on the left edge of the logo's 'b' (--navx: the nav's padding, var(--pad), plus the 'b' stem's place in
-   assets/logo-wordmark.png, 23 of its 357 rows' height in; the nav's logo is 36px tall up to 768px wide, then
-   clamp(30px, 3.375vw, 42px)). The H starts 4 Figma px into its box. */
+   The title and the line under it stand in a white card (AFMBP-2857, the owner, 12-14: "I have decided to use a white
+   container instead of any text protectors for the How Bolt Works title and subtitle. I have also added an underline
+   to the title", Figma 3061:1452's Box 3, 3171:1415): white, the trust cards' 10px corners and shadow, over the stage
+   (z 2), so the words read at every size whatever the video shows behind it. It took the place of every protector
+   the two had: the blurred white ones, and on phones the purple block and the white title.
+   The title keeps Figma's three parts, matched to its ink: "How" (Inter 500, -0.6586 letter-spacing), the logo
+   (Figma's FILL of its image) and "works", in the navy, over the owner's yellow paint-brush stroke (3171:1429).
+   Computers: the card at Figma's bottom-left place (58.9 Figma px in, its bottom 109.5 above the section's; 592 x 268;
+   1 Figma px = the section's width / 1919), clear of the phone and of every call-out. Narrower: above the stage, page-wide.
+   AFMBP-2802 (owner, 12-10): narrower than 1000px "How" is 35px (smaller only to fit) and the title starts where the
+   nav's Bolt logo starts: the left edge of "How"'s H on the left edge of the logo's 'b' (--navx: the nav's padding,
+   var(--pad), plus the 'b' stem's place in assets/logo-wordmark.png, 23 of its 357 rows' height in; the nav's logo is
+   36px tall up to 768px wide, then clamp(30px, 3.375vw, 42px)). The H starts 4 Figma px into its box. */
 .howitworks {
-  position: relative; z-index: 0; container-type: inline-size; background: #f9fbff;
+  display: flow-root; position: relative; z-index: 0; container-type: inline-size; background: #f9fbff;
   --navx: calc(var(--pad) + clamp(30px, 3.375vw, 42px) * 23 / 357);
   --u: calc(100cqw / 1919); --tu: min(calc(35px / 52.691), calc((100cqw - 2 * var(--navx)) / 444));
   --hiw-ml: 12.7; --hiw-mr: 12.6;
+  --cm: max(12px, calc(var(--navx) - 28px)); --cpt: 28px; --cpb: 24px; --cgap: clamp(8px, 2vw, 16px);
 }
 .howitworks__bg { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 .howitworks__vidframe {
@@ -37,18 +39,24 @@
   min-width: calc(100% + 2px); min-height: calc(100% + 2px);
   width: auto; height: auto; aspect-ratio: 16 / 9; border: 0; pointer-events: none;
 }
+/* AFMBP-2857: the card. Narrower than 1000px it is page-wide, in the page's flow: the title and the line keep the
+   places the owner gave them (the title from the nav logo's 'b', the line inside the same margins as every section's
+   line), and the card reaches past them to --cm from the screen's edges: 8px on phones, 12px or more on tablets (28px
+   past the words). The stage starts where it did under the line (AFMBP-2832: the space from the line to the phone), so
+   the card's bottom padding lies over the stage's empty top band (the negative margin). --cgap: that old space under
+   the line. */
+.howitworks__head {
+  position: relative; z-index: 2; box-sizing: border-box;
+  margin: 28px var(--cm) calc(var(--cgap) - var(--cpb)); padding: var(--cpt) calc(var(--navx) - var(--cm)) var(--cpb);
+  background: #fff; border-radius: 10px; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.24);
+}
 /* One line, its box the logo's box: the words take no height (line-height 0) and the spaces between the parts no
    width (font-size 0 on the heading; they keep the heading's text "How Bolt works" for screen readers). The words
-   sit on one baseline, 7.43 above the logo's bottom (Figma: "How"'s baseline at 747.1, the logo's bottom at 754.5).
-   Centered, the line's box would leave its ink 1 Figma px right of center ("How"'s H starts 4 in, "works"'s s ends
-   2 in), so the right padding is 2 more: the ink is centered. */
+   sit on one baseline, 7.43 above the logo's bottom. */
 .howitworks__title {
-  position: relative; z-index: 2; margin: 0;
-  padding: clamp(32px, 8vw, 48px) 0 clamp(8px, 2vw, 16px) calc(var(--navx) - 4 * var(--tu)); text-align: left;
+  position: relative; width: max-content; margin: 0 0 0 calc(-4 * var(--tu));
   white-space: nowrap; font-size: 0; line-height: 0; font-weight: 500; color: var(--navy);
 }
-/* AFMBP-2813 (owner, 12-10: "Remove the white 'text protector' behind 'how Bolt works'"): no protector: the title sits on
-   the background video itself (it had a blurred white rect behind its ink since AFMBP-2776, solid since AFMBP-2802). */
 .howitworks__how { font-size: calc(52.691 * var(--tu)); letter-spacing: calc(-0.6586 * var(--tu)); }
 .howitworks__logo {
   display: inline-block; width: calc(160.227 * var(--tu)); height: calc(66.833 * var(--tu)); max-width: none;
@@ -56,38 +64,28 @@
   margin: 0 calc(var(--hiw-mr) * var(--tu)) 0 calc(var(--hiw-ml) * var(--tu));
 }
 .howitworks__works { font-size: calc(53 * var(--tu)); letter-spacing: calc(-0.6586 * var(--tu)); }
-/* AFMBP-2824 (owner, 12-10: "i updated the how it works section with new copy on desktop" (Figma 3061:1452), "on
-   mobile, the new UX copy should be the same size as the subtitle copy in the hero section"; then "make the subtitle
-   text the same gray as the subtitle text in the hero section if it's over a light backdrop. if that isn't visible,
-   we'll make it the brand's ink color"): the line under the title, the owner's words, Inter 400. Narrower than 1000px
-   it follows the title in the page's flow at the hero line's size (.hero__lead: clamp(18px, 1.55vw, 27px), line
-   height 1.48), starting on the nav logo's 'b' like the title, 16px under the logo (Figma's 24.3 under it at 27px
-   type, at 18px). Its color, by the owner's rule: narrower, the brand's ink (navy), since behind it the video is its
-   yellow and pale purple squares, where the hero line's gray measured 1.0-1.5:1 (navy 3-5:1); computers below.
-   AFMBP-2842 (owner, 12-13: "make this gray"): the hero line's gray at every width now, phones and tablets too. */
+/* AFMBP-2857: the paint-brush stroke under the whole title: Figma's vector 3171:1429, 379.182 x 15.308, turned
+   -0.66deg, its top 6.1 under the logo. --bk: 1 on computers; narrower the words are larger beside the logo (the title's
+   ink 441 wide, 378 on computers), so the stroke is drawn that much larger, to run from the H to the last s there too. */
+.howitworks__title::after {
+  content: ""; position: absolute; pointer-events: none; --bk: 1.1667;
+  left: calc(0.5 * var(--tu)); top: calc(72.9 * var(--tu)); width: calc(379.182 * var(--bk) * var(--tu)); height: calc(15.308 * var(--bk) * var(--tu));
+  background: url("assets/brush/how-it-works-title.svg?v=1") no-repeat 0 0 / 100% 100%;
+  transform: rotate(-0.66deg); transform-origin: 50% 38.24%;
+}
+/* AFMBP-2824 (owner, 12-10): the line under the title, the owner's words, Inter 400. Narrower than 1000px it follows the
+   title at the hero line's size (.hero__lead: clamp(18px, 1.55vw, 27px), line height 1.48), starting on the nav logo's
+   'b' like the title. AFMBP-2857: 31px under the logo (Figma's 46.6 at its 27px type, at 18px), with the stroke between
+   them, in the card's gray, Figma's #707070 (it was the hero line's #839393, AFMBP-2842): 4.9:1 on the white. */
 .howitworks__sub {
-  position: relative; z-index: 2; margin: calc(16px - clamp(8px, 2vw, 16px)) 0 0;
-  padding: 0 var(--navx) clamp(8px, 2vw, 16px);
-  font-weight: 400; font-size: clamp(18px, 1.55vw, 27px); line-height: 1.48; color: var(--gray);
+  margin: 31px 0 0;
+  font-weight: 400; font-size: clamp(18px, 1.55vw, 27px); line-height: 1.48; color: #707070;
 }
-/* AFMBP-2816 (owner, 12-10: "Make 'how Bolt works' section title #ffffff white on mobile"): on phones (630px and
-   narrower, the site's phone layout) the whole title is white: "How", "works" and the logo (its image drawn white:
-   every pixel black, then inverted, so its shape and soft edges stay). There it sits on the background video's darker
-   top row, mostly its purple squares. Tablets keep the navy: wider, the title moves onto the video's yellow squares
-   (white on them measured 1.5-2.4:1), and computers have it on the video's white bottom. The video loads as the
-   section nears the screen; until it shows, or if it can't, the section is near-white, so behind the title, under the
-   video, its top is the video's top-row purple (#7361a9, that row's average), as tall as the title's box (AFMBP-2842:
-   the title's box only again; the gray line under it keeps the section's near-white, where it reads like the hero's).
-   The block's own background paints under the video, so the playing video covers it. */
-@media (max-width: 630px) {
-  .howitworks__head { background: linear-gradient(#7361a9, #7361a9) 0 0 / 100% calc(clamp(32px, 8vw, 48px) + 66.867 * var(--tu) + clamp(8px, 2vw, 16px)) no-repeat; }
-  .howitworks__title { color: #ffffff; }
-  .howitworks__logo { filter: brightness(0) invert(1); }
-}
-/* AFMBP-2823 (owner, 12-10: "Reduce the size of the title on mobile by 15% too"): on phones (630px and narrower, as the
-   white above) the whole title is 85% of its AFMBP-2802 size at every width: "How" 29.75px (was 35), and where it was
-   already smaller to fit, 85% of that. It still starts on the nav logo's 'b' (its left padding follows --tu); the space
-   above and below it stays, its box is the smaller logo's height. */
+/* Tablets only (phones and computers break where Figma's card does): no last line of one word. */
+@media (min-width: 631px) and (max-width: 999.98px) { .howitworks__sub { text-wrap: pretty; } }
+/* AFMBP-2823 (owner, 12-10: "Reduce the size of the title on mobile by 15% too"): on phones (630px and narrower, the
+   site's phone layout) the whole title is 85% of its AFMBP-2802 size at every width: "How" 29.75px (was 35), and where it
+   was already smaller to fit, 85% of that. It still starts on the nav logo's 'b'. */
 @media (max-width: 630px) {
   .howitworks { --tu: calc(0.85 * min(calc(35px / 52.691), calc((100cqw - 2 * var(--navx)) / 444))); }
 }
@@ -123,52 +121,54 @@
   .howitworks { --navx: calc(var(--pad) + 36px * 23 / 357); }
 }
 @media (min-width: 1000px) {
-  .howitworks { --tu: max(var(--u), calc(28px / 52.691)); --hiw-ml: 14.97; --hiw-mr: 9.64; --u: calc(min(100cqw, 1920px) / 1919); --ox: max(0px, (100cqw - 1920px) / 2); }
-  /* AFMBP-2824 (Figma 3061:1452's 12-10 update): "How" and "works" Inter 500 40 (were 52.691 and 53), the logo the
-     same; the title's box 125 in, the logo's bottom 244.53 above the section's (Figma: 641.93 of 886.46); the words'
-     baseline 6.93 above the logo's bottom; the logo 14.97 after "How" and "works" 9.64 after the logo (Chrome's
-     Inter, so the ink lands on Figma's). The line under it: Inter 400 27/32, 506 wide, its box 125 in, its top 220.23
-     above the section's bottom (Figma: 666.23), three lines as in Figma, in the hero line's gray (#839393): it sits on
-     the video's pale yellow bottom left, where that gray measured 2.4-2.9:1 (the hero line on its own: 3.1:1; navy
-     13-16:1); AFMBP-2824 has the numbers. Wider than 1920 the title and the line keep
-     their 1920 size and place beside the stage, which stops growing at 1920 too (--u at most 1920 / 1919, --ox the
-     room either side of it): scaled up with the page they reached the call-outs left of the phone at 2560. */
-  .howitworks__title { position: absolute; left: calc(var(--ox) + 125 * var(--u)); bottom: calc(244.53 * var(--u)); padding: 0; text-align: left; }
-  .howitworks__how, .howitworks__works { font-size: calc(40 * var(--tu)); }
-  .howitworks__logo { vertical-align: calc(-6.93 * var(--tu)); }
-  .howitworks__sub {
-    position: absolute; left: calc(var(--ox) + 125 * var(--u)); top: calc(100% - 220.23 * var(--u)); width: calc(506 * var(--tu));
-    margin: 0; padding: 0; font-size: calc(27 * var(--tu)); line-height: calc(32 * var(--tu)); color: var(--gray);
+  .howitworks { --tu: max(var(--u), calc(28px / 52.691)); --hiw-ml: 16.24; --hiw-mr: 10; --u: calc(min(100cqw, 1920px) / 1919); --ox: max(0px, (100cqw - 1920px) / 2); }
+  /* AFMBP-2857 (Figma 3061:1452, the owner's 12-14 update): the card 58.944 in, its bottom 109.48 above the section's,
+     592.128 wide; inside it the title 55.064 in and 26.96 down, "How" and "works" Inter 500 40, the logo 159.231 x 66.417,
+     the words' baseline 14.38 above the logo's bottom (Chrome's Inter, so the ink lands on Figma's); the line Inter 400
+     27/32, its top 46.62 under the logo, three lines as in Figma (24 of its 31 at the right: Chrome's Inter runs about
+     1% wider than Figma's, and the same words must stay on the same lines). Wider than 1920 the card keeps its 1920 size
+     and place beside the stage, which stops growing at 1920 too (--u at most 1920 / 1919, --ox the room either side of
+     it): scaled up with the page it would reach the call-outs left of the phone at 2560 (AFMBP-2824).
+     Two places where the page's section isn't Figma's frame: on laptops (up to about 1500px) the phone is larger
+     beside the card than in the frame, so the card stands in the middle of the room left of it (--room: from the page's
+     edge to the phone's drawn left side, 25.65% of the stage's height from its center, less the card), not against it;
+     and from about 1730px the section is shorter than the frame (820px, not 886), so the card stands lower, its top
+     481px down, under the "One-tap replies" call-out, not over it. */
+  .howitworks__head {
+    --room: calc(50cqw - 0.2565 * clamp(560px, min(100cqw - 32px, 1920px) * .6, 820px) - 592.128 * var(--tu));
+    position: absolute; left: calc(var(--ox) + min(58.944 * var(--u), var(--room) / 2)); bottom: min(109.48 * var(--u), 339px - 267.97 * var(--tu)); width: calc(592.128 * var(--tu));
+    margin: 0; padding: calc(26.96 * var(--tu)) calc(24 * var(--tu)) calc(31.97 * var(--tu)) calc(55.064 * var(--tu));
   }
+  .howitworks__title { margin: 0; }
+  .howitworks__title::after { --bk: 1; left: 0; top: calc(72.53 * var(--tu)); }
+  .howitworks__how, .howitworks__works { font-size: calc(40 * var(--tu)); }
+  .howitworks__logo { width: calc(159.231 * var(--tu)); height: calc(66.417 * var(--tu)); vertical-align: calc(-14.38 * var(--tu)); }
+  .howitworks__sub { margin: calc(46.62 * var(--tu)) 0 0; font-size: calc(27 * var(--tu)); line-height: calc(32 * var(--tu)); }
   /* AFMBP-2808 (owner, 12-10: "on desktop, reduce the size of the phone animation (spinning phone, arrows, ux copy,
      and tornado effects) by 20%. keep the phone centered"): the whole stage drawn at 80% around its center (the
      phone, its screen and floor shadow, the call-outs, the wind and dust); its box, the section's height and the
      title's place don't change. */
   .hiw-stage { height: clamp(560px, min(100cqw - 32px, 1920px) * .6, 820px); transform: scale(0.8); transform-origin: 50% 50%; }
 }
-/* No WebGL: no phone; the title stays, in the page's flow. */
-.howitworks--flat .howitworks__title { position: relative; left: auto; bottom: auto; padding: clamp(32px, 8vw, 48px) 0 clamp(8px, 2vw, 16px) calc(var(--navx) - 4 * var(--tu)); text-align: left; }
-.howitworks--flat .howitworks__sub { position: relative; left: auto; top: auto; width: auto; margin: calc(16px - clamp(8px, 2vw, 16px)) 0 0; padding: 0 var(--navx) clamp(8px, 2vw, 16px); }
+/* No WebGL: no phone; the card stays, in the page's flow. */
+.howitworks--flat .howitworks__head { position: relative; left: auto; bottom: auto; margin-top: clamp(32px, 8vw, 48px); margin-bottom: clamp(32px, 8vw, 48px); }
+@media (min-width: 1000px) {
+  .howitworks--flat .howitworks__head { margin-left: calc(var(--ox) + 58.944 * var(--u)); }
+}
 
-/* AFMBP-2842 (owner, 12-14: "no protector on the line", the recap's D5): the soft white protector PR 231 put behind
-   the gray line narrower than computers is gone. At every width the line is plain gray on the video itself, in its
-   own layer (z 2, over the stage), as on computers. The owner's call, knowing the gray measured 1.0-1.2:1 over the
-   video's top squares on phones (8 moments at 390, 12-11): where the video is dark or busy behind it, it is hard to
-   read. */
-/* AFMBP-2825 (owner, 12-11: "on mobile web, make the subtitle text #ffffff white") made the line white on phones, with
-   the purple no-video block behind the title and the line. AFMBP-2842 (owner, 12-13: "make this gray"): the line is
-   the hero line's gray at every width (above), and the purple block is the title's box only again.
-   AFMBP-2832 (owner, 12-11: on mobile "reduce the space between the spinning phone and the subtitle by 50%") and
+/* AFMBP-2832 (owner, 12-11: on mobile "reduce the space between the spinning phone and the subtitle by 50%") and
    AFMBP-2833 ("reduce the margin between the bottom of the spinning phone and the pricing section by 50%"): on phones
    the space from the line's last text line to the top of the phone's body, and from its bottom to the pricing
    section, are half what they were. spin-phone.js cuts the bands above and below the phone (the stage is the phone's
    band, 1.12x the stage's width, 360 to 600, its body as drawn reaching 3.22% of that past it below, plus the old band,
-   5.6% of the stage's width, 85 to 120: the stage's height reserved here before it runs), and the line's bottom
-   padding takes the rest: half of (its old padding, less the 3.63px under its last line's text, plus the 0.76% of
+   5.6% of the stage's width, 85 to 120: the stage's height reserved here before it runs), and the space under the line
+   (--cgap) takes the rest: half of (its old padding, less the 3.63px under its last line's text, plus the 0.76% of
    the phone's band by which its body reaches further above it (3.98%) than below). AFMBP-2835 (owner, 12-11): on phones
    the line runs from the nav logo's 'b' (--navx) to the Menu button's right edge (var(--pad) in), centered, like
-   every section's line (styles.css). */
+   every section's line (styles.css). AFMBP-2857: the card around them 8px from the screen's edges. */
 @media (max-width: 630px) {
-  .howitworks__sub { padding-right: var(--pad); text-align: center; padding-bottom: calc((clamp(8px, 2vw, 16px) - 3.63px + 0.0076 * clamp(360px, (100cqw - 32px) * 1.12, 600px)) / 2); }
+  .howitworks { --cm: 8px; --cpt: 22px; --cpb: 20px; --cgap: calc((clamp(8px, 2vw, 16px) - 3.63px + 0.0076 * clamp(360px, (100cqw - 32px) * 1.12, 600px)) / 2); }
+  .howitworks__head { margin-top: 24px; padding-right: calc(var(--pad) - var(--cm)); }
+  .howitworks__sub { text-align: center; }
   .hiw-stage { height: calc(clamp(360px, (100cqw - 32px) * 1.12, 600px) * 1.0322 + clamp(85px, (100cqw - 32px) * .28, 120px)); }
 }

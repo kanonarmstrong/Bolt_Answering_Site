@@ -313,9 +313,19 @@ ul,ol{list-style:none}
   color:var(--navy);font-weight:500;font-size:clamp(19px,1.5vw,22px);
   line-height:1.25;margin-bottom:16.8px;
 }
-/* Node 2251-108: one word per card title is Permanent Marker, a touch larger,
-   same navy as the rest (the shared .marker class uppercases it). */
-.card__title .marker{color:inherit;font-size:clamp(23px,1.9vw,26px)}
+/* Node 2251-108: one word per card title is Permanent Marker, a touch larger (the shared .marker class uppercases
+   it). AFMBP-2856 (owner, 12-14: "I have added underlines and changed the color of the font in the trust section
+   boxes", Figma 3036:2860): the word is black (it was navy like the rest), with no letter-spacing, as Figma sets it,
+   over a yellow paint-brush stroke of its own. */
+.card__title .marker{color:#000;letter-spacing:0;font-size:clamp(23px,1.9vw,26px)}
+/* AFMBP-2854, AFMBP-2856: a yellow paint-brush stroke under a marker word: each word its own Figma vector
+   (assets/brush/), placed from the word's own left edge and baseline (the word's box tops out 1.1094em above its
+   baseline) and sized in em of the word, so it stays under the word, at Figma's tilt, at every size. */
+.brush{position:relative}
+.brush::after{content:"";position:absolute;pointer-events:none;background:no-repeat 0 0/100% 100%}
+.brush--growth::after{left:-.1012em;top:1.2647em;width:4.5013em;height:.332em;background-image:url("assets/brush/trust-growth.svg?v=1");transform:rotate(-2.36deg);transform-origin:50% 35.03%}
+.brush--busypros::after{left:-.1427em;top:1.2505em;width:2.8516em;height:.2959em;background-image:url("assets/brush/trust-pros.svg?v=1");transform:rotate(-2.36deg);transform-origin:50% 39.64%}
+.brush--contractors::after{left:-.064em;top:1.2064em;width:7.1609em;height:.4694em;background-image:url("assets/brush/trust-contractors.svg?v=1");transform:rotate(-.62deg);transform-origin:50% 36.98%}
 .card__body{color:var(--gray);font-weight:400;font-size:18px;line-height:1.4}
 .card__body strong{color:var(--navy);font-weight:400}
 /* Cards slide up + fade in on scroll (reveal.js). Desktop: the row enters
