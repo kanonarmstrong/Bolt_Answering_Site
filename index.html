@@ -146,7 +146,7 @@
   <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter.woff2" crossorigin />
   <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/permanent-marker-400.woff2" crossorigin />
   <link rel="stylesheet" href="/assets/fonts.css?v=1" />
-  <link rel="stylesheet" href="styles.css?v=66" />
+  <link rel="stylesheet" href="styles.css?v=67" />
   <link rel="stylesheet" href="demo.css?v=47" />
   <link rel="stylesheet" href="hiw-phone.css?v=11" />
   <link rel="stylesheet" href="hero-phone.css?v=4" />
@@ -159,7 +159,7 @@
   <link rel="modulepreload" href="hero-phone.js?v=9" fetchpriority="low" />
   <link rel="modulepreload" href="three-phone.js?v=3" fetchpriority="low" />
   <link rel="modulepreload" href="vendor/three-0.169.0/three.module.min.js" fetchpriority="low" />
-  <noscript><style>.rv,.rv-up{opacity:1 !important;transform:none !important}</style></noscript>
+  <noscript><style>.rv,.rv-up{opacity:1 !important;transform:none !important}.rv-bg,.rv-body,.rv-card{opacity:1 !important;translate:none !important}.rv-paint{--rvbg:1 !important}.rv-wipe{-webkit-mask-image:none !important;mask-image:none !important}</style></noscript>
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png" />
   <link rel="icon" type="image/png" href="/assets/favicon.png" />
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
@@ -205,10 +205,11 @@
   </header>
 
   <!-- ===================== HERO ===================== -->
-  <section class="hero">
+  <!-- AFMBP-2846 (owner, 12-14): every home section plays in order (reveal.js): background, title and subtitle, content. -->
+  <section class="hero" data-seq="load">
     <!-- AFMBP-2757 (owner): the hero's background video is their new confetti, Streamable l9ff38 (was 26u25l,
          AFMBP-2182), on computers and phones: muted so it can autoplay; the hero's size doesn't change. -->
-    <div class="hero__bg" aria-hidden="true">
+    <div class="hero__bg rv-bg" aria-hidden="true">
       <iframe class="hero__vidframe" tabindex="-1" title="" allow="autoplay; fullscreen" src="https://streamable.com/e/l9ff38?autoplay=1&amp;muted=1&amp;nocontrols=1"></iframe>
     </div>
     <div class="hero__inner">
@@ -220,7 +221,7 @@
         <p class="hero__lead rv" data-rd="380">Stop losing jobs to missed calls. Bolt books jobs, captures leads, and runs your schedule so you can stay focused on growing your business.</p>
         <a href="#" class="btn btn--blue rv" data-rd="580">Talk to your new assistant</a>
       </div>
-      <div class="hero__media">
+      <div class="hero__media rv-body">
         <!-- AFMBP-2113: the 3D phone's own first frame (tools/hero-first-frame.mjs), so its
              fade-in swaps identical pixels; reduced motion gets the finished Home still. -->
         <picture>
@@ -239,18 +240,18 @@
        on computers and phones, over the band's white (AFMBP-2754). AFMBP-2774 (owner, Figma 3057:1015): the
        band's title, its section heading.
        testimonials.css + testimonials.js (which adds the copies that close the loop, and the swiping). -->
-  <section class="testimonials" id="testimonials" aria-labelledby="testimonials-title">
+  <section class="testimonials" id="testimonials" aria-labelledby="testimonials-title" data-seq>
     <!-- AFMBP-2756 (owner): the band's background video (Streamable wt9pys), cropped to the band's height and
          built like the hero's (and AFMBP-2749's): muted so it can autoplay, decorative, loaded as it nears
          the screen. -->
-    <div class="testimonials__bg" aria-hidden="true">
+    <div class="testimonials__bg rv-bg" aria-hidden="true">
       <iframe class="testimonials__vidframe" tabindex="-1" title="" allow="autoplay; fullscreen" loading="lazy" src="https://streamable.com/e/wt9pys?autoplay=1&amp;muted=1&amp;nocontrols=1"></iframe>
     </div>
-    <h2 class="testimonials__title" id="testimonials-title">What Pros <span class="testimonials__l2">are saying...</span></h2>
+    <h2 class="testimonials__title rv" id="testimonials-title">What Pros <span class="testimonials__l2">are saying...</span></h2>
     <div class="testimonials__row">
       <ul class="testimonials__track" role="list">
         <li class="tslide">
-          <figure class="tcard tcard--obie">
+          <figure class="tcard tcard--obie rv-card">
             <img class="tcard__photo" src="assets/testimonials/obie-980.webp" width="980" height="536" alt="" loading="lazy" decoding="async" />
             <blockquote class="tcard__quote"><p>Bolt answered 10 calls last week<br />while I was on jobs. One turned<br />into a <strong>project worth $74,800</strong>.</p></blockquote>
             <img class="tcard__stars" src="assets/reviews/stars-5.svg" width="105" height="21" alt="Rated 5 out of 5" />
@@ -263,7 +264,7 @@
           </figure>
         </li>
         <li class="tslide">
-          <figure class="tcard tcard--youngs">
+          <figure class="tcard tcard--youngs rv-card">
             <img class="tcard__photo" src="assets/testimonials/youngs-820.webp" srcset="assets/testimonials/youngs-820.webp 820w, assets/testimonials/youngs-1640.webp 1640w" sizes="(max-width: 630px) 89vw, (max-width: 1324px) 560px, 43vw" width="820" height="448" alt="" loading="lazy" decoding="async" />
             <blockquote class="tcard__quote"><p>It&rsquo;s like a receptionist in my pocket.<br />It sorts <strong>real leads</strong> from spam and<br />helps me <strong class="tcard__b7">focus</strong>.</p></blockquote>
             <img class="tcard__stars" src="assets/testimonials/stars-5-white.svg" width="105" height="21" alt="Rated 5 out of 5" />
@@ -276,7 +277,7 @@
           </figure>
         </li>
         <li class="tslide">
-          <figure class="tcard tcard--jamie">
+          <figure class="tcard tcard--jamie rv-card">
             <img class="tcard__photo" src="assets/testimonials/jamie-820.webp" srcset="assets/testimonials/jamie-820.webp 820w, assets/testimonials/jamie-1640.webp 1640w" sizes="(max-width: 630px) 89vw, (max-width: 1324px) 560px, 43vw" width="820" height="448" alt="" loading="lazy" decoding="async" />
             <blockquote class="tcard__quote"><p>I&rsquo;m <strong class="tcard__b7">not locked into a contract</strong> and<br />Bolt lets me pause my account for<br />30 days if work slows down<span class="tcard__phone">.</span></p></blockquote>
             <img class="tcard__stars" src="assets/reviews/stars-5.svg" width="105" height="21" alt="Rated 5 out of 5" />
@@ -293,11 +294,11 @@
   </section>
 
   <!-- ===================== TRUST ===================== -->
-  <section class="trust" id="trust" data-reveal>
+  <section class="trust" id="trust" data-reveal data-seq>
     <!-- AFMBP-2758 (owner): the section's background is their video (Streamable s8ny9j) in place of the photo
          assets/trust-bg.jpg, built like the hero's: muted so it can autoplay, decorative, loaded as it nears the
          screen. It takes no space: the section's height doesn't change. -->
-    <div class="trust__bg" aria-hidden="true">
+    <div class="trust__bg rv-bg" aria-hidden="true">
       <iframe class="trust__vidframe" tabindex="-1" title="" allow="autoplay; fullscreen" loading="lazy" src="https://streamable.com/e/s8ny9j?autoplay=1&amp;muted=1&amp;nocontrols=1"></iframe>
     </div>
     <div class="section__head">
@@ -310,15 +311,15 @@
          businesses", AFMBP-2752; before that "Easy. Simple."), and its text ends "Tap for details while you
          recharge." (was "... via text messages or app notifications while you relax with family and friends."). -->
     <div class="trust__cards">
-      <article class="card rv-up">
+      <article class="card rv-card">
         <h3 class="card__title">For <span class="marker">growth</span></h3>
         <p class="card__body">Every call is answered, so you&rsquo;ll build a relationship whether it&rsquo;s a job or a lead. Caller details and conversations are captured so you always pick up where your assistant left off.</p>
       </article>
-      <article class="card rv-up">
+      <article class="card rv-card">
         <h3 class="card__title">For busy <span class="marker">pros</span></h3>
         <p class="card__body">Sierra is a warm, friendly professional 24/7 receptionist that takes late night calls, speaks over 70 languages (Spanish, Portuguese, etc.), and is always in a good mood.</p>
       </article>
-      <article class="card rv-up">
+      <article class="card rv-card">
         <h3 class="card__title">For <span class="marker">contractors</span></h3>
         <p class="card__body">You worked your ass off all day. The last thing you need is to sit behind a computer, listen to voicemails, and put information into an app. Get alerts for real opportunities. Tap for details while you recharge.</p>
       </article>
@@ -385,17 +386,17 @@
   </section>
 
   <!-- ===================== BAND ===================== -->
-  <section class="band" id="band" data-reveal>
+  <section class="band rv-paint" id="band" data-reveal data-seq>
     <div class="band__inner">
       <div class="band__copy">
         <h2 class="band__title rv"><span class="marker band__title__hl">More jobs.</span> Less hassle.</h2>
         <p class="band__sub rv">See why pros hire our assistants to help manage their schedules so they can focus on their work.</p>
       </div>
-      <a href="#" class="btn btn--blue">Talk to your new assistant</a>
+      <a href="#" class="btn btn--blue rv">Talk to your new assistant</a>
       <!-- How It Works 3D phone (vanilla Three.js port of PhoneFlip3D). Desktop:
            overflows into Reviews (above) + Sign-Up (below). Mobile: in-flow below
            the CTA, contained. Decorative (pointer-events:none). -->
-      <div class="hiwphone" aria-hidden="true"></div>
+      <div class="hiwphone rv-body" aria-hidden="true"></div>
     </div>
   </section>
 
@@ -406,8 +407,8 @@
        list below, for screen readers and search. Behind it plays the owner's background video (Streamable mbeafi,
        the owner's 12-10 embed: muted so it can autoplay, no controls; it loads as it nears the screen).
        how-it-works.css lays it out. -->
-  <section class="howitworks" id="how-it-works" aria-labelledby="how-it-works-title" data-reveal>
-    <div class="howitworks__bg" aria-hidden="true">
+  <section class="howitworks" id="how-it-works" aria-labelledby="how-it-works-title" data-reveal data-seq>
+    <div class="howitworks__bg rv-bg" aria-hidden="true">
       <iframe class="howitworks__vidframe" tabindex="-1" title="" allow="autoplay; fullscreen" loading="lazy" src="https://streamable.com/e/mbeafi?autoplay=1&amp;muted=1&amp;nocontrols=1"></iframe>
     </div>
     <!-- AFMBP-2825: the title and the line in one block: on phones (no video yet, or none) its purple is behind them. -->
@@ -418,7 +419,7 @@
            sentence. -->
       <p class="howitworks__sub rv">This ain&rsquo;t another app that promises a &ldquo;better way&rdquo; but requires a ton of additional work and hours of filling out forms. Easy setup and let Bolt cook.</p>
     </div>
-    <div class="hiw-stage" aria-hidden="true"></div>
+    <div class="hiw-stage rv-body" aria-hidden="true"></div>
     <ul class="sr-only howitworks__feats">
       <li><h3>Calls</h3><p>Marks important calls. Detects emergencies. Qualifies leads.</p></li>
       <li><h3>Call detail</h3><p>Quick summaries. Call transcripts. One-tap replies.</p></li>
@@ -494,11 +495,11 @@
   </section>
 
   <!-- ===================== PRICING ===================== -->
-  <section class="pricing" id="pricing" data-reveal>
+  <section class="pricing" id="pricing" data-reveal data-seq>
     <!-- AFMBP-2827 (owner, Figma 3036:2898: the section's frame has a video fill, FILL): the section's background is
          their video (Streamable xi8ire), built like the trust section's: muted so it can autoplay, decorative, loaded
          as it nears the screen. It takes no space: the section's height doesn't change. -->
-    <div class="pricing__bg" aria-hidden="true">
+    <div class="pricing__bg rv-bg" aria-hidden="true">
       <iframe class="pricing__vidframe" tabindex="-1" title="" allow="autoplay; fullscreen" loading="lazy" src="https://streamable.com/e/xi8ire?autoplay=1&amp;muted=1&amp;nocontrols=1"></iframe>
     </div>
     <div class="section__head">
@@ -509,11 +510,11 @@
      pre-fetch), generated from the published price by tools/pricing-sync.mjs.
      pricing.js overrides them from GET /api/public/pricing.
      pricing.test.mjs pins every page to pricing.js's FALLBACK. -->
-    <div class="pricing__chevron-wrap rv">
+    <div class="pricing__chevron-wrap rv rv-body">
       <div class="chev-mobile mchev" role="img" aria-label="First 30-Day Trial FREE — Blocks spam calls, Flags urgent calls, Keeps customer info organized, Manages your schedule, Captures leads, Sends confirmations, Drafts quick text replies. New Bolt Pro Pricing: $59 per month for first 3 months, then $79/month; 750 messages and 400 minutes per cycle; $0.12/minute and $0.01/message beyond budget.">
          <svg class="mchev-defs" width="0" height="0" aria-hidden="true"><defs><clipPath id="mchevTop" clipPathUnits="objectBoundingBox"><path d="M0.065,0 H0.935 Q1,0 1,0.049 V0.93 L0.5,1 L0,0.93 V0.049 Q0,0 0.065,0 Z"/></clipPath><clipPath id="mchevBot" clipPathUnits="objectBoundingBox"><path d="M0,0 H1 V0.86 Q1,0.94 0.9,0.965 L0.5,1 L0.1,0.965 Q0,0.94 0,0.86 Z"/></clipPath></defs></svg>
 </clipPath></defs></svg>
-        <div class="mchev__top">
+        <div class="mchev__top rv-wipe">
           <p class="mchev__trial"><span class="js-td">30</span>-Day Trial</p>
           <p class="mchev__free marker">FREE</p>
           <ul class="mchev__list">
@@ -526,7 +527,7 @@
             <li><b>Drafts</b> quick text replies</li>
           </ul>
         </div>
-        <div class="mchev__bot">
+        <div class="mchev__bot rv-wipe">
           <p class="mchev__partner">New Bolt Pro Pricing</p>
           <p class="mchev__price"><span class="mchev__amt">$59</span> / mo. for first <span class="js-pm">3</span> <span class="js-pm-unit">months</span></p>
           <ul class="mchev__fine">
@@ -536,32 +537,32 @@
         </div>
       </div>
     </div>
-    <div class="pricing__cta rv">
+    <div class="pricing__cta rv rv-body">
       <a href="https://app.boltanswering.com/signup" class="btn btn--yellow">Start your free trial</a>
     </div>
   </section>
 
   <!-- ===================== SUBSCRIBE / PRE-FOOTER ===================== -->
   <section class="subscribe">
-    <form class="subscribe__form" onsubmit="return false;">
-      <span class="subscribe__icon" aria-hidden="true">
+    <form class="subscribe__form rv-paint" data-seq onsubmit="return false;">
+      <span class="subscribe__icon rv-body" aria-hidden="true">
         <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="14" rx="2" stroke="#212529" stroke-width="1.6"/><path d="M4 7l8 6 8-6" stroke="#212529" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>
       </span>
-      <input type="email" placeholder="Stay in touch with Bolt" aria-label="Email address" />
-      <button type="submit" class="subscribe__btn">
+      <input class="rv-body" type="email" placeholder="Stay in touch with Bolt" aria-label="Email address" />
+      <button type="submit" class="subscribe__btn rv-body">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M22 2L11 13" stroke="#180a53" stroke-width="1.8" stroke-linecap="round"/><path d="M22 2l-7 20-4-9-9-4 20-7z" stroke="#180a53" stroke-width="1.8" fill="none" stroke-linejoin="round"/></svg>
         Subscribe
       </button>
     </form>
-    <div class="subscribe__brand">
-      <span class="logo logo--lg"><img src="assets/logo-wordmark.png" alt="Bolt" /></span>
-      <span class="subscribe__tag">Never miss a job again.</span>
+    <div class="subscribe__brand" data-seq>
+      <span class="logo logo--lg rv"><img src="assets/logo-wordmark.png" alt="Bolt" /></span>
+      <span class="subscribe__tag rv-body">Never miss a job again.</span>
     </div>
   </section>
 
   <!-- ===================== FOOTER ===================== -->
-  <footer class="footer">
-    <div class="footer__social">
+  <footer class="footer rv-paint" data-seq>
+    <div class="footer__social rv-body">
       <a href="https://www.facebook.com/profile.php?id=61590229919739" class="footer__icon" aria-label="Bolt Answering on Facebook">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="#0c0c0d"><path d="M24 12.07C24 5.4 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.1 10.13 24v-8.44H7.08v-3.49h3.05V9.41c0-3.02 1.79-4.69 4.53-4.69 1.31 0 2.68.24 2.68.24v2.97h-1.51c-1.49 0-1.96.93-1.96 1.89v2.25h3.33l-.53 3.49h-2.8V24C19.61 23.1 24 18.1 24 12.07z"/></svg>
       </a>
@@ -569,7 +570,7 @@
         <svg width="24" height="24" viewBox="0 0 24 24" fill="#0c0c0d"><path d="M12 2.16c3.2 0 3.58.01 4.85.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.42.36 1.06.41 2.23.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.05 1.17-.25 1.8-.41 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.42.16-1.06.36-2.23.41-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.05-1.8-.25-2.23-.41a3.7 3.7 0 01-1.38-.9 3.7 3.7 0 01-.9-1.38c-.16-.42-.36-1.06-.41-2.23-.06-1.27-.07-1.65-.07-4.85s.01-3.58.07-4.85c.05-1.17.25-1.8.41-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.42-.16 1.06-.36 2.23-.41C8.42 2.17 8.8 2.16 12 2.16zM12 0C8.74 0 8.33.01 7.05.07 5.78.13 4.9.33 4.14.63c-.79.3-1.46.72-2.12 1.38C1.35 2.68.94 3.35.63 4.14.33 4.9.13 5.78.07 7.05.01 8.33 0 8.74 0 12s.01 3.67.07 4.95c.06 1.27.26 2.15.56 2.91.3.79.72 1.46 1.38 2.12.66.66 1.33 1.08 2.12 1.38.76.3 1.64.5 2.91.56C8.33 23.99 8.74 24 12 24s3.67-.01 4.95-.07c1.27-.06 2.15-.26 2.91-.56.79-.3 1.46-.72 2.12-1.38.66-.66 1.08-1.33 1.38-2.12.3-.76.5-1.64.56-2.91.06-1.28.07-1.69.07-4.95s-.01-3.67-.07-4.95c-.06-1.27-.26-2.15-.56-2.91-.3-.79-.72-1.46-1.38-2.12A5.85 5.85 0 0019.86.63c-.76-.3-1.64-.5-2.91-.56C15.67.01 15.26 0 12 0zm0 5.84a6.16 6.16 0 100 12.32 6.16 6.16 0 000-12.32zm0 10.16a4 4 0 110-8 4 4 0 010 8zm7.85-10.4a1.44 1.44 0 11-2.88 0 1.44 1.44 0 012.88 0z"/></svg>
       </a>
     </div>
-    <nav class="footer__menu">
+    <nav class="footer__menu rv-body">
       <a href="#top">Back to Top</a>
       <a href="/terms/">Terms</a>
       <a href="/privacy/">Privacy</a>
@@ -577,7 +578,7 @@
       <a href="/privacy/#your-privacy-choices" data-privacy-choices>Your Privacy Choices</a>
       <a href="/llms.txt">Hey AI, learn about us!</a>
     </nav>
-    <p class="footer__copy">&copy; 2026 hlpr inc.</p>
+    <p class="footer__copy rv">&copy; 2026 hlpr inc.</p>
   </footer>
 
   <a href="https://app.boltanswering.com/signup" class="btn btn--yellow floating-cta">Start your free trial</a>
@@ -585,12 +586,12 @@
   <script src="pricing.js?v=11"></script>
   <script src="script.js?v=30"></script>
   <script src="demo-format.js?v=3"></script>  <script src="demo.js?v=69"></script>
-  <script src="reveal.js?v=7"></script>
+  <script src="reveal.js?v=8"></script>
   <script src="review-carousel.js?v=1"></script>
   <script src="testimonials.js?v=3"></script>
   <script src="subscribe.js?v=1"></script>
   <script type="module" src="hero-phone.js?v=9"></script>
-  <script type="module" src="hiw-phone.js?v=11"></script>
-  <script type="module" src="spin-phone.js?v=3"></script>
+  <script type="module" src="hiw-phone.js?v=12"></script>
+  <script type="module" src="spin-phone.js?v=4"></script>
 </body>
 </html>

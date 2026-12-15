@@ -98,7 +98,7 @@ try {
       const key = `${page} ${W}x${H}`;
       await send('Page.navigate', { url: `http://127.0.0.1:${PORT}/${page}?bolt_qa=1&bolt_optout=1` });
       await ev(`new Promise((r) => { const go = () => document.fonts.ready.then(() => setTimeout(r, 300)); document.readyState === 'complete' ? go() : addEventListener('load', go, { once: true }); })`);
-      await ev(`(() => { const s = document.createElement('style'); s.textContent = '.rv, .rv-up { opacity: 1 !important; transform: none !important; transition: none !important; }'; document.head.append(s); })()`);
+      await ev(`(() => { const s = document.createElement('style'); s.textContent = '.rv, .rv-up { opacity: 1 !important; transform: none !important; transition: none !important; } .rv-bg, .rv-body, .rv-card { opacity: 1 !important; translate: none !important; transition: none !important; } .rv-paint { --rvbg: 1 !important; } .rv-wipe { -webkit-mask-image: none !important; mask-image: none !important; }'; document.head.append(s); })()`);
       const M = await ev(`(() => {
         const logo = document.querySelector('header.nav .logo img'), lb = logo.getBoundingClientRect(), menu = document.querySelector('header.nav .nav__toggle'), mb = menu && menu.getBoundingClientRect();
         const subs = [...document.querySelectorAll(${JSON.stringify(SUBS)})].filter((e) => e.offsetParent && e.getBoundingClientRect().width > 0).map((e) => {

@@ -434,6 +434,9 @@ try {
   // Page helpers: the six cards, their animations (one clock: card 1's), where each stands (its own
   // transform: 0 = card 1's place), and the rects of things in Figma pixels of a card.
   const HELPERS = `(() => {
+    // AFMBP-2846: the band's scroll-in (tools/reveal-seq-check.mjs tests it) shown and settled here, so the band's layout
+    // and the row's motion are measured at rest.
+    { const st = document.createElement('style'); st.textContent = '#testimonials .rv, #testimonials .rv-bg, #testimonials .rv-card { opacity: 1 !important; translate: none !important; transition: none !important; }'; document.head.append(st); }
     const sec = document.querySelector('section.testimonials'), track = sec && sec.querySelector('.testimonials__track');
     const slides = () => [...track.children];
     const anims = () => slides().map((s) => s.getAnimations()[0]);
@@ -513,7 +516,7 @@ try {
           logo: { rect: rel(logo), ok: logo.complete && logo.naturalWidth > 0, src: logo.getAttribute('src') },
         };
       });
-      const clones = slides.slice(3).map((li, k) => ({ hidden: li.getAttribute('aria-hidden'), inert: li.inert, same: li.innerHTML.replace(/ tabindex="-1"/g, '') === slides[k].innerHTML,
+      const clones = slides.slice(3).map((li, k) => ({ hidden: li.getAttribute('aria-hidden'), inert: li.inert, same: li.innerHTML.replace(/ tabindex="-1"/g, '').replace(/ rv--in/g, '') === slides[k].innerHTML.replace(/ rv--in/g, ''),
         tabbable: [...li.querySelectorAll('a')].some((a) => a.tabIndex !== -1) }));
       const all = slides.map((li) => rect(li.querySelector('.tcard')));
       const head = document.querySelector('.trust .section__head'), hs = getComputedStyle(head);
@@ -910,7 +913,7 @@ try {
     await ev(`scrollTo(0, __t.sec.getBoundingClientRect().top + scrollY - 120)`); await sleep(300);
     // Every 10ms of the 42s ring: where each card stands.
     const R = await ev(`(() => { const as = __t.anims(), out = []; as.forEach((a) => a.pause()); for (let t = 0; t <= ${RING}; t += 10) { const tt = Math.min(t, ${RING} - 0.01); as.forEach((a) => { a.currentTime = tt; }); out.push(__t.xs()); } __t.setT(0);
-      return { out, kinds: __t.slides().map((s) => s.querySelector('.tcard').className.replace('tcard tcard--', '')) }; })()`);
+      return { out, kinds: __t.slides().map((s) => (s.querySelector('.tcard').className.match(/tcard--(\\w+)/) || [])[1]) }; })()`);
     ok(JSON.stringify(R.kinds) === JSON.stringify(['obie', 'youngs', 'jamie', 'obie', 'youngs', 'jamie']), `${key}: the ring is cards 1-3, then their copies (${R.kinds.join(', ')})`);
     const unspaced = R.out.filter((xs) => { const o = [...xs].sort((a, b) => a - b); return !o.every((x, i) => i === 0 || near(x - o[i - 1], step, 0.5)); }).length;
     ok(unspaced === 0, `${key}: at every moment of the ring the six cards stand one card (${step}px) apart (${unspaced} of ${R.out.length} moments not)`);

@@ -106,6 +106,15 @@ import { THREE, clamp, buildPhone, createRenderer, PHONE_LOOK } from "./three-ph
 
     var isInView = false
     var isFrontFacing = false
+    // AFMBP-2846: on the home page the phone shows after the band's title and line (reveal.js, .rv-body); its video
+    // waits for that (it plays once the phone has shown and faces front).
+    var shown = !mount.classList.contains("rv-body") || mount.classList.contains("rv--in")
+    mount.addEventListener("rv:in", function () {
+        if (shown) return
+        shown = true
+        markDirty()
+        setEmbed(isFrontFacing && isInView && shown)
+    })
     var embedMounted = false
 
     // ---------- Three.js ----------
@@ -201,7 +210,7 @@ import { THREE, clamp, buildPhone, createRenderer, PHONE_LOOK } from "./three-ph
             0,
             (geomCtx.screenRadius * wpx) / Math.max(0.01, s.x1 - s.x0)
         )
-        var activeVisible = frontFacing && isInView
+        var activeVisible = frontFacing && isInView && shown
         overlay.style.left = cx - wpx / 2 + "px"
         overlay.style.top = cy - hpx / 2 + "px"
         overlay.style.width = wpx + "px"
@@ -507,7 +516,7 @@ import { THREE, clamp, buildPhone, createRenderer, PHONE_LOOK } from "./three-ph
                 Math.abs((rot * 180) / Math.PI - CFG.endRotationDeg) < 0.5
             if (frontFacing !== isFrontFacing) {
                 isFrontFacing = frontFacing
-                setEmbed(frontFacing && isInView)
+                setEmbed(frontFacing && isInView && shown)
             }
             updateOverlayProjection(frontFacing)
 
@@ -543,7 +552,7 @@ import { THREE, clamp, buildPhone, createRenderer, PHONE_LOOK } from "./three-ph
                 })
                 isInView = vis
                 if (vis) markDirty()
-                setEmbed(isFrontFacing && isInView)
+                setEmbed(isFrontFacing && isInView && shown)
             },
             { threshold: 0, rootMargin: "20% 0px 20% 0px" }
         ).observe(mount)

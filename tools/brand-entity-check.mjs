@@ -267,7 +267,8 @@ for (const page of pages) {
     check(`${page}: the footer's Facebook and Instagram icons link to the sameAs profiles`, () => {
       assert.deepEqual(attr(html, /<a href="([^"]*)" class="footer__icon"/g), SAME_AS);
     });
-    check(`${page}: footer is the owner's "© 2026 hlpr inc."`, () => assert.ok(html.includes(FOOTER)));
+    // (AFMBP-2846: the home page's line also carries its scroll-in class, reveal.js; the words are what's pinned.)
+    check(`${page}: footer is the owner's "© 2026 hlpr inc."`, () => assert.ok(html.includes(FOOTER) || /<p class="footer__copy(?: rv[\w-]*)+">&copy; 2026 hlpr inc\.<\/p>/.test(html)));
   }
 }
 
