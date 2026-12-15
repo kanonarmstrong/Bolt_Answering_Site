@@ -829,7 +829,7 @@ test('AFMBP-2691: the Google sign-in is a signed, read-only, one-hour request', 
 test('AFMBP-2691: the Blog workflow refreshes once a day and on Run workflow, gives the key only to those runs, and goes red after publishing if the refresh failed', () => {
   const yml = readFileSync(join(HERE, '..', '..', '.github', 'workflows', 'blog.yml'), 'utf8');
   const when = "(github.event.schedule == '40 13 * * *' || github.event_name == 'workflow_dispatch')";
-  assert.match(yml, /schedule:\n    - cron: '\*\/15 \* \* \* \*'\n    - cron: '40 13 \* \* \*'\n/);
+  assert.match(yml, /schedule:\n    - cron: '4-59\/5 \* \* \* \*'\n    - cron: '40 13 \* \* \*'\n/);
   assert.ok(yml.includes(`TOP_POSTS_REFRESH: \${{ ${when} && '1' || '0' }}`));
   assert.ok(yml.includes(`GA4_SA_KEY: \${{ ${when} && secrets.GA4_SA_KEY || '' }}`));
   assert.equal((yml.match(/secrets\.GA4_SA_KEY/g) || []).length, 1, 'the key is used in one place only');
@@ -1061,4 +1061,41 @@ test('AFMBP-2735: a different GIF replaces the video; a still featured image rem
   await build({ repoRoot: root, fixturesDir: fix, log: quiet });
   assert.ok(!existsSync(join(root, REEL)), 'the video is removed');
   assert.equal(reelNotes(root).length, 0);
+});
+
+/* ---------- AFMBP-2858 (owner 12-15: "links should be bringing users to the website"): WordPress.com answers a repeated
+   REST address from its edge cache, which hid a new post (and edits) from the build for up to an hour. Every request is
+   now a new address, so each build reads the live list. */
+test('AFMBP-2858: every WordPress request is a new address, so its cache never hides a new post', async () => {
+  const { fetchFromWordPress } = await import('./lib/wp.mjs');
+  const real = globalThis.fetch;
+  // A stand-in for WordPress.com's edge: the first answer for an address is kept and repeated.
+  let live = ['old-post'];
+  const cache = new Map();
+  const asked = [];
+  globalThis.fetch = async (url, init = {}) => {
+    if (init.method === 'HEAD') return new Response(null, { headers: {} });
+    const u = new URL(url);
+    asked.push(u);
+    if (!cache.has(u.href)) {
+      const route = u.pathname.split('/').pop();
+      const page = Number(u.searchParams.get('page'));
+      // Two pages of posts, so the paging carries the parameter too.
+      const all = route === 'posts' ? live : [];
+      cache.set(u.href, { body: JSON.stringify(page === 1 ? all.slice(0, 1) : all.slice(1)), pages: String(Math.max(1, all.length)) });
+    }
+    const { body, pages } = cache.get(u.href);
+    return new Response(body, { headers: { 'Content-Type': 'application/json', 'x-wp-totalpages': pages } });
+  };
+  try {
+    assert.deepEqual((await fetchFromWordPress('https://cms.example.com')).posts, ['old-post']);
+    live = ['new-post', 'old-post'];
+    assert.deepEqual((await fetchFromWordPress('https://cms.example.com')).posts, ['new-post', 'old-post'], 'the next build sees the new post');
+  } finally { globalThis.fetch = real; }
+  assert.equal(asked.length, 5, 'posts + categories, then two pages of posts + categories');
+  assert.equal(new Set(asked.map((u) => u.href)).size, asked.length, 'no address is asked twice');
+  // What the build asks for is unchanged.
+  for (const u of asked.filter((x) => x.pathname.endsWith('/posts'))) {
+    assert.deepEqual(['per_page', 'status', '_embed', 'orderby', 'order'].map((k) => u.searchParams.get(k)), ['100', 'publish', '1', 'date', 'desc']);
+  }
 });
