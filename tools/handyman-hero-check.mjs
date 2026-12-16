@@ -25,8 +25,9 @@ const NC = process.env.NC || '';
 const TITLE = '<span class="sr-only">Bolt Answering for Handymen: </span><span class="l-gray">You&rsquo;re busy working.</span><span class="l-navy">We\'ll get new work scheduled.</span>';
 const SUB = 'Keep working your day job. Bolt handles your calls and fills your side-hustle schedule.';
 const OLD_SUB = ['Stopping mid-job', 'breaks your momentum', 'next job just gets booked'];
-// D2: the phone image (the export of frame 2309:4959, 1291x2175), its URL and its alt text.
-const PHONE_IMG = '<img class="tphero__mobileimg" src="assets/handy-hero-mobile.webp?v=3" alt="Bolt Answering for Handymen: You&rsquo;re busy working. We\'ll get new work scheduled. Keep working your day job. Bolt handles your calls and fills your side-hustle schedule." />';
+// D2: the phone image (the export of frame 2309:4959, 1291x2175), its URL and its alt text (rv-bg: its scroll-in class,
+// reveal.js, AFMBP-2850).
+const PHONE_IMG = '<img class="tphero__mobileimg rv-bg" src="assets/handy-hero-mobile.webp?v=3" alt="Bolt Answering for Handymen: You&rsquo;re busy working. We\'ll get new work scheduled. Keep working your day job. Bolt handles your calls and fills your side-hustle schedule." />';
 const PHONE_SHA = '2e8b98b2f6ba31a906083c4c304034f98d14540c2e491cf17f5abbe6f1740344';
 const OLD_ALT = ['busy helping customers', 'Let us get the new ones scheduled', 'Bolt takes the call'];
 
@@ -73,7 +74,7 @@ for (const [attr, name] of [['name', 'description'], ['property', 'og:descriptio
 }
 
 // D2: the phone hero image, its URL and alt text, and the image file itself.
-const imgs = [...html.matchAll(/<img class="tphero__mobileimg"[^>]*\/>/g)].map((m) => m[0]);
+const imgs = [...html.matchAll(/<img class="tphero__mobileimg[^"]*"[^>]*\/>/g)].map((m) => m[0]);
 check(imgs.length === 1 && imgs[0] === PHONE_IMG, `phone hero image: ?v=3 with the new words as alt text (got ${JSON.stringify(imgs)})`);
 for (const o of OLD_ALT) check(!imgs.some((i) => i.includes(o)), `the phone image's alt text no longer says "${o}"`);
 // A WebP's canvas size, from its VP8X (extended), VP8L (lossless) or VP8 (lossy) header.

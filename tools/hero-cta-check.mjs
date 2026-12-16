@@ -24,7 +24,7 @@ const MUTATE = {
   no_demo_open: (s) => s.split(' data-demo-open aria-label').join(' aria-label'),
   no_link: (s) => s.split('\n').filter((l) => !l.includes('__mobilecta')).join('\n'),
   // Puts a link on plumbing's feature image, which phone3d.css hides on phones (the guard must catch it).
-  plumb_feat_link: (s) => s.replace(/(<img class="tpfeat__mobileimg" src="assets\/plumb-feat-mobile[^>]*\/>\n)/, '$1    <a href="#" class="tpfeat__mobilecta" data-demo-open aria-label="Talk to your new assistant"></a>\n'),
+  plumb_feat_link: (s) => s.replace(/(<img class="tpfeat__mobileimg[^"]*" src="assets\/plumb-feat-mobile[^>]*\/>\n)/, '$1    <a href="#" class="tpfeat__mobilecta" data-demo-open aria-label="Talk to your new assistant"></a>\n'),
 };
 if (NC && !MUTATE[NC]) throw new Error(`unknown NC "${NC}"; one of ${Object.keys(MUTATE).join(', ')}`);
 

@@ -2,9 +2,12 @@
    - Hero: subtle opacity fade on load; per-element delays via data-rd.
    - Lower [data-reveal] sections: fade header -> subtitle -> body on scroll,
      staggered in DOM order (120ms steps). Fails open (never leaves text hidden).
+     (Every section that shows has a sequence now, below; these two are left for the home page's hidden ones,
+     #reviews and #how.)
    - AFMBP-2846 (owner, 12-14: "ensure all sections have a load on scroll effect and that the backgrounds are loaded
      first, followed by the title and subtitle, and then the main content of the section is loaded at the end"): on
-     the home page each section, or part of one, marked [data-seq] plays in that order. First its background
+     the home page, and on the trade pages since the owner approved it there (AFMBP-2850, 12-15), each section, or
+     part of one, marked [data-seq] plays in that order. First its background
      (.rv-bg: its video or picture layer; .rv-paint: its own color, through --rvbg), 0.3s later its title and
      subtitle (.rv, 120ms apart), then, as those finish, its content (.rv-body). Cards (.rv-card) come one after
      another, left to right, 0.3s apart, each once it is on the screen (stacked on a phone: as you reach it). The
@@ -13,12 +16,17 @@
      ([data-seq="load"]) plays on load. No 6s timer shows a section early (it made How Bolt works show before anyone
      reached it). Instead each section's parts are all showing by the end of its own plan, and Reduce Motion, no
      script and print show everything at once. An element gets an "rv:in" event as it starts to show: the spin
-     phone starts its story then, and the More jobs phone its video. The trade pages keep the fades above until the
-     owner approves these (AFMBP-2850). */
+     phone starts its story then, and the More jobs phone its video.
+   - AFMBP-2850: a background that is a picture element (a trade page's hero; on phones a whole baked section) is
+     waited for, so it fades in instead of popping in after its fade has run: until it has arrived, or 1.5s. */
 (function () {
+  // AFMBP-2876: the page is styled now (measuring it makes sure), so transitions can run: until here its #still held
+  // them all. Without it Safari ran each one from the unstyled page as it loaded: every part showed, then faded out.
+  var still = document.getElementById('still');
+  if (still && document.documentElement.offsetWidth >= 0) still.parentNode.removeChild(still);
   // AFMBP-2846: the sequence's beats in ms (styles.css has the fades: .rv .3s; .rv-bg, .rv-body, .rv-paint .4s;
   // .rv-card .55s; .rv-wipe .6s).
-  var T = { head: 300, headStep: 120, headFade: 300, cardStep: 300, wipeStep: 350, wipe: 600, spare: 1000, arm: 3000 };
+  var T = { head: 300, headStep: 120, headFade: 300, cardStep: 300, wipeStep: 350, wipe: 600, spare: 1000, arm: 3000, pic: 1500 };
   // The checks' handle (bolt_qa=1 only): tools/reveal-seq-check.mjs slows a beat to widen a window it tests.
   if (/(^|[?&])bolt_qa=1(&|$)/.test(location.search)) window.__rvT = T;
   var SEQ = '.rv-bg,.rv-paint,.rv-body,.rv-card,.rv-wipe';
@@ -149,9 +157,32 @@
       cardQs.push(q);
       stepCards(q);
     };
+    // AFMBP-2850: fn once the pictures among these that show here (not the other layout's) have arrived, or by T.pic.
+    // They are painted first, at 1% for two frames: Safari paints a picture only as it starts to show, and that work
+    // swallowed most of the fade. With no transition while at it: one on top of another flashes the picture in Safari.
+    var pictured = function (els, fn) {
+      var pics = els.filter(function (el) { return el.tagName === 'IMG' && el.decode && el.offsetWidth; });
+      if (!pics.length) { fn(); return; }
+      var go = function () {
+        if (!fn) return;
+        pics.forEach(function (el) { el.style.transition = el.style.opacity = ''; });
+        var f = fn;
+        fn = null;
+        f();
+      };
+      Promise.all(pics.map(function (el) { return el.decode().catch(function () {}); })).then(function () {
+        if (!fn) return;
+        pics.forEach(function (el) { el.style.transition = 'none'; el.style.opacity = '.01'; });
+        requestAnimationFrame(function () { requestAnimationFrame(go); });
+      });
+      setTimeout(go, T.pic);
+    };
     var play = function (g) {
       var bgs = own(g, '.rv-bg,.rv-paint');
       if (g.matches('.rv-bg,.rv-paint')) bgs.unshift(g);
+      pictured(bgs, function () { run(g, bgs); });
+    };
+    var run = function (g, bgs) {
       var heads = own(g, '.rv').filter(function (el) { return !el.matches(SEQ); });
       var body = own(g, '.rv-body,.rv-card,.rv-wipe');
       bgs.forEach(showEl);

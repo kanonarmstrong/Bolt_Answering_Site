@@ -158,7 +158,13 @@ try {
       await ev('document.fonts.ready.then(() => true)');
       await sleep(400);
       await ev(`(() => { const b = document.querySelector('.tpcapes').getBoundingClientRect(); window.scrollTo({ left: 0, top: Math.max(0, b.top + scrollY + b.height / 2 - innerHeight / 2), behavior: 'instant' }); return true; })()`);
-      await sleep(1300);   // the section's reveal (.rv) has faded the copy and the phone in
+      // every section on the screen has played (reveal.js, AFMBP-2850): the capes' photo, words and phone, and the pricing
+      // above it, whose button fades in last
+      await ev(`new Promise((r) => { const t0 = performance.now(); (function w() {
+        const on = [...document.querySelectorAll('[data-seq]')].filter((g) => g.getBoundingClientRect().top < innerHeight * 0.85).every((g) => [...g.querySelectorAll('.rv, .rv-bg, .rv-body, .rv-wipe')].filter((e) => e.getClientRects().length)
+          .every((e) => e.classList.contains('rv--in') && (e.matches('.rv-wipe') ? e.classList.contains('rv--done') : getComputedStyle(e).opacity === '1')));
+        if (on || performance.now() - t0 > 8000) r(true); else requestAnimationFrame(w); })(); })`);
+      await sleep(400);
       const T = await ev(TARGETS);
       // The phone's own pixels only: its drop shadow off, then the same boxes with the phone hidden.
       await phoneStyle('filter', 'none');

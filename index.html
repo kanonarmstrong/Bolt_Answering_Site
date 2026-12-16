@@ -145,8 +145,10 @@
   <link rel="preconnect" href="https://app.boltanswering.com" crossorigin />
   <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter.woff2" crossorigin />
   <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/permanent-marker-400.woff2" crossorigin />
+  <!-- AFMBP-2876: as a page loads, Safari runs every transition from the unstyled page (the words showed for a moment and faded out, the phone menu slid away). None until reveal.js takes this out, once the page is styled. -->
+  <style id="still">*,*::before,*::after{transition:none !important}</style>
   <link rel="stylesheet" href="/assets/fonts.css?v=1" />
-  <link rel="stylesheet" href="styles.css?v=68" />
+  <link rel="stylesheet" href="styles.css?v=69" />
   <link rel="stylesheet" href="demo.css?v=47" />
   <link rel="stylesheet" href="hiw-phone.css?v=11" />
   <link rel="stylesheet" href="hero-phone.css?v=4" />
@@ -586,7 +588,7 @@
   <script src="pricing.js?v=11"></script>
   <script src="script.js?v=30"></script>
   <script src="demo-format.js?v=3"></script>  <script src="demo.js?v=69"></script>
-  <script src="reveal.js?v=8"></script>
+  <script src="reveal.js?v=9"></script>
   <script src="review-carousel.js?v=1"></script>
   <script src="testimonials.js?v=3"></script>
   <script src="subscribe.js?v=1"></script>

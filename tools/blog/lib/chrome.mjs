@@ -4,7 +4,8 @@
 
    Sources:
      header      support/index.html  (already uses absolute links)
-     footer      hvac.html           (+ the floating "Get started now" button after it)
+     footer      hvac.html           (+ the floating "Get started now" button after it; without its scroll-in
+                                      hooks, which hide it until reveal.js plays them: the blog has no reveal.js)
      styles      support/index.html  (fonts.css + styles.css links, with their ?v= versions)
      scripts     hvac.html           (pricing.js, script.js)
    Relative links in the copied markup are made absolute so they work from /blog/<post>/. */
@@ -27,6 +28,17 @@ export function absolutize(html) {
   return html.replace(/\b(href|src)="([^"]*)"/g, (m, attr, u) => `${attr}="${absolutizeUrl(u)}"`);
 }
 
+/** The same markup without the scroll-in hooks of reveal.js (data-seq, data-reveal, data-rd and the rv classes).
+ *  styles.css hides those parts until reveal.js shows them, and the blog doesn't load it (AFMBP-2850). */
+export function withoutScrollIn(html) {
+  return html
+    .replace(/ data-(?:seq|reveal|rd)(?:="[^"]*")?(?=[\s/>])/g, '')
+    .replace(/ class="([^"]*)"/g, (m, names) => {
+      const kept = names.split(/\s+/).filter((c) => c && !/^rv(?:-|$)/.test(c));
+      return kept.length ? ` class="${kept.join(' ')}"` : '';
+    });
+}
+
 function between(html, start, end, file) {
   const i = html.indexOf(start);
   const j = i < 0 ? -1 : html.indexOf(end, i);
@@ -44,7 +56,7 @@ export function readSiteChrome(repoRoot) {
   // Mark the Blog link as the current section.
   header = header.replace('<a href="/blog/">Blog</a>', '<a href="/blog/" aria-current="page">Blog</a>');
 
-  let footer = absolutize(between(trade, '<footer class="footer">', '</footer>', tradeFile));
+  let footer = withoutScrollIn(absolutize(between(trade, '<footer class="footer', '</footer>', tradeFile)));
   const cta = trade.match(/<a [^>]*class="[^"]*floating-cta[^"]*"[^>]*>[^<]*<\/a>/);
   if (cta) footer += `\n  ${absolutize(cta[0])}`;
 

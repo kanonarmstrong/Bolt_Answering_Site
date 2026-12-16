@@ -1,9 +1,10 @@
 // AFMBP-2846 (owner, 12-14: "the 'how bolt works' section needs to have the same load on scroll function as the other
 // sections. ensure all sections have a load on scroll effect and that the backgrounds are loaded first, followed by the
 // title and subtitle, and then the main content of the section is loaded at the end"; the recap's answers, 12-14: cards
-// 0.3s apart left to right for the testimonials and the trust cards; the home page only; the email bar's field and
-// button together) — the home page's scroll-in sequence (reveal.js), on a phone (390x844), a computer (1440x900) and a
-// tall screen (1080x1920):
+// 0.3s apart left to right for the testimonials and the trust cards; the email bar's field and button together) — the
+// scroll-in sequence (reveal.js) of the home page and, since the owner approved it there ("if home page fade changes are
+// approved, I want them back on the trades pages too"), of the five trade pages (AFMBP-2850), on a phone (390x844), a
+// computer (1440x900) and a tall screen (1080x1920; of the trade pages, HVAC's only). The home page:
 //   - at load only the hero plays: its background, then its title and subtitle, then the phone. Every section whose top
 //     is below 85% of the screen is still hidden 7.5s later: no 6s timer shows it early (it made How Bolt works show
 //     before anyone reached it);
@@ -19,11 +20,27 @@
 //   - on a screen too tall for the footer's top to reach 85%, the footer still plays at the page's end;
 //   - with a slow page (its hero image held 8s, so no 'load'), the sequences start by 3s;
 //   - Reduce Motion: everything shows at once, on load;
-//   - the trade pages keep their fades (hvac.html: no sequence, every .rv showing by 6.5s, the old safety net) until
-//     the owner approves the home page's (AFMBP-2850);
+//   - the reviews section, which the owner hid (AFMBP-2410), shown again here, still has the fades from before the
+//     sequences, with their 6s safety net;
 //   - no script: the noscript style shows every new part.
-// Run: node tools/reveal-seq-check.mjs [siteRoot]    SIZES=390x844 runs only those sizes (the slow page, Reduce Motion
-//      and the trade page always run). NC=<name> mutates the SERVED copy (see MUTATE); each must FAIL.
+// Each trade page:
+//   - every section has a sequence, in the page's own order; at load only the hero plays, and no section's color or photo
+//     shows before its turn;
+//   - the hero: its color and picture, then the trade's name, the headline, the line and the button, then the dashboard.
+//     The feature: its color, then the words and the button, then the phone. The video: one piece. The capes: the photo
+//     and its dark, then the words, then the phone. Pricing, the email bar, the logo line and the footer: as at home.
+//     On phones a section that is one baked picture (the hero, the capes, handyman's feature) fades in as one piece, at
+//     once;
+//   - at the end each section has the very color it had before the sequence (its rule without the fade);
+//   - a hero whose picture is late waits for it, then fades it in (painted first, at 1%: Safari needs that to show the
+//     fade; never dipping, so no flash); 1.5s at most; the other layout's picture is not waited for;
+//   - Reduce Motion and no script, as at home.
+// Every page: no transition runs until reveal.js finds it styled (its #still): as a page loads, Safari runs each one from
+// the unstyled page, so every part showed for a moment and faded out before anything played. (Chrome doesn't, so this is
+// held by the markup here; seen in Safari on an iPhone simulator, AFMBP-2876.)
+// Run: node tools/reveal-seq-check.mjs [siteRoot]    SIZES=390x844 runs only those sizes, PAGES=home,hvac only those
+//      pages (the slow page and Reduce Motion run with their page). NC=<name> mutates the SERVED copy (see MUTATE); each
+//      must FAIL.
 //      REC=<dir> also saves the phone's and the computer's scroll-through as frames (CDP screencast) for the ticket.
 // Nothing leaves the machine: every request not to 127.0.0.1 is answered locally (204).
 import { spawn } from 'node:child_process';
@@ -62,14 +79,44 @@ const MUTATE = {
   armslow: ['reveal.js', "else { window.addEventListener('load', armSeq); setTimeout(armSeq, T.arm); }", "else window.addEventListener('load', armSeq);"],
   // Reduce Motion plays the sequences instead of showing everything.
   reduceoff: ['reveal.js', 'if (reduce) { revealAll(); return; }', 'if (false) { revealAll(); return; }'],
-  // The trade pages' safety net gone.
+  // The old fades' safety net gone.
   legacy: ['reveal.js', 'if (heroItems.length || pending.length || upEls.length) {', 'if (false) {'],
+  // ---- the trade pages (PAGES=hvac unless said) ----
+  // The dashboard with the hero's background, before the words.
+  tdash: ['hvac.html', 'tphero__dash--panel rv-body', 'tphero__dash--panel rv-bg'],
+  // The feature's phone with its background, before the words.
+  tphone: ['hvac.html', '<div class="tpfeat__media rv-body">', '<div class="tpfeat__media rv-bg">'],
+  // The video with no scroll-in of its own.
+  tvideo: ['hvac.html', '<section class="tpband tpband--video" data-seq>', '<section class="tpband tpband--video">'],
+  // The feature's gray there from the start, not fading in.
+  tcolor: ['styles.css', '  .tpfeat--gray.rv-paint{', '  .tpfeat--gray.rv-paintx{'],
+  // The feature's gray a shade off once it has faded in.
+  tshade: ['styles.css', 'rgb(174 178 181 / var(--rvbg)) 0%', 'rgb(174 178 190 / var(--rvbg)) 0%'],
+  // The capes section drawing its photo itself again: it shows before the section plays.
+  tphoto: ['hvac.html', `style="--capes-img:url('assets/hvac-capes-bg.webp')"`, `style="background-image:url('assets/hvac-capes-bg.webp');--capes-img:url('assets/hvac-capes-bg.webp')"`],
+  // On phones the baked hero waiting for words that aren't there (PAGES=hvac SIZES=390x844).
+  tbaked: ['hvac.html', '<img class="tphero__mobileimg rv-bg" ', '<img class="tphero__mobileimg rv-body" '],
+  // The trade page's old noscript style: no script, no sections.
+  tnoscript: ['hvac.html', '.rv-bg,.rv-body,.rv-card{opacity:1 !important;translate:none !important}', ''],
+  // No hold on the transitions as the page loads: Safari flashes every part, then fades it out.
+  nostill: ['hvac.html', '<style id="still">*,*::before,*::after{transition:none !important}</style>', ''],
+  // The hold never taken off: nothing fades.
+  stuck: ['reveal.js', 'still.parentNode.removeChild(still);', ';'],
+  // The hero not waiting for its picture: the picture pops in after the fade has run.
+  nowait: ['reveal.js', 'pictured(bgs, function () { run(g, bgs); });', 'run(g, bgs);'],
+  // The picture not painted before its fade: in Safari most of the fade would not be seen.
+  noprime: ['reveal.js', "pics.forEach(function (el) { el.style.transition = 'none'; el.style.opacity = '.01'; });", ''],
+  // Waiting for as long as it takes.
+  nocap: ['reveal.js', 'setTimeout(go, T.pic);', ''],
+  // Waiting for the other layout's picture too.
+  otherpic: ['reveal.js', " && el.decode && el.offsetWidth; });", " && el.decode; });"],
 };
 if (NC && !MUTATE[NC]) { console.error(`unknown NC ${NC}; one of: ${Object.keys(MUTATE).join(', ')}`); process.exit(2); }
 const MUT = NC ? (Array.isArray(MUTATE[NC][0]) ? MUTATE[NC] : [MUTATE[NC]]) : [];
 for (const [file, from] of MUT) if (!readFileSync(join(ROOT, file), 'utf8').includes(from)) { console.error(`NC ${NC}: text not found in ${file}: ${from}`); process.exit(2); }
 
 let slowHero = false;   // the slow-page case: the hero's image held 8s
+let held = null;        // the late-picture cases: { re, ms }
 const PORT = 20000 + Math.floor(Math.random() * 10000), DBG = 30000 + Math.floor(Math.random() * 10000);
 const srv = createServer((req, res) => {
   let f, body;
@@ -81,7 +128,9 @@ const srv = createServer((req, res) => {
   } catch { res.writeHead(404); res.end(); return; }
   for (const [file, from, to] of MUT) if (f === join(ROOT, file)) body = Buffer.from(body.toString('utf8').split(from).join(to));
   const go = () => { res.writeHead(200, { 'content-type': TYPES[extname(f)] || 'application/octet-stream', 'cache-control': 'no-store' }); res.end(body); };
-  if (slowHero && /\/assets\/hero-frame\//.test(req.url)) setTimeout(go, 8000); else go();
+  if (slowHero && /\/assets\/hero-frame\//.test(req.url)) setTimeout(go, 8000);
+  else if (held && held.re.test(req.url)) setTimeout(go, held.ms);
+  else go();
 }).listen(PORT, '127.0.0.1');
 
 const PROFILE = mkdtempSync(join(tmpdir(), 'cdp-revealseq-'));
@@ -109,13 +158,19 @@ const PROBE = `(() => {
   window.__rvq = () => [...document.querySelectorAll('[data-seq]')].map((g) => {
     const d = (e) => { const x = log.find((q) => q.el === e && q.kind === 'in'), y = log.find((q) => q.el === e && q.kind === 'done'), cs = getComputedStyle(e), b = e.getBoundingClientRect();
       return { cls: e.getAttribute('class'), kind: kindOf(e), rd: e.dataset.rd ?? null, at: x ? { t: x.t, l: x.l, r: x.r, top: x.top } : null, done: y ? y.t : null,
-        op: cs.opacity, mask: cs.webkitMaskImage || cs.maskImage, rvbg: cs.getPropertyValue('--rvbg').trim(), top: b.top, l: b.left, r: b.right,
+        disp: e.getClientRects().length > 0, op: cs.opacity, mask: cs.webkitMaskImage || cs.maskImage, rvbg: cs.getPropertyValue('--rvbg').trim(), top: b.top, l: b.left, r: b.right,
         tp: cs.transitionProperty.split(',').map((x) => x.trim()), td: cs.transitionDuration.split(',').map((x) => parseFloat(x)) }; };
     const b = g.getBoundingClientRect();
     return { name: g.id || g.getAttribute('class').split(' ')[0], seq: g.getAttribute('data-seq'), top: b.top,
       bgs: (g.matches('.rv-bg,.rv-paint') ? [g] : []).concat(own(g, '.rv-bg,.rv-paint')).map(d),
       heads: own(g, '.rv').filter((e) => !e.matches(SEQ)).map(d), body: own(g, '.rv-body,.rv-card,.rv-wipe').map(d) };
   });
+  // Each group's own color and picture as the browser computes them: now, and by its rules without the fade.
+  window.__rvbase = () => [...document.querySelectorAll('[data-seq]')].map((g) => { const r = () => { const c = getComputedStyle(g); return c.backgroundImage + ' | ' + c.backgroundColor; };
+    const now = r(), paint = g.classList.contains('rv-paint'); if (paint) g.classList.remove('rv-paint'); const base = r(); if (paint) g.classList.add('rv-paint'); return { name: g.id || g.getAttribute('class').split(' ')[0], now, base }; });
+  // The phones' hero picture, frame by frame: its opacity, and whether its turn has come.
+  const op = window.__rvop = [];
+  (function frame() { const e = document.querySelector('.tphero__mobileimg'); if (e) op.push([performance.now(), +getComputedStyle(e).opacity, e.classList.contains('rv--in')]); if (performance.now() < 4000) requestAnimationFrame(frame); })();
   window.__rvvideo = () => { const v = log.find((q) => q.kind === 'video'); return v ? v.t : null; };
 })()`;
 
@@ -212,14 +267,24 @@ try {
   };
   let W_NOW = 0;
 
-  // ---- the noscript style shows every new part ----
-  const home = readFileSync(join(ROOT, 'index.html'), 'utf8');
-  const nos = ([...home.matchAll(/<noscript><style>([^<]*)<\/style><\/noscript>/g)].map((m) => m[1]).find((x) => x.includes('.rv,.rv-up')) || '');
-  ok(/\.rv-bg,\.rv-body,\.rv-card\{opacity:1 !important;translate:none !important\}/.test(nos) && /\.rv-paint\{--rvbg:1 !important\}/.test(nos) && /\.rv-wipe\{-webkit-mask-image:none !important;mask-image:none !important\}/.test(nos),
-    `no script: the noscript style shows the backgrounds, the content, the cards, the colors and the arrows (${nos})`);
-
+  const TRADES = ['hvac', 'plumbing', 'handyman', 'electrical', 'general-contractor'];
+  const PAGES = (process.env.PAGES || ['home', ...TRADES].join(',')).split(',');
   const SIZES = (process.env.SIZES || '390x844,1440x900,1080x1920').split(',').map((x) => x.split('x').map(Number));
-  for (const [W, H] of SIZES) {
+  const HOME = PAGES.includes('home');
+
+  // ---- the noscript style shows every new part ----
+  for (const pg of PAGES) {
+    const file = pg === 'home' ? 'index.html' : `${pg}.html`;
+    let html = readFileSync(join(ROOT, file), 'utf8');
+    for (const [f, from, to] of MUT) if (f === file) html = html.split(from).join(to);
+    const still = html.indexOf('<style id="still">*,*::before,*::after{transition:none !important}</style>');
+    ok(still > 0 && still < html.indexOf('<link rel="stylesheet"') && still < html.indexOf('</head>') && /<script src="reveal\.js\?v=\d+"><\/script>/.test(html), `${file}: no transition runs until reveal.js finds the page styled (its #still, before the stylesheets)`);
+    const nos = ([...html.matchAll(/<noscript><style>([^<]*)<\/style><\/noscript>/g)].map((m) => m[1]).find((x) => x.includes('.rv,.rv-up')) || '');
+    ok(/\.rv-bg,\.rv-body,\.rv-card\{opacity:1 !important;translate:none !important\}/.test(nos) && /\.rv-paint\{--rvbg:1 !important\}/.test(nos) && /\.rv-wipe\{-webkit-mask-image:none !important;mask-image:none !important\}/.test(nos),
+      `${file}, no script: the noscript style shows the backgrounds, the content, the cards, the colors and the arrows (${nos})`);
+  }
+
+  for (const [W, H] of HOME ? SIZES : []) {
     const key = `${W}x${H}`;
     W_NOW = W;
     await size(W, H); await motion(false);
@@ -324,6 +389,7 @@ try {
   }
 
   // ---- a slow page: its hero image held 8s (no 'load'); the sequences start by 3s ----
+  if (HOME) {
   await size(1080, 1920); await motion(false);
   slowHero = true;
   await open('index.html', false);
@@ -334,21 +400,120 @@ try {
   ok(loaded !== 'complete' && slow && slow.top < 0.85 * 1920 && slow.bgs.every((p) => p.at && p.at.t - t0 < 3600), `a slow page (no 'load' yet: ${loaded}): the testimonials on the screen start by 3s (${slow && slow.bgs[0] && slow.bgs[0].at ? r0(slow.bgs[0].at.t - t0) + 'ms' : 'not yet'})`);
   slowHero = false;
   await sleep(4500);
+  }
 
   // ---- Reduce Motion: everything at once, on load ----
   await size(1440, 900); await motion(true);
-  await open('index.html');
+  for (const pg of PAGES) {
+  const file = pg === 'home' ? 'index.html' : `${pg}.html`;
+  await open(file);
   await sleep(300);
   const R = await ev(`(() => { const all = [...document.querySelectorAll('[data-seq] .rv, [data-seq] .rv-bg, [data-seq] .rv-body, [data-seq] .rv-card, [data-seq] .rv-wipe, [data-seq].rv-paint')];
     return { n: all.length, off: all.filter((e) => !e.classList.contains('rv--in') || (e.matches('.rv-paint') ? getComputedStyle(e).getPropertyValue('--rvbg').trim() !== '1' : getComputedStyle(e).opacity !== '1') || (e.matches('.rv-wipe') && !e.classList.contains('rv--done'))).map((e) => e.getAttribute('class')) }; })()`);
-  ok(R.n > 30 && R.off.length === 0, `Reduce Motion: all ${R.n} parts show at once, on load (${R.off.slice(0, 6).join(' | ')}${R.off.length > 6 ? ' ...' : ''} not)`);
+  ok(R.n > 25 && R.off.length === 0, `${file}, Reduce Motion: all ${R.n} parts show at once, on load (${R.off.slice(0, 6).join(' | ')}${R.off.length > 6 ? ' ...' : ''} not)`);
+  }
   await motion(false);
 
-  // ---- the trade pages keep their fades (AFMBP-2850 waits on the owner) ----
-  await open('hvac.html');
-  await sleep(6600);
-  const L = await ev(`({ seq: document.querySelectorAll('[data-seq]').length, rv: document.querySelectorAll('.rv').length, off: [...document.querySelectorAll('.rv')].filter((e) => !e.classList.contains('rv--in')).length })`);
-  ok(L.seq === 0 && L.rv > 0 && L.off === 0, `hvac.html: no sequence, and every one of its ${L.rv} fades shows by 6.5s, as before (${L.seq} sequences, ${L.off} hidden)`);
+  // ---- the reviews section, shown again (AFMBP-2410: the owner may bring it back), keeps the old fades ----
+  if (HOME) {
+    await open('index.html', false);
+    await ev(`(() => { const s = document.createElement('style'); s.textContent = '#reviews { display: block !important; }'; document.head.append(s); })()`);
+    const look = () => ev(`(() => { const r = document.querySelector('#reviews'), f = [...r.querySelectorAll('.rv')]; return { top: r.getBoundingClientRect().top, seq: r.matches('[data-seq]') || !!r.querySelector('[data-seq]'), rv: f.length, off: f.filter((e) => !e.classList.contains('rv--in')).length }; })()`);
+    await sleep(4000);
+    const L0 = await look();
+    await sleep(3600);
+    const L = await look();
+    ok(!L.seq && L.rv > 0 && L0.top > 0.85 * 900 && L0.off === L0.rv && L.off === 0, `the reviews section, shown again: below the screen (${r0(L0.top)}) its ${L.rv} fade waits (${L0.off} hidden at 4s) and shows by 7.5s, the old safety net (${L.off} hidden)`);
+  }
+
+  // ==================== the trade pages (AFMBP-2850) ====================
+  // Their sections, top to bottom: the pricing and the video swap places with the capes on three of them.
+  const TAIL = ['subscribe__form', 'subscribe__brand', 'footer'];
+  const VIDEO_FIRST = ['tphero', 'tpfeat', 'tpband', 'pricing', 'tpcapes', ...TAIL], CAPES_FIRST = ['tphero', 'tpfeat', 'tpcapes', 'pricing', 'tpband', ...TAIL];
+  const ORDER = { hvac: VIDEO_FIRST, handyman: VIDEO_FIRST, plumbing: CAPES_FIRST, electrical: CAPES_FIRST, 'general-contractor': CAPES_FIRST };
+  // On phones one baked picture is the whole section (plumbing's feature shows its live 3D phone and words: phone3d.css).
+  const BAKED = { hvac: ['tphero', 'tpcapes'], plumbing: ['tphero', 'tpcapes'], handyman: ['tphero', 'tpfeat', 'tpcapes'], electrical: ['tphero', 'tpcapes'], 'general-contractor': ['tphero', 'tpcapes'] };
+  // What a visitor sees of each section on a computer, by beat.
+  const PARTS = {
+    tphero: [/^(tphero |tphero__bg2 )/, /^(tphero__label|tphero__title|tphero__sub|btn) /, 4, /^tphero__dash /, 1],
+    tpfeat: [/^tpfeat /, /^(tpfeat__title|tpfeat__sub|btn) /, 3, /^tpfeat__media /, 1],
+    tpcapes: [/^(tpcapes|tpcapes__bg|tpcapes__overlay) /, /^(tpcapes__title|tpcapes__sub) /, 2, /^tpcapes__phone /, 1],
+  };
+  // No color and no picture of its own yet (white is the page's; the pricing section's off-white stays, as at home).
+  const clear = (bg) => !bg.includes('url(') && (bg.match(/rgba?\([^)]*\)/g) || []).every((c) => /, 0\)$/.test(c) || ['rgb(255, 255, 255)', 'rgb(249, 251, 255)'].includes(c));
+  for (const pg of PAGES.filter((x) => x !== 'home')) {
+    for (const [W, H] of SIZES) {
+      if (W === 1080 && pg !== 'hvac') continue;
+      const key = `${pg} ${W}x${H}`, phone = W < 769;
+      W_NOW = W;
+      await size(W, H); await motion(false);
+      await open(`${pg}.html`);
+      // HVAC waits out the old 6s timer; the others (the same script) only the hero.
+      await sleep(pg === 'hvac' ? 7500 : 2400);
+      let Gs = await groups();
+      ok(JSON.stringify(Gs.map((g) => g.name)) === JSON.stringify(ORDER[pg]), `${key}: every section plays, in the page's order (${Gs.map((g) => g.name).join(', ')})`);
+      const bare = await ev(`[...document.querySelectorAll('body > section, body > footer')].filter((s) => !s.matches('[data-seq]') && !s.querySelector('[data-seq]')).map((s) => s.className)`);
+      ok(bare.length === 0, `${key}: no section without a scroll-in (${bare.join(', ')})`);
+      const base0 = await ev('__rvbase()');
+      for (const G of Gs) {
+        if (G.seq === 'load') { ok(G.name === 'tphero' && shownAll(G), `${key}: at load the hero plays`); judge(key, G, null); continue; }
+        const b = base0.find((x) => x.name === G.name);
+        if (G.top >= 0.85 * H) ok(!anyShown(G) && clear(b.now), `${key} ${G.name}: below 85% of the screen at load, nothing of it shows yet (${G.bgs.concat(G.heads, G.body).filter((p) => p.at).map((p) => p.cls).join(' | ')}; its own background ${b.now.slice(0, 90)})`);
+        else ok(G.bgs.concat(G.heads).every((p) => p.at), `${key} ${G.name}: on the screen at load, it plays`);
+      }
+      // ---- scrolled to, each in turn ----
+      for (const G0 of Gs) {
+        if (G0.seq === 'load') continue;
+        if (anyShown((await groups()).find((g) => g.name === G0.name))) continue;   // started by an earlier scroll (judged at the end)
+        const ts = await scrollTo(SEL[G0.name] || `.${G0.name}`, 0.5);
+        await sleep(G0.name === 'pricing' ? 2800 : 1900);
+        judge(key, (await groups()).find((g) => g.name === G0.name), ts);
+      }
+      await ev(`scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' })`);
+      await sleep(2000);
+      Gs = await groups();
+      for (const G of Gs) ok(shownAll(G), `${key} ${G.name}: by the page's end it has played (${G.bgs.concat(G.heads, G.body).filter((p) => !p.at).map((p) => p.cls).join(' | ')} not showing)`);
+      const foot = Gs.find((g) => g.name === 'footer');
+      if (W === 1080) ok(foot && foot.top > 0.85 * H, `${key}: the footer's top (${foot && r0(foot.top)}) never reaches 85% of the screen (${r0(0.85 * H)}): the page's end starts it`);
+      if (foot) judge(key, foot, null);
+      // ---- what a visitor sees of each section, by beat ----
+      for (const G of Gs) {
+        const seen = (list) => list.filter((p) => p.disp).map((p) => p.cls), k = `${key} ${G.name}`;
+        if (phone && BAKED[pg].includes(G.name)) {
+          ok(seen(G.bgs).some((c) => c.startsWith(`${G.name}__mobileimg `)) && seen(G.heads.concat(G.body)).length === 0, `${k}: on phones the section is its one picture, in with the background (${seen(G.bgs).join(' | ')}; later: ${seen(G.heads.concat(G.body)).join(' | ') || 'nothing'})`);
+        } else if (PARTS[G.name]) {
+          const [bg, head, nh, body, nb] = PARTS[G.name], B = seen(G.bgs), Hs = seen(G.heads), C = seen(G.body);
+          ok(B.length >= 1 && B.every((c) => bg.test(`${c} `)) && Hs.length === nh && Hs.every((c) => head.test(`${c} `)) && C.length === nb && C.every((c) => body.test(`${c} `)), `${k}: its background, then its words, then its picture (${B.join(' | ')}  >  ${Hs.join(' | ')}  >  ${C.join(' | ')})`);
+        } else if (G.name === 'tpband') ok(G.body.length === 1 && G.bgs.length + G.heads.length === 0 && seen(G.body).length === 1, `${k}: the video is one piece`);
+      }
+      // ---- at the end, each section's own color is the one its rules give without the fade ----
+      for (const b of await ev('__rvbase()')) ok(b.now === b.base, `${key} ${b.name}: its own color once it has played (${b.now.slice(0, 120)}; its rule ${b.base.slice(0, 120)})`);
+    }
+  }
+  // ---- a hero whose picture is late ----
+  if (PAGES.includes('hvac')) {
+    const heroAt = async (pic) => ev(`(() => { const g = __rvq().find((x) => x.name === 'tphero'), m = g.bgs.find((p) => p.cls.includes(${JSON.stringify(pic)})), e = performance.getEntriesByType('resource').find((x) => /reveal\.js/.test(x.name)), i = performance.getEntriesByType('resource').find((x) => x.name.includes('hvac-hero-' + (${JSON.stringify(pic)} === 'mobileimg' ? 'mobile' : 'bg')));
+      return { at: m && m.at ? m.at.t : null, js: e ? e.responseEnd : null, pic: i && i.responseEnd ? i.responseEnd : null }; })()`);
+    await size(390, 844); await motion(false);
+    held = { re: /hvac-hero-mobile/, ms: 1200 };
+    await open('hvac.html', false); await sleep(3200);
+    const a = await heroAt('mobileimg');
+    ok(a.at != null && a.pic > a.js + 300 && within(a.at - a.pic, 0, 400), `a phone's hero picture 1.2s late: it's waited for, then fades in (in ${r0(a.at - a.pic)}ms after it arrived; the script ready at ${r0(a.js)}ms, the picture at ${r0(a.pic)}ms)`);
+    const op = await ev('__rvop'), on = op.findIndex((x) => x[2]), painted = op.slice(0, Math.max(0, on)).filter((x) => x[1] > 0.005 && x[1] < 0.02).length;
+    let top = 0, dip = 0; for (const [, v] of op) { top = Math.max(top, v); dip = Math.max(dip, top - v); }
+    ok(on > 0 && painted >= 1 && dip <= 0.02 && op.slice(on).some((x) => x[1] > 0.1 && x[1] < 0.9) && op[op.length - 1][1] === 1, `it's painted at 1% first (${painted} frames), then fades up with no dip (${dip.toFixed(2)}): ${op.slice(Math.max(0, on - 3), on + 6).map((x) => x[1].toFixed(2)).join(' ')} ... ${op.length ? op[op.length - 1][1] : '-'}`);
+    held = { re: /hvac-hero-mobile/, ms: 6000 };
+    await open('hvac.html', false); await sleep(3200);
+    const b = await heroAt('mobileimg');
+    ok(b.at != null && b.pic == null && within(b.at - b.js, 1400, 2300), `a phone's hero picture 6s late: the hero starts without it 1.5s after the script (${b.at == null ? 'not yet' : r0(b.at - b.js) + 'ms'})`);
+    await sleep(3500);
+    await size(1440, 900);
+    await open('hvac.html', false); await sleep(2000);
+    const c = await heroAt('bg2');
+    ok(c.at != null && within(c.at - c.js, 0, 900), `a computer, the phones' hero picture 6s late: not waited for (the hero starts ${c.at == null ? 'not yet' : r0(c.at - c.js) + 'ms after the script'})`);
+    held = null;
+    await sleep(4500);
+  }
 
   console.log(fail ? `\n${fail} FAILED, ${pass} passed${NC ? ` (negative control: ${NC})` : ''}` : `\nALL PASS (${pass} checks)${NC ? ` — negative control ${NC} did NOT bite` : ''}`);
 } catch (e) {
