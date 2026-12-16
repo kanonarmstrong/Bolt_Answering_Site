@@ -633,6 +633,20 @@ test('AFMBP-2850: the copied footer leaves the site\'s scroll-in hooks behind (t
     '<p class="a rvx" data-seqx="1">rv data-seq</p><i></i><b/>');
 });
 
+test('AFMBP-2877: every blog page holds its transitions until it is styled (Safari ran them all as it loaded), with the same two lines as Support', async () => {
+  const lines = readFileSync(new URL('../../support/index.html', import.meta.url), 'utf8').match(/  <style id="still">.*<\/style>\n  <script>.*<\/script>\n/);
+  assert.ok(lines, 'the two lines are on the site\'s Support page');
+  const root = tempRepo();
+  await build({ repoRoot: root, fixturesDir: FIX, log: quiet });
+  const pages = readdirSync(join(root, 'blog'), { recursive: true }).filter((f) => f.endsWith('.html'));
+  assert.ok(['index.html', join('search', 'index.html'), join('why-pe-buys-shops', 'index.html')].every((f) => pages.includes(f)), pages.join(', '));
+  for (const f of pages) {
+    const html = read(root, join('blog', f));
+    assert.equal(html.split(lines[0]).length, 2, `${f}: has them once`);
+    assert.ok(html.indexOf(lines[0]) < html.indexOf('<link rel="stylesheet"'), `${f}: before its first stylesheet`);
+  }
+});
+
 test('every site footer links "Hey AI, learn about us!" to /llms.txt', () => {
   const root = new URL('../..', import.meta.url).pathname;
   for (const f of ['index.html', 'hvac.html', 'plumbing.html', 'electrical.html', 'handyman.html', 'general-contractor.html', 'about/index.html'])
