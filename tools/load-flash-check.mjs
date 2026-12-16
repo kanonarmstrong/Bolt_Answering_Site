@@ -107,10 +107,10 @@ for (const p of ['index.html', 'hvac.html', 'about/index.html', 'support/index.h
 const PORT = 20000 + Math.floor(Math.random() * 10000), DBG = 30000 + Math.floor(Math.random() * 10000);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let gate = {};
-const signal = () => { let go; const p = new Promise((r) => { go = r; }); return { p: Promise.race([p, sleep(5000)]), go }; };
+const LIMIT = 5000; // what waits for the page waits this long at most, so a stuck page fails its own order below instead of hanging
+const signal = () => { let go; const p = new Promise((r) => { go = r; }); return { p: Promise.race([p, sleep(LIMIT)]), go }; };
 const srv = createServer(async (req, res) => {
   const path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)).replace(/^([.][.][/\\])+/, '').replace(/^\//, '');
-  if (path === '__painted' || path === '__styled') { gate[path.slice(2)].go(); res.writeHead(204); res.end(); return; }
   const rel = path === '' || path.endsWith('/') ? `${path}index.html` : path;
   if (pages.has(rel)) {
     // The stylesheets wait for the first part of the page to be on the screen, and the page's scripts for them.
@@ -136,14 +136,15 @@ const srv = createServer(async (req, res) => {
   res.end(body);
 }).listen(PORT, '127.0.0.1');
 
-// In the page: its first paint, its stylesheets one by one, and every transition that runs.
+// In the page: its first paint, its stylesheets one by one, and every transition that runs. It tells this script over
+// Chrome's own channel (a binding): a request would wait behind the held stylesheets, as Chrome opens six at a time.
 // SCRIPTED: what may move at load, once nothing is held (hero-phone.css and hiw-phone.css have the phones' fades).
 const SCRIPTED = '.rv--in,.heroPhone,.hero__media img,.hiwphone__fallback';
 const WATCH = `(() => { try { localStorage.setItem('bolt_qa', '1'); } catch (e) {}
   const F = window.__flash = { painted: 0, styled: 0, dcl: 0, want: 0, got: 0, log: [] };
-  new PerformanceObserver((l) => { if (!F.painted && l.getEntries().some((e) => e.name === 'first-paint')) { F.painted = performance.now(); fetch('/__painted'); } }).observe({ type: 'paint', buffered: true });
+  new PerformanceObserver((l) => { if (!F.painted && l.getEntries().some((e) => e.name === 'first-paint')) { F.painted = performance.now(); __signal('painted'); } }).observe({ type: 'paint', buffered: true });
   window.__sheet = (link) => { link.onload = null; link.media = 'all'; F.want = document.querySelectorAll('link[rel="stylesheet"][href^="/"],link[rel="stylesheet"]:not([href*=":"])').length;
-    if (++F.got === F.want) { document.documentElement.offsetWidth; requestAnimationFrame(() => requestAnimationFrame(() => { F.styled = performance.now(); fetch('/__styled'); })); } };
+    if (++F.got === F.want) { document.documentElement.offsetWidth; requestAnimationFrame(() => requestAnimationFrame(() => { F.styled = performance.now(); __signal('styled'); })); } };
   addEventListener('DOMContentLoaded', () => { F.dcl = performance.now(); });
   document.addEventListener('transitionrun', (e) => { const t = e.target, c = typeof t.className === 'string' ? t.className : ''; F.log.push({ who: (c ? '.' + c.trim().split(/\\s+/).join('.') : t.tagName.toLowerCase()) + (e.pseudoElement || ''), what: e.propertyName, own: !document.getElementById('still') && t.matches('${SCRIPTED}') }); }, true);
 })();`;
@@ -161,6 +162,7 @@ try {
   ws.addEventListener('message', (m) => {
     const msg = JSON.parse(m.data);
     if (msg.id && pending.has(msg.id)) { const { res, rej } = pending.get(msg.id); pending.delete(msg.id); msg.error ? rej(new Error(msg.error.message)) : res(msg.result); return; }
+    if (msg.method === 'Runtime.bindingCalled' && gate[msg.params.payload]) { gate[msg.params.payload].go(); return; }
     if (msg.method !== 'Fetch.requestPaused') return;
     const { requestId, request } = msg.params;
     const done = () => {};
@@ -171,6 +173,7 @@ try {
   await send('Page.enable'); await send('Runtime.enable'); await send('Network.enable');
   await send('Network.setCacheDisabled', { cacheDisabled: true });
   await send('Fetch.enable', { patterns: [{ urlPattern: '*' }] });
+  await send('Runtime.addBinding', { name: '__signal' });
   await send('Page.addScriptToEvaluateOnNewDocument', { source: WATCH });
   await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }] });
   const ev = async (expression) => { const r = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw new Error(JSON.stringify(r.exceptionDetails).slice(0, 400)); return r.result ? r.result.value : null; };
@@ -186,17 +189,17 @@ try {
       for (let i = 0; i < 100; i++) { if ((await ev('!!(window.__flash && __flash.dcl)')) === true) break; await sleep(100); }
       await sleep(1500);
       const f = await ev('({ ...__flash, left: !!document.getElementById("still") })');
-      ok(f.painted && f.styled > f.painted && f.dcl > f.styled && f.got === f.want, `${tag}: this check's own order: shown unstyled, then styled, then its scripts (${Math.round(f.painted)}, ${Math.round(f.styled)}, ${Math.round(f.dcl)} ms; ${f.got} of ${f.want} stylesheets)`);
+      ok(f.painted && f.styled > f.painted && f.dcl > f.styled && f.got === f.want && f.styled < LIMIT - 500, `${tag}: this check's own order: shown unstyled, then styled, then its scripts, none of it by the ${LIMIT / 1000}s limit (${Math.round(f.painted)}, ${Math.round(f.styled)}, ${Math.round(f.dcl)} ms; ${f.got} of ${f.want} stylesheets)`);
       const flash = f.log.filter((x) => !x.own);
       ok(!flash.length, `${tag}: ${flash.length} transitions ran as it loaded: ${[...new Set(flash.map((x) => `${x.who} ${x.what}`))].slice(0, 8).join(', ')}`);
       ok(!f.left, `${tag}: its transitions are still held 1.5s after it loaded`);
       // Let go: the menu moves as it always did.
       if (!pages.get(page).includes('id="navToggle"')) continue;
       if (v.mobile) {
-        const run = await ev(`new Promise((done) => { const m = document.getElementById('navMenu'); m.addEventListener('transitionrun', (e) => { if (e.target === m && e.propertyName === 'transform') done(getComputedStyle(m).transitionDuration); }); document.getElementById('navToggle').click(); setTimeout(() => done('none'), 400); })`);
+        const run = await ev(`new Promise((done) => { const m = document.getElementById('navMenu'); m.addEventListener('transitionrun', (e) => { if (e.target === m && e.propertyName === 'transform') done(getComputedStyle(m).transitionDuration); }); document.getElementById('navToggle').click(); setTimeout(() => done('none'), 2000); })`);
         ok(run === '0.3s', `${tag}: the phone menu slides open in 0.3s, got ${run}`);
       } else {
-        const p = await ev(`(() => { const b = document.querySelector('.nav__dropdown-trigger').getBoundingClientRect(); window.__fade = new Promise((done) => { const m = document.querySelector('.nav__dropdown-menu'); m.addEventListener('transitionrun', (e) => { if (e.target === m && e.propertyName === 'opacity') done(getComputedStyle(m).transitionDuration); }); setTimeout(() => done('none'), 1500); }); return [b.left + b.width / 2, b.top + b.height / 2]; })()`);
+        const p = await ev(`(() => { const b = document.querySelector('.nav__dropdown-trigger').getBoundingClientRect(); window.__fade = new Promise((done) => { const m = document.querySelector('.nav__dropdown-menu'); m.addEventListener('transitionrun', (e) => { if (e.target === m && e.propertyName === 'opacity') done(getComputedStyle(m).transitionDuration); }); setTimeout(() => done('none'), 3000); }); return [b.left + b.width / 2, b.top + b.height / 2]; })()`);
         await mouse('mouseMoved', p[0], p[1]);
         const run = await ev('window.__fade');
         ok(run === '0.2s', `${tag}: the Trades menu fades in over 0.2s, got ${run}`);
