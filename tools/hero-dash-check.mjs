@@ -162,7 +162,9 @@ try {
       for (let i = 0; i < 100; i++) { if ((await ev("document.readyState === 'complete'")) === true) break; await sleep(100); }
       await ev('document.fonts.ready.then(() => true)');
       await ev(`Promise.all([...document.querySelectorAll('.tphero img')].map((i) => i.decode().catch(() => {}))).then(() => true)`);
-      await sleep(1200);   // the hero's copy has faded in (reveal.js: up to 380ms delay + 300ms)
+      // the hero has played: its picture, its words, then the dashboard (reveal.js, AFMBP-2850)
+      await ev(`new Promise((r) => { const t0 = performance.now(); (function w() { const on = [...document.querySelectorAll('.tphero .rv, .tphero .rv-bg, .tphero .rv-body')].filter((e) => e.getClientRects().length).every((e) => e.classList.contains('rv--in') && getComputedStyle(e).opacity === '1'); if (on || performance.now() - t0 > 6000) r(true); else requestAnimationFrame(w); })(); })`);
+      await sleep(200);
       const M = await ev(MEASURE);
       await ev(ISOLATE); await ev(PAINT);
       const A = await grab(M.clip);

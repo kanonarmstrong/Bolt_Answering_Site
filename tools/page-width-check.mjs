@@ -179,7 +179,13 @@ try {
         // The phone, shown and hidden: where it is drawn just above and below its section, and in the
         // window's last columns.
         await go(mid);
-        await sleep(900);   // the section's reveal (.rv) has faded the phone in
+        // every section on the screen has played (reveal.js, AFMBP-2850): the capes' photo, words and phone, and the pricing
+        // above it, whose button fades in last
+        await ev(`new Promise((r) => { const t0 = performance.now(); (function w() {
+          const on = [...document.querySelectorAll('[data-seq]')].filter((g) => g.getBoundingClientRect().top < innerHeight * 0.85).every((g) => [...g.querySelectorAll('.rv, .rv-bg, .rv-body, .rv-wipe')].filter((e) => e.getClientRects().length)
+            .every((e) => e.classList.contains('rv--in') && (e.matches('.rv-wipe') ? e.classList.contains('rv--done') : getComputedStyle(e).opacity === '1')));
+          if (on || performance.now() - t0 > 8000) r(true); else requestAnimationFrame(w); })(); })`);
+        await sleep(200);
         const g = await ev(`(() => { const s = document.querySelector('.tpcapes').getBoundingClientRect(), p = document.querySelector('.tpcapes__phone').getBoundingClientRect(); return { st: s.top + scrollY, sb: s.bottom + scrollY, pl: p.left, pr: Math.min(p.right, innerWidth), pt: p.top + scrollY, pb: p.bottom + scrollY, o: +getComputedStyle(document.querySelector('.tpcapes__phone')).opacity }; })()`);
         const clips = [
           { x: Math.floor(g.pl), y: Math.floor(g.st) - POKE, width: Math.ceil(g.pr - g.pl), height: POKE },

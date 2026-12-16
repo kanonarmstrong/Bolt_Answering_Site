@@ -63,7 +63,7 @@ const OLD_HVAC = `    <nav class="footer__menu">
     </nav>`;
 // Negative controls: [file, text, replacement] — each text must be in its file exactly once.
 const MUTATE = {
-  old: [['hvac.html', MENU, OLD_HVAC]],
+  old: [['hvac.html', MENU.replace('footer__menu', 'footer__menu rv-body'), OLD_HVAC]],
   order: [['index.html', '      <a href="/terms/">Terms</a>\n      <a href="/privacy/">Privacy</a>\n', '      <a href="/privacy/">Privacy</a>\n      <a href="/terms/">Terms</a>\n']],
   label: [['about/index.html', '<a href="/terms/">Terms</a>', '<a href="/terms/">Terms &amp; Conditions</a>']],
   blog: [['tools/blog/lib/chrome.mjs', "u === '#' || u === '#top' || ", "u === '#' || "]],
@@ -87,7 +87,7 @@ const read = (rel) => {
 let bad = 0, good = 0;
 const ok = (c, m) => { if (c) good++; else { bad++; console.log(`  FAIL ${m}`); } };
 const menuLinks = (html) => {
-  // (AFMBP-2846: the home page's menu also carries its scroll-in class, reveal.js.)
+  // (AFMBP-2846, AFMBP-2850: the home and trade pages' menu also carries its scroll-in class, reveal.js.)
   const menus = [...html.matchAll(/<nav class="footer__menu(?: rv[\w-]*)*">([\s\S]*?)<\/nav>/g)];
   return menus.length === 1 ? [...menus[0][1].matchAll(/<a ([^>]*)>([^<]*)<\/a>/g)].map((m) => [m[1], m[2]]) : null;
 };

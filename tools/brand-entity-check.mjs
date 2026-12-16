@@ -109,7 +109,7 @@ function mutate(file, s) {
   if (NC === 'aboutseo' && file === 'tools/blog/lib/seo.mjs') return swap("...(pages.some((p) => p.path === '/about/') ? [", '...(true ? [');
   if (NC === 'srspan' && file === 'plumbing.html') return swap('<span class="sr-only">Bolt Answering for Plumbers: </span>', '');
   if (NC === 'srcss' && file === 'styles.css') return re(/\n\.sr-only\{[^}]*\}/, '');
-  if (NC === 'footer' && file === 'hvac.html') return swap(FOOTER, '<p class="footer__copy">&copy; 2026 Bolt Answering &middot; hlpr inc.</p>');
+  if (NC === 'footer' && file === 'hvac.html') return swap(FOOTER.replace('footer__copy', 'footer__copy rv'), '<p class="footer__copy">&copy; 2026 Bolt Answering &middot; hlpr inc.</p>');
   if (NC === 'lead' && file === 'index.html') return re(/(<p class="hero__lead[^>]*>)[^<]*/, '$1Bolt Answering is a smart assistant for handymen, plumbers, electricians, HVAC pros and general contractors.');
   if (NC === 'llms' && file === 'llms.txt') return swap('# Bolt Answering\n', '# Bolt\n');
   return s;
@@ -261,13 +261,14 @@ for (const page of pages) {
     check(`${page}: the H1 opens with screen-reader-only "Bolt Answering for ${noun}: "`, () =>
       assert.ok(html.includes(`<h1 class="tphero__title rv" data-rd="120"><span class="sr-only">${NAME} for ${noun}: </span>`)));
     check(`${page}: phones show a baked hero image instead of the H1; its alt opens with "Bolt Answering for ${noun}: "`, () =>
-      assert.match(html, new RegExp(`<img class="tphero__mobileimg" src="[^"]*" alt="${NAME} for ${noun}: `)));
+      // (AFMBP-2850: it also carries its scroll-in class, reveal.js.)
+      assert.match(html, new RegExp(`<img class="tphero__mobileimg(?: rv[\\w-]*)*" src="[^"]*" alt="${NAME} for ${noun}: `)));
   }
   if (page === 'index.html' || TRADES[page] || page === 'about/index.html') {
     check(`${page}: the footer's Facebook and Instagram icons link to the sameAs profiles`, () => {
       assert.deepEqual(attr(html, /<a href="([^"]*)" class="footer__icon"/g), SAME_AS);
     });
-    // (AFMBP-2846: the home page's line also carries its scroll-in class, reveal.js; the words are what's pinned.)
+    // (AFMBP-2846, AFMBP-2850: the home and trade pages' line also carries its scroll-in class, reveal.js; the words are what's pinned.)
     check(`${page}: footer is the owner's "© 2026 hlpr inc."`, () => assert.ok(html.includes(FOOTER) || /<p class="footer__copy(?: rv[\w-]*)+">&copy; 2026 hlpr inc\.<\/p>/.test(html)));
   }
 }

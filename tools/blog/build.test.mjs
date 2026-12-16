@@ -619,6 +619,20 @@ test('the blog copies the site footer: the six links, Back to Top staying on the
   ]);
 });
 
+test('AFMBP-2850: the copied footer leaves the site\'s scroll-in hooks behind (they hide it until reveal.js plays it, which the blog doesn\'t load)', async () => {
+  const { readSiteChrome, withoutScrollIn } = await import('./lib/chrome.mjs');
+  const root = new URL('../..', import.meta.url).pathname;
+  assert.match(readFileSync(join(root, 'hvac.html'), 'utf8'), /<footer class="footer rv-paint" data-seq>/, 'the site\'s own footer has them');
+  const { footer, scripts } = readSiteChrome(root);
+  assert.match(footer, /^<footer class="footer">\n/);
+  assert.doesNotMatch(footer, /data-seq|data-reveal|data-rd|class="[^"]*\brv\b/);
+  for (const c of ['footer__social', 'footer__menu', 'footer__copy']) assert.ok(footer.includes(` class="${c}">`), c);
+  assert.ok(!scripts.some((src) => /reveal\.js/.test(src)), 'no reveal.js on the blog');
+  // Only the hooks go: other classes, other attributes and the words stay.
+  assert.equal(withoutScrollIn('<p class="rv a rv-body rvx" data-seq data-rd="120" data-seqx="1">rv data-seq</p><i class="rv"></i><b data-seq="load"/>'),
+    '<p class="a rvx" data-seqx="1">rv data-seq</p><i></i><b/>');
+});
+
 test('every site footer links "Hey AI, learn about us!" to /llms.txt', () => {
   const root = new URL('../..', import.meta.url).pathname;
   for (const f of ['index.html', 'hvac.html', 'plumbing.html', 'electrical.html', 'handyman.html', 'general-contractor.html', 'about/index.html'])

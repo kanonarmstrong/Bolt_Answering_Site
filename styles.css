@@ -56,12 +56,12 @@ ul,ol{list-style:none}
   will-change:opacity,transform}
 .rv-up.rv-up--in{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){.rv-up,.rv-up.rv-up--in{opacity:1;transform:none;transition:none}}
-/* AFMBP-2846 (owner, 12-14): the home page's sections ([data-seq]) play in order as they scroll in (reveal.js):
+/* AFMBP-2846 (owner, 12-14; the trade pages too, AFMBP-2850): each section ([data-seq]) plays in order as it scrolls in (reveal.js):
    the background first (.rv-bg: a section's video or picture layer; .rv-paint: its own color, through --rvbg),
    then the title and subtitle (.rv above), then the content (.rv-body). Cards (.rv-card) rise in one after another,
    left to right. The pricing arrows (.rv-wipe) wipe in from the left; a mask does it, so their own shapes
    (clip-path) stay, and once in, the mask is gone again (.rv--done), shadows and all. Moves use `translate`, never
-   `transform`, which stays the element's own. Fails open: no script (noscript in index.html), Reduce Motion and
+   `transform`, which stays the element's own. Fails open: no script (noscript in each page), Reduce Motion and
    print show everything. */
 @property --rvbg{syntax:'<number>';inherits:false;initial-value:1}
 .rv-bg,.rv-body{opacity:0;transition:opacity .4s ease}
@@ -119,7 +119,7 @@ ul,ol{list-style:none}
 .btn--blue:hover{box-shadow:0 6px 18px rgba(43,128,252,.4)}
 .btn--yellow:hover{box-shadow:0 6px 18px rgba(252,189,17,.4)}
 .btn:active{transform:translateY(0)}
-/* AFMBP-2846: on the home page a button in the scroll-in sequence fades in like the words around it (.btn's own
+/* AFMBP-2846: a button in the scroll-in sequence fades in like the words around it (.btn's own
    transition, later than .rv's, made it pop in instead). */
 [data-seq] .btn.rv{transition:opacity .3s ease,transform .15s ease,box-shadow .15s ease,filter .15s ease}
 
@@ -512,7 +512,7 @@ ul,ol{list-style:none}
   box-shadow:0 2px 8px rgba(0,0,0,.24);
   padding:6px 6px 6px 16px;height:65px;
 }
-/* AFMBP-2846: on the home page the email bar's own box (white, its hairline and shadow) fades in first, then the
+/* AFMBP-2846: in the scroll-in sequence the email bar's own box (white, its hairline and shadow) fades in first, then the
    field and the Subscribe button together (reveal.js). */
 .subscribe__form.rv-paint{background:rgb(255 255 255 / var(--rvbg));border-color:rgb(248 249 250 / var(--rvbg));box-shadow:0 2px 8px rgb(0 0 0 / calc(.24 * var(--rvbg)))}
 .subscribe__icon{display:flex;align-items:center;flex-shrink:0}
@@ -546,7 +546,7 @@ ul,ol{list-style:none}
    FOOTER
    ============================================================ */
 .footer{background:var(--footer-bg);padding:24px var(--pad) 30px;text-align:center}
-/* AFMBP-2846: the home page's footer fades its own gray (--footer-bg, #e0e0e0) in first (reveal.js). */
+/* AFMBP-2846: in the scroll-in sequence the footer fades its own gray (--footer-bg, #e0e0e0) in first (reveal.js). */
 .footer.rv-paint{background:rgb(224 224 224 / var(--rvbg))}
 .footer__social{display:flex;justify-content:center;gap:14px;margin-bottom:22px}
 .footer__icon{
@@ -861,6 +861,13 @@ ul,ol{list-style:none}
 .tphero--blue .tphero__title{color:#fff}
 .tphero--blue .tphero__sub{color:rgba(255,255,255,.8)}
 
+/* AFMBP-2850 (owner, 12-15: the home page's scroll-in on the trade pages too): the hero's own color fades in with its
+   picture (reveal.js): the gradients above, through --rvbg. (General contracting's is white, like the page.) */
+.tphero--silver.rv-paint{background:linear-gradient(90deg,rgb(203 203 203 / var(--rvbg)) 0%,rgb(111 111 111 / var(--rvbg)) 100%)}
+.tphero--purple.rv-paint{background:linear-gradient(108deg,rgb(106 84 200 / var(--rvbg)) 0%,rgb(59 42 134 / var(--rvbg)) 62%,rgb(44 31 107 / var(--rvbg)) 100%)}
+.tphero--yellow.rv-paint{background:linear-gradient(105deg,rgb(255 224 138 / var(--rvbg)) 0%,rgb(253 194 28 / var(--rvbg)) 60%,rgb(249 182 13 / var(--rvbg)) 100%)}
+.tphero--blue.rv-paint{background:linear-gradient(108deg,rgb(90 160 255 / var(--rvbg)) 0%,rgb(43 127 253 / var(--rvbg)) 55%,rgb(28 99 224 / var(--rvbg)) 100%)}
+
 /* ---------- Trade feature highlight (dark) ---------- */
 .tpfeat{
   position:relative;overflow:hidden;
@@ -882,6 +889,11 @@ ul,ol{list-style:none}
 }
 /* lighter gray feature gradient (electrical/gc/handyman/hvac) */
 .tpfeat--gray{background:linear-gradient(90deg,#aeb2b5 0%,#83888b 46%,#63686b 100%)}
+/* AFMBP-2850: both gradients fade in first, before the words (reveal.js). Not on phones, where the section is white. */
+@media (min-width:769px){
+  .tpfeat.rv-paint{background:linear-gradient(90deg,rgb(159 164 167 / var(--rvbg)) 0%,rgb(58 64 70 / var(--rvbg)) 46%,rgb(20 24 28 / var(--rvbg)) 100%)}
+  .tpfeat--gray.rv-paint{background:linear-gradient(90deg,rgb(174 178 181 / var(--rvbg)) 0%,rgb(131 136 139 / var(--rvbg)) 46%,rgb(99 104 107 / var(--rvbg)) 100%)}
+}
 /* two-phone (schedule) media */
 .tpfeat__phones{position:relative;height:clamp(320px,34vw,520px)}
 .tpfeat__phone-lg{
@@ -910,7 +922,11 @@ ul,ol{list-style:none}
 /* overflow-x:clip crops the tilted phone at the window's edge: its rotated box reached 26-35px past
    it, so the page was wider than the window (AFMBP-2346). overflow-y stays visible, so the phone
    still pokes ~100px into the sections above and below; clip (unlike hidden) allows that. */
-.tpcapes{position:relative;overflow:visible;overflow-x:clip;z-index:2;background:#2a2f34 center/cover no-repeat}
+.tpcapes{position:relative;overflow:visible;overflow-x:clip;z-index:2;background:#2a2f34}
+/* AFMBP-2850: the section's dark fades in with its photo, which is .tpcapes__bg's alone: the section used to draw the
+   same photo a second time underneath, so it would have shown before the section plays (and phones, which show one
+   baked picture instead, downloaded it for nothing). */
+.tpcapes.rv-paint{background:rgb(42 47 52 / var(--rvbg))}
 .tpcapes__overlay{position:absolute;inset:0;background:rgba(0,0,0,.5);z-index:0}
 .tpcapes__inner{
   position:relative;z-index:1;
