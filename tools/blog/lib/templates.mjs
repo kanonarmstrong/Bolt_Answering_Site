@@ -37,6 +37,11 @@ const ANALYTICS = `<script>
   <script defer src="/privacy-choices.js?v=2"></script>
   <script defer src="/sentry-init.js?v=1"></script>`;
 
+/* AFMBP-2877: as a page loads, Safari runs every transition from the unstyled page (the open phone menu showed for a
+   moment, then slid away). None until the page is styled: the same two lines as on Support, before any stylesheet. */
+const STILL = `<style id="still">*,*::before,*::after{transition:none !important}</style>
+  <script>addEventListener('DOMContentLoaded', function () { var s = document.getElementById('still'); if (s && document.documentElement.offsetWidth >= 0) s.parentNode.removeChild(s); });</script>`;
+
 const jsonLdTag = (obj) => `<script type="application/ld+json">${JSON.stringify(obj).replace(/</g, '\\u003c')}</script>`;
 
 export function layout({ chrome, title, description, canonical, ogType = 'website', ogImage, jsonLd = [], body, robots = 'index, follow, max-image-preview:large', prev, next, published, modified }) {
@@ -61,6 +66,7 @@ export function layout({ chrome, title, description, canonical, ogType = 'websit
   <link rel="preconnect" href="https://app.boltanswering.com" />
   <link rel="preconnect" href="https://app.boltanswering.com" crossorigin />
   <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter.woff2" crossorigin />
+  ${STILL}
   ${chrome.styles.map((href) => `<link rel="stylesheet" href="${href}" />`).join('\n  ')}
   <link rel="stylesheet" href="/blog/assets/css/benchy.css?v=${ASSET_V}" />
   <link rel="stylesheet" href="/blog/assets/css/blog.css?v=${ASSET_V}" />
@@ -163,7 +169,8 @@ ${categories.length ? `              <div class="sidebar_widget">
             </aside>`;
 }
 
-/** Blog home (page n) and category pages share this list layout. */
+/** Blog home (page n) and category pages share this list layout.
+ *  FIGMA-PLACEHOLDER: Blog home and page 2 (the list and the Top 5 column have no Figma frame yet) */
 export function listPage({ heading, crumbs, posts, current, total, base, side, categories, intro }) {
   const inner = `            <div class="columns_center">
               ${intro ? `<p class="list_intro">${esc(intro)}</p>` : ''}
@@ -235,6 +242,7 @@ ${inner}
     </main>`;
 }
 
+/** FIGMA-PLACEHOLDER: Blog post page (only its image format is drawn, Figma 2883:1674) */
 export function articlePage({ post, html, side, categories, related }) {
   const cat = post.categories[0];
   const inner = `            <div class="columns_center">
@@ -255,6 +263,7 @@ ${sidebar({ side, categories })}`;
   return wrapMain({ titleInContent: true, inner });
 }
 
+/** FIGMA-PLACEHOLDER: Blog search results (no Figma frame yet) */
 export function searchPage({ side, categories }) {
   const inner = `            <div class="columns_center">
               <div class="search_page">
