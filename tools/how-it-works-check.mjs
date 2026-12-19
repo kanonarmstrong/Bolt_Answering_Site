@@ -17,7 +17,7 @@
 //     screen's edges on phones, 12px or more on tablets, 24-28px under the band, above the phone and its call-outs;
 //   - its heading reads "How Bolt works" (the logo's alt between the words), "How" and "works" Inter 500 navy, the logo
 //     Figma's image in navy, the three parts' ink placed as in Figma's title (computers: "How" and "works" 25, the logo
-//     101 x 42); narrower the title starts on the nav logo's 'b', "How" 35px, on phones 85%
+//     101 x 42), the logo's edges smooth (AFMBP-2905); narrower the title starts on the nav logo's 'b', "How" 35px, on phones 85%
 //     of that (AFMBP-2802, AFMBP-2823), smaller only to fit;
 //   - the stroke under the title: Figma's vector (the committed files' shas; computers have their own, AFMBP-2904),
 //     computers: its ink where Figma draws it;
@@ -201,6 +201,8 @@ const MUTATE = {
   bleed: ['how-it-works.css', 'width: calc(100% - 32px); max-width: 1920px;', 'width: 100%; max-width: 1920px;'],
   // The feature list shown on the page (it is for screen readers and search).
   shownlist: ['index.html', '<ul class="sr-only howitworks__feats">', '<ul class="howitworks__feats">'],
+  // AFMBP-2905: the logo cropped again: hard-edged at 1440.
+  logocrop: ['how-it-works.css', '  vertical-align: calc(-7.43 * var(--tu));', '  object-fit: cover; vertical-align: calc(-7.43 * var(--tu));'],
   // The logo without its alt text: the heading reads "How works".
   alt: ['index.html', 'alt="Bolt" width="554"', 'alt="" width="554"'],
   // The section over the band: the band's phone goes under it.
@@ -499,6 +501,14 @@ try {
     const inkColor = 'rgb(24, 10, 83)';
     ok(/^"?Inter/.test(M.howFont.fam) && M.howFont.w === '500' && M.howFont.color === inkColor, `${key}: "How" is Inter 500 navy (${M.howFont.fam.split(',')[0]} ${M.howFont.w} ${M.howFont.color})`);
     ok(/^"?Inter/.test(M.worksFont.fam) && M.worksFont.w === '500' && M.worksFont.tt === 'none' && M.worksFont.color === inkColor && M.logoFilter === 'none', `${key}: "works" is Inter 500 navy like "How", the logo as drawn (${M.worksFont.fam.split(',')[0]} ${M.worksFont.w}, text-transform ${M.worksFont.tt}, ${M.worksFont.color}; logo filter ${M.logoFilter})`);
+    // AFMBP-2905: the logo's edges are smoothed: the pixels between its navy and the card's white are a quarter or so of the navy
+    // ones; drawn cropped, Chrome didn't smooth it at some widths (1366, 1440, 1600, 1680) and they were 4-6%.
+    if (M.logo) {
+      await vis('.hiwphone', 'hidden'); await frames();
+      const im = await shot({ x: Math.floor(M.logo.x), y: Math.floor(M.logo.y), width: Math.ceil(M.logo.w) + 1, height: Math.ceil(M.logo.h) + 1 }); await vis('.hiwphone', '');
+      let navy = 0, soft = 0; for (let y = 0; y < im.h; y++) for (let x = 0; x < im.w; x++) { const g = im.at(x, y)[1]; if (g < 30) navy++; else if (g < 235) soft++; }
+      ok(navy > 200 && soft >= 0.12 * navy, `${key}: the logo's edges are smooth: ${soft} pixels between navy and white to ${navy} navy ones, ${Math.round(100 * soft / Math.max(1, navy))}% (want 12% or more)`);
+    }
     ok(M.logoSrc === `/${LOGO}` && M.logoNat[0] === 554 && M.logoNat[1] === 230, `${key}: the logo is ${M.logoSrc} (${M.logoNat.join('x')}; want /${LOGO}, 554x230)`);
     ok(M.cardRv && M.cardRv.includes('rv') && M.cardRv.includes('rv--in') && !M.h2Rv && M.opacity === '1', `${key}: the card fades in with the title once the section is on screen (the card ${M.cardRv && M.cardRv.join(' ')}, the title's own fade ${M.h2Rv}, opacity ${M.opacity})`);
     ok(M.fonts, `${key}: Inter and Permanent Marker are loaded`);
