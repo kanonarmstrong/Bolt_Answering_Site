@@ -237,6 +237,14 @@ ul,ol{list-style:none}
   font-size:clamp(18px,1.55vw,27px);line-height:1.48;
   margin-bottom:16px;max-width:750px;
 }
+/* AFMBP-2904 (owner, 12-19, Figma 3036:2988): on computers the title, the line and the button start under the left edge of
+   the nav logo's 'b': the copy takes the nav's own left edge (.nav__inner: at most 1620px wide, centered, var(--pad)
+   inside it) plus the 'b' stem's place in the logo image (23 of its 357 rows' height in). The phone keeps its place
+   (the old 1280px column's right edge: the extra right padding). */
+@media (min-width:1025px){
+  .hero__inner{max-width:1620px;padding-right:calc(var(--pad) + clamp(0px,(100% - 1280px) / 2,170px))}
+  .hero__copy{margin-left:calc(clamp(30px,3.375vw,42px) * 23 / 357)}
+}
 .hero__media{position:relative;z-index:2;align-self:start}
 .hero__media img{
   width:100%;max-width:430px;display:block;

@@ -116,6 +116,11 @@
   --tr: calc(108 * var(--tt));
   --tx: var(--inset);
 }
+/* AFMBP-2904 (owner, 12-19): on computers the title is the trust heading's size ("Why ... Pros trust Bolt",
+   styles.css .trust__heading: clamp(28px, 3.1vw, 40px)) at every width. It grew with the cards before: 53px at 2560. */
+@media (min-width: 1025px) {
+  .testimonials { --tt: calc(clamp(28px, 3.1vw, 40px) / 40); }
+}
 /* AFMBP-2803 (owner, 12-10): on tablets and phones too the title starts under the left edge of the nav logo's 'b'
    (on a computer the cards, and the title with them, already do, AFMBP-2748): the nav's padding plus the 'b' stem's
    place in the logo image (23 of its 357 rows' height in; the logo is 36px tall up to 768px wide, then
@@ -132,10 +137,18 @@
   font-size: calc(40 * var(--tt)); line-height: calc(33.8 * var(--tt)); font-weight: 500;
   letter-spacing: calc(-0.5 * var(--tt)); color: var(--navy); white-space: nowrap;
 }
-/* "Pros": Permanent Marker at 54 of the title's 40, in its own letters (a capital and small capitals, not the shared
-   .marker class's capitals), black; it doesn't change the line's height. Its brush (styles.css .brush): Figma's
-   vector 3171:1477, 134.6 wide, turned -4.94deg. */
-.testimonials__pros { font-family: var(--marker); font-weight: 400; font-size: 1.35em; line-height: 0; color: #000; }
+/* "Pros": Permanent Marker, Figma's 54 of the title's 40 (1.35em), but never larger than the words of the trust section's
+   switcher (AFMBP-2904, owner, 12-19: "should match and never exceed the size of 'independent' or the other words"), in
+   its own letters (a capital and small capitals, not the shared .marker class's capitals), black; it doesn't change the
+   line's height. The switcher's words are all Permanent Marker at 55.2 of its image's 640px: 0.0862 of the width the image
+   is drawn at (--sw: styles.css .th-slot, on phones .switcher-video). 0.0855 here, a hair under: 46px from 1589px wide up,
+   42px at 1440, 30px on tablets, at most 36px on phones. Its brush (styles.css .brush): Figma's vector 3171:1477, 134.6
+   wide, turned -4.94deg; it follows the word's size. */
+.testimonials { --sw: clamp(350px, 34vw, 540px); }
+@media (max-width: 630px) {
+  .testimonials { --sw: min(420px, calc((100vw - 2 * var(--pad) - 8px) * 640 / 453)); }
+}
+.testimonials__pros { font-family: var(--marker); font-weight: 400; font-size: min(1.35em, calc(var(--sw) * 0.0855)); line-height: 0; color: #000; }
 .brush--pros::after {
   left: -0.1893em; top: 1.1564em; width: 2.4921em; height: 0.4817em;
   background-image: url("assets/brush/testimonials-pros.svg?v=1"); transform: rotate(-4.94deg); transform-origin: 50% 42.05%;

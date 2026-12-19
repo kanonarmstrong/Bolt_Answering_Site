@@ -45,9 +45,11 @@
 //     so nothing falls through the cracks and your business grows." ("Your assistant" dropped, AFMBP-2790);
 //   - the band's title (the owner, AFMBP-2774; AFMBP-2854/2855, 12-14, Figma 3057:1015): the section's h2 (its label),
 //     "What the Pros are saying...", on one line at every size, phones too: Inter Medium 40/33.8, letter-spacing -0.5,
-//     navy, "Pros" in Permanent Marker 54, black, in its own letters (a capital and small capitals; the shared .marker
-//     class uppercases), over the owner's yellow paint-brush stroke (Figma's vector, tilted -4.94deg). Its unit is 1 px of
-//     the band frame (the card's width / 811.79) on computers and tablets; on phones as large as fits between the nav
+//     navy, "Pros" in Permanent Marker 54, at most the size of the trust switcher's words as the page draws them
+//     (AFMBP-2904, owner, 12-19), black, in its own letters (a capital and small capitals; the shared .marker class
+//     uppercases), over the owner's yellow paint-brush stroke (Figma's vector, tilted -4.94deg). Its unit: on computers the
+//     title is the trust heading's size (AFMBP-2904: 28-40px, / 40); on tablets 1 px of the band frame (the card's width /
+//     811.79); on phones as large as fits between the nav
 //     logo's 'b' and the nav's padding at the right, at most 28px type. Its 41-tall box starts at the cards' left edge on a
 //     computer (the 'b' on tablets and phones), 108 above the cards; its letters' ink and the stroke's, each drawn
 //     alone, within ~2.5 of its units of Figma's (measured on Figma's 1:1 render of the frame); the hero phone never draws
@@ -89,6 +91,7 @@
 //     down scrolls the page; a drag that starts on a card's Instagram icon doesn't open it, a click does.
 //     On a phone (touch, no hover) a finger does the same, a tap doesn't hold the cards, and a finger
 //     moved up the cards scrolls the page;
+//   - on computers the hero's title, line and button start on the nav logo's 'b', its phone where it was (AFMBP-2904);
 //   - Reduce Motion: the cards never slide, they fade out, move while unseen and fade back in; a swipe
 //     switches cards at once.
 // Run: node tools/testimonials-check.mjs [siteRoot]     SHOTS=<dir> saves the band per size.
@@ -103,7 +106,8 @@
 //      titleroom | tightband | titlecards | trustold | lowpros | noguard | hardedge | thinfade |
 //      faint | heavy | short | narrowguard | squared | widefade | graywhite | oldtrustline |
 //      titlegap | oldrelax | seamjump | hoverall | noswipe | nowheel | inertcopy | norestart | noscroll |
-//      trustnovideo | trustflow | trustunmuted | trusteager | trustphoto | trusttop | trustover | trustexact
+//      trustnovideo | trustflow | trustunmuted | trusteager | trustphoto | trusttop | trustover | trustexact |
+//      titlegrows | prosbig | switchersmall | heroleft | herocolumn | herophone
 //      — negative controls on the SERVED copy; each must FAIL.
 // Nothing leaves the machine: Chrome resolves no host but 127.0.0.1; every other request is answered locally.
 import { spawn } from 'node:child_process';
@@ -117,7 +121,7 @@ import { inflateSync } from 'node:zlib';
 const ROOT = process.argv[2] ?? new URL('..', import.meta.url).pathname;
 const NC = process.env.NC || '';
 const SHOTS = process.env.SHOTS || '';
-const SIZES = (process.env.SIZES || '1920x1080,1600x900,1440x900,1366x768,1280x800,1100x800,1025x768,1024x768,900x1000,768x1024,631x900,630x900,600x900,430x932,390x844,360x740,320x640')
+const SIZES = (process.env.SIZES || '2560x1300,1920x1080,1600x900,1440x900,1366x768,1280x800,1100x800,1025x768,1024x768,900x1000,768x1024,631x900,630x900,600x900,430x932,390x844,360x740,320x640')
   .split(',').map((s) => s.split('x').map(Number));
 const FULL = new Set(['1440x900', '390x844']);
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.json': 'application/json', '.woff2': 'font/woff2', '.glb': 'model/gltf-binary' };
@@ -243,8 +247,8 @@ const MUTATE = {
   // AFMBP-2854: the title's earlier words (AFMBP-2830), all Inter.
   oldtitle: ['index.html', 'What the <span class="testimonials__pros brush brush--pros">Pros</span> are saying...</h2>', 'What Pros are saying...</h2>'],
   // AFMBP-2854: "Pros" in capitals (the shared .marker class); in navy; without its stroke; the stroke level; 6 units low.
-  capspros: ['testimonials.css', 'font-size: 1.35em; line-height: 0; color: #000; }', 'font-size: 1.35em; line-height: 0; color: #000; text-transform: uppercase; }'],
-  navypros: ['testimonials.css', 'font-size: 1.35em; line-height: 0; color: #000; }', 'font-size: 1.35em; line-height: 0; }'],
+  capspros: ['testimonials.css', 'font-size: min(1.35em, calc(var(--sw) * 0.0855)); line-height: 0; color: #000; }', 'font-size: min(1.35em, calc(var(--sw) * 0.0855)); line-height: 0; color: #000; text-transform: uppercase; }'],
+  navypros: ['testimonials.css', 'font-size: min(1.35em, calc(var(--sw) * 0.0855)); line-height: 0; color: #000; }', 'font-size: min(1.35em, calc(var(--sw) * 0.0855)); line-height: 0; }'],
   nostroke: ['testimonials.css', '  background-image: url("assets/brush/testimonials-pros.svg?v=1"); transform:', '  transform:'],
   levelstroke: ['testimonials.css', 'transform: rotate(-4.94deg); transform-origin: 50% 42.05%;', ''],
   strokelow: ['testimonials.css', '  left: -0.1893em; top: 1.1564em;', '  left: -0.1893em; top: 1.2675em;'],
@@ -254,6 +258,16 @@ const MUTATE = {
   bigtitle: ['testimonials.css', '    --tt: min(calc(28px / 40), calc((100vw - var(--pad) - var(--tx)) / 536));\n', '    --tt: calc(28px / 40);\n'],
   // AFMBP-2855: phones: the title at the cards' own unit (17px type at 390), not as large as fits.
   smalltitle: ['testimonials.css', '    --tt: min(calc(28px / 40), calc((100vw - var(--pad) - var(--tx)) / 536));\n', ''],
+  // AFMBP-2904: computers: the title growing with the cards again (53px at 2560); "Pros" at 54 of the title's 40 again.
+  titlegrows: ['testimonials.css', '  .testimonials { --tt: calc(clamp(28px, 3.1vw, 40px) / 40); }\n', ''],
+  prosbig: ['testimonials.css', 'font-size: min(1.35em, calc(var(--sw) * 0.0855));', 'font-size: 1.35em;'],
+  // AFMBP-2904: the trust switcher drawn smaller and "Pros" not following it.
+  switchersmall: ['styles.css', '  width:clamp(350px,34vw,540px);', '  width:clamp(300px,29vw,460px);'],
+  // AFMBP-2904: computers: the hero's copy off the nav logo's 'b' (at the nav's padding); the hero back in its 1280px column.
+  heroleft: ['styles.css', '  .hero__copy{margin-left:calc(clamp(30px,3.375vw,42px) * 23 / 357)}\n', ''],
+  herocolumn: ['styles.css', '  .hero__inner{max-width:1620px;padding-right:calc(var(--pad) + clamp(0px,(100% - 1280px) / 2,170px))}\n', ''],
+  // AFMBP-2904: computers: the hero phone at the nav's right edge (it keeps its old place).
+  herophone: ['styles.css', 'padding-right:calc(var(--pad) + clamp(0px,(100% - 1280px) / 2,170px))}', '}'],
   // The title 10% smaller than Figma's 40.
   titlefont: ['testimonials.css', '  font-size: calc(40 * var(--tt)); line-height: calc(33.8 * var(--tt)); font-weight: 500;', '  font-size: calc(36 * var(--tt)); line-height: calc(33.8 * var(--tt)); font-weight: 500;'],
   // The title at the page's left edge, not the cards'.
@@ -564,7 +578,12 @@ try {
     // The title's unit: 1 px of the band frame (the card's width / 811.79); AFMBP-2855: on phones as large as fits on one
     // line from the nav logo's 'b' to the nav's padding at the right (the line is 536 units), at most 28px type (28 / 40).
     const navPad = Math.min(80, Math.max(20, 0.05 * W));
-    const tu = cw / 811.79, phone = W <= 630, tt = phone ? Math.min(28 / 40, (W - 2 * navPad - 36 * 23 / 357) / 536) : tu, tr = 108 * tt;
+    const tu = cw / 811.79, phone = W <= 630, // AFMBP-2904 (owner, 12-19): on computers the title is the trust heading's size; "Pros" is Figma's 54 of the
+      // title's 40, at most the size of the trust switcher's words: 55.2 of its image's 640px (all of them), at the size the
+      // page draws that image.
+      tt = phone ? Math.min(28 / 40, (W - 2 * navPad - 36 * 23 / 357) / 536) : W > 1024 ? Math.max(28, Math.min(0.031 * W, 40)) / 40 : tu,
+      swFs = 55.2 * await ev(`(() => { const im = document.querySelector('.trust__heading .switcher-video'); return getComputedStyle(im).objectFit === 'cover' ? Math.max(im.offsetWidth / 640, im.offsetHeight / 360) : im.offsetWidth / 640; })()`),
+      pf = Math.min(54 * tt, (phone ? Math.min(420, (W - 2 * navPad - 8) * 640 / 453) : Math.max(350, Math.min(0.34 * W, 540))) * 0.0855), pk = pf / tt / 54, tr = 108 * tt;
     const spaceAbove = c0.y - g.band.y, spaceBelow = g.band.y + g.band.h - (c0.y + c0.h), wantPad = desk ? 142 : Math.round((phone ? 32 : 11) + tr);
     // AFMBP-2814 (owner): on phones the space under the cards is half the space above them (it was the same, AFMBP-2765).
     const wantPadB = phone ? Math.round(wantPad / 2) : wantPad;
@@ -595,10 +614,12 @@ try {
       ok(/^Inter\b/.test(bt.family) && bt.fw === '500' && near(bt.fs, 40 * tt, 0.05) && near(bt.lh, 33.8 * tt, 0.05) && near(bt.ls, -0.5 * tt, 0.02) && bt.color === 'rgb(24, 10, 83)',
         `${key}: title type Inter ${bt.fw} ${f1(bt.fs)}/${f1(bt.lh)}px, letter-spacing ${bt.ls.toFixed(2)}, ${bt.color}; want Figma's Inter 500 40/33.8 -0.5 navy at ${tt.toFixed(3)}${phone ? ' (AFMBP-2855: as large as fits on one line, at most 28px)' : ''}`);
       const P = bt.pros, K = bt.stroke;
-      ok(P && P.family === 'Permanent Marker' && P.fw === '400' && near(P.fs, 54 * tt, 0.06) && P.color === 'rgb(0, 0, 0)' && P.tt === 'none' && near(P.ls, -0.5 * tt, 0.02),
-        `${key}: "Pros" ${JSON.stringify(P)}, want Permanent Marker ${f1(54 * tt)}px (54 to the title's 40), black, in its own letters`);
-      ok(K && K.content === '""' && K.img === 'testimonials-pros.svg' && K.pe === 'none' && near(K.w, 134.575 * tt, 0.5) && near(K.h, 26.012 * tt, 0.3) && near(K.tilt, -4.94, 0.02),
-        `${key}: the stroke under "Pros" ${JSON.stringify(K && { img: K.img, w: f1(K.w), h: f1(K.h), tilt: K.tilt.toFixed(2) })}, want Figma's vector, ${f1(134.575 * tt)}x${f1(26.012 * tt)}, tilted -4.94deg`);
+      ok(P && P.family === 'Permanent Marker' && P.fw === '400' && near(P.fs, pf, 0.06) && P.fs <= swFs && P.color === 'rgb(0, 0, 0)' && P.tt === 'none' && near(P.ls, -0.5 * tt, 0.02),
+        `${key}: "Pros" ${JSON.stringify(P)}, want Permanent Marker ${f1(pf)}px, no larger than the trust switcher's words (${f1(swFs)}px), black, in its own letters`);
+      const trFs = await ev(`parseFloat(getComputedStyle(document.querySelector('.trust__heading')).fontSize)`);
+      ok(W > 1024 ? near(bt.fs, trFs, 0.05) : bt.fs <= trFs + 0.05, `${key}: the title ${f1(bt.fs)}px beside the trust heading's ${f1(trFs)}px, want ${W > 1024 ? 'the same' : 'no larger'} (AFMBP-2904)`);
+      ok(K && K.content === '""' && K.img === 'testimonials-pros.svg' && K.pe === 'none' && near(K.w, 134.575 * tt * pk, 0.5) && near(K.h, 26.012 * tt * pk, 0.3) && near(K.tilt, -4.94, 0.02),
+        `${key}: the stroke under "Pros" ${JSON.stringify(K && { img: K.img, w: f1(K.w), h: f1(K.h), tilt: K.tilt.toFixed(2) })}, want Figma's vector, ${f1(134.575 * tt * pk)}x${f1(26.012 * tt * pk)}, tilted -4.94deg`);
       // AFMBP-2803: on tablets and phones too the title's box starts under the nav logo's 'b' (on a computer the cards do).
       ok(near(bt.box.x, desk ? c0.x : bx, 0.5) && near(bt.box.y, c0.y - tr, 0.5) && near(bt.box.h, 41 * tt, 0.5) && near(bt.pt, 11.4 * tt, 0.05) && bt.ws === 'nowrap' && bt.lines === 1 && bt.box.x + bt.box.w <= W - 11 && bt.z === '3' && bt.pos === 'absolute',
         `${key}: the title's box at (${f1(bt.box.x)}, ${f1(bt.box.y)}), ${f1(bt.box.w)}x${f1(bt.box.h)}, ${bt.lines} line(s), z ${bt.z}; want ${desk ? `at the cards' left edge ${f1(c0.x)}` : `under the nav logo's 'b' at ${f1(bx)}`}, ${f1(tr)}px above them (108 of its units), one line, on screen, over the video`);
@@ -612,18 +633,27 @@ try {
       await ev(`document.getElementById('__ink').remove()`);
       // Figma's, in its px from the title's left and the first card's top: the letters (W's left, the P's top, the last dot, the
       // descenders of "saying") and the stroke.
-      const FIG_INK = [1, -105, 531, -59], FIG_STROKE = [170, -62, 303, -34], rel = (q) => q && [(q[0] - bt.box.x) / tt, (q[1] - c0.y) / tt, (q[2] - bt.box.x) / tt, (q[3] - c0.y) / tt];
+      // AFMBP-2904: "Pros" and its stroke at pk of Figma's 54, from the same baseline (66.1 above the cards) and start (180.2).
+      const FIG_INK = [1, Math.min(-95, -66.1 - 38.9 * pk), 531 - 122.6 * (1 - pk), -59], FIG_STROKE = [180.2 - 10.2 * pk, -66.1 + 4.1 * pk, 180.2 + 122.8 * pk, -66.1 + 32.1 * pk], rel = (q) => q && [(q[0] - bt.box.x) / tt, (q[1] - c0.y) / tt, (q[2] - bt.box.x) / tt, (q[3] - c0.y) / tt];
       const fu = rel(ink), su = rel(stroke.q), tol = Math.max(2.5, 1.6 / tt), tolR = Math.max(5, 2 / tt), tolS = Math.max(3.5, 2 / tt);   // (the stroke's dry ends thin out below a pixel at phone sizes)
       ok(fu && near(fu[0], FIG_INK[0], tol) && near(fu[1], FIG_INK[1], tol) && near(fu[2], FIG_INK[2], tolR) && near(fu[3], FIG_INK[3], tol),
-        `${key}: the title's ink at [${fu ? fu.map(f1).join(', ') : 'none'}] of its units from the title's left and the first card's top, want Figma's [${FIG_INK.join(', ')}] within ${f1(tol)} (right edge ${f1(tolR)})`);
+        `${key}: the title's ink at [${fu ? fu.map(f1).join(', ') : 'none'}] of its units from the title's left and the first card's top, want Figma's [${FIG_INK.map(f1).join(', ')}] within ${f1(tol)} (right edge ${f1(tolR)})`);
       const yl = stroke.px.length ? stroke.px[Math.floor(stroke.px.length / 2)] : null;
       ok(su && near(su[0], FIG_STROKE[0], tolS) && near(su[1], FIG_STROKE[1], tolS) && near(su[2], FIG_STROKE[2], tolR) && near(su[3], FIG_STROKE[3], tolS),
-        `${key}: the stroke's ink at [${su ? su.map(f1).join(', ') : 'none'}], want Figma's [${FIG_STROKE.join(', ')}] within ${f1(tolS)} (${yl ? 'drawn' : 'not drawn'})`);
+        `${key}: the stroke's ink at [${su ? su.map(f1).join(', ') : 'none'}], want Figma's [${FIG_STROKE.map(f1).join(', ')}] within ${f1(tolS)} (${yl ? 'drawn' : 'not drawn'})`);
       // AFMBP-2855: on phones the whole line on screen, up to the nav's padding at the right.
       if (phone) ok(ink && ink[2] <= W - navPad + 1 && ink[2] >= Math.min(W - navPad, bx + 533 * 0.7) - 6, `${key}: the one-line title ends at x ${ink ? ink[2] : '-'}, inside the nav's padding (${f1(W - navPad)}) and as large as fits`);
       // AFMBP-2803 (owner): the title's ink starts where the nav logo's 'b' does, on phones and tablets as on a computer.
       ok(ink && Math.abs(ink[0] - bx) <= 1.5, `${key}: the title's ink starts at x ${ink ? ink[0] : '-'}, want the nav logo's 'b' at ${bx.toFixed(2)} (within 1.5px)`);
       if (ink) { const t2 = stroke.q || ink; bt.ink = [Math.min(ink[0], t2[0]), Math.min(ink[1], t2[1]), Math.max(ink[2], t2[2]), Math.max(ink[3], t2[3])]; bt.inkPx = letters.px; }
+    }
+    // ---- the hero (AFMBP-2904, the owner, 12-19, Figma 3036:2988): on computers its title, line and button start on the nav
+    // logo's 'b' too, and its phone keeps its place (its right edge where the 1280px column's was).
+    if (W > 1024) {
+      const he = await ev(`(() => { const x = (s) => { const b = document.querySelector(s).getBoundingClientRect(); return [b.left, b.right]; }; return { title: x('.hero__title'), never: document.querySelector('.hero__never').offsetLeft + document.querySelector('.hero__never').offsetParent.getBoundingClientRect().left, line: x('.hero__lead'), button: x('.hero__copy .btn'), phone: x('.hero__media'), vw: document.documentElement.clientWidth }; })()`);
+      ok(['title', 'line', 'button'].every((k) => near(he[k][0], bx, 0.6)) && near(he.never, bx, 1.1), `${key}: the hero's title, line and button start at x ${f1(he.title[0])}, ${f1(he.line[0])}, ${f1(he.button[0])} (NEVER's box ${f1(he.never)}), want the nav logo's 'b' at ${f1(bx)}`);
+      const wantR = he.vw / 2 + Math.min(1280, he.vw) / 2 - navPad;
+      ok(near(he.phone[1], wantR, 0.6), `${key}: the hero phone's column ends at x ${f1(he.phone[1])}, want ${f1(wantR)} (the 1280px column's right edge, as before)`);
     }
     // ---- the title's legibility protector (AFMBP-2789, the owner): a see-through white rounded rectangle in the video's
     // layer, on the title's place, so the wave of pixels never runs through its letters at full strength: one shape,

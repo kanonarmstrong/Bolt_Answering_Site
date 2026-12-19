@@ -9,19 +9,21 @@
 //     a white card: solid #fff, corners 10, the trust cards' shadow, over the stage (z 2). Whatever is behind it (the
 //     section painted a test color here), the ground under every letter and under the stroke is #fff. No protector, no
 //     purple block, no white title is left on any size. It fades in with the title; the line comes after;
-//   - the card's place: computers, Figma's bottom-left (58.944 in, its bottom 109.48 above the section's, 592.128 x
-//     267.97, in Figma px of the page's width, at most 1920), except that up to about 1500px it stands in the middle of
-//     the room left of the phone, and from about 1730px its top is 481px down, under the "One-tap replies" call-out;
-//     on every screen the card is clear of the phone and of every call-out's words. Narrower: page-wide, 8px from the
+//   - the card's place (AFMBP-2904, owner, 12-19, Figma 3061:1452): computers, its left edge on the nav logo's 'b', Figma's
+//     532 x 236 with its bottom 135.46 above the section's (in Figma px of the page's width, at most 1920), smaller only
+//     to stay 24px from the phone; from about 1730px its top is 481px down, under the "One-tap replies" call-out; below
+//     1440 its type stops at 0.75 of Figma's and the line takes more lines (4 or 5), below 1200 it stands 28px above the
+//     section's end; on every screen the card is clear of the phone and of every call-out's words. Narrower: page-wide, 8px from the
 //     screen's edges on phones, 12px or more on tablets, 24-28px under the band, above the phone and its call-outs;
 //   - its heading reads "How Bolt works" (the logo's alt between the words), "How" and "works" Inter 500 navy, the logo
-//     Figma's image in navy, the three parts' ink placed as in Figma's title (computers: "How" and "works" 40, the words'
-//     baseline 14.38 above the logo's bottom); narrower the title starts on the nav logo's 'b', "How" 35px, on phones 85%
+//     Figma's image in navy, the three parts' ink placed as in Figma's title (computers: "How" and "works" 25, the logo
+//     101 x 42); narrower the title starts on the nav logo's 'b', "How" 35px, on phones 85%
 //     of that (AFMBP-2802, AFMBP-2823), smaller only to fit;
-//   - the stroke under the title: Figma's vector (the committed file's sha), computers: its ink where Figma draws it;
+//   - the stroke under the title: Figma's vector (the committed files' shas; computers have their own, AFMBP-2904),
+//     computers: its ink where Figma draws it;
 //     narrower: from the H to the last s; at every size under the logo and over the line;
 //   - AFMBP-2824/2835/2857: the line under the title reads the owner's words (Figma 3171:1425), Inter 400 in Figma's
-//     #707070 (4.5:1 or more on the card); computers 27/32 in three lines, its ink as in Figma's; narrower the hero
+//     #707070 (4.5:1 or more on the card); computers 21/32, three lines from 1440 up, its ink as in Figma's; narrower the hero
 //     line's size, 31px under the logo; on phones it runs from the nav logo's 'b' to the Menu button's right edge, centered;
 //   - AFMBP-2832/2833 (owner, 12-11): on phones the space from the line's last text line to the top of the phone as
 //     drawn (its rounded corner's tip, at rest), and from the phone's bottom to the pricing section, are half what
@@ -73,14 +75,16 @@ const TITLE_N = { x: 102, y: 677.06, h: 66.833 };
 const INK_N = { how: [106, 698.23, 212, 737.23], logo: [227, 677.23, 387, 744.23], works: [401, 698.23, 547, 737.23] };
 // AFMBP-2857: computers: the card (3171:1415) and, in px of the card, the ink of everything in it (its 4x export): the
 // title's parts, the stroke, the line's three lines together.
-const CARD = { x: 58.944, bottom: 109.48, w: 592.128, h: 267.97, r: 10, shadow: 'rgba(0, 0, 0, 0.24) 0px 3px 8px 0px' };
-const TITLE_W = { x: 55.064, y: 26.96, h: 66.417 };
-const INK_W = { how: [58.25, 50, 138.5, 79.5], logo: [155.75, 27, 315, 93.25], works: [326.5, 50, 436.25, 79.5] };
-const BRUSH_INK = [55, 99.25, 434.25, 116.5];
+// AFMBP-2904 (owner, 12-19): the card under the nav logo's 'b', smaller, with new words (Figma's 1x export, +-1).
+const CARD = { bottom: 135.46, w: 532, h: 236, r: 10, shadow: 'rgba(0, 0, 0, 0.24) 0px 3px 8px 0px' };
+const TITLE_W = { x: 55, y: 37, h: 42 };
+const INK_W = { how: [57, 51, 106, 69], logo: [119, 37, 220, 79], works: [233, 51, 300, 69] };
+const BRUSH_INK = [55, 81, 302, 96];
 const BRUSH = 'assets/brush/how-it-works-title.svg', BRUSH_SHA = '94043ddffdd09d21a070b9553fd9b86b4f9f9736abafcf4a4ea76347e577b40a';
-const SUB = { x: 55.064, y: 140, fs: 27, lh: 32, lines: 3, ink: [56.25, 145.75, 555, 235.75] };
-// The owner's words (the card's, 12-14), in place of the 12-11 line ("a ton of additional work ... Easy setup and let Bolt cook.").
-const SUB_TEXT = 'This ain\u2019t another app that promises a \u2018better way\u2019 but requires hours of setup and filling out forms.';
+const BRUSH_W = 'assets/brush/how-it-works-title-wide.svg', BRUSH_W_SHA = '4911ed5ddfd3870f689ac93b331ba5f4ba155ca24f942df9390b576481ad970e';
+const SUB = { x: 55, y: 110, fs: 21, lh: 32, lines: 3, ink: [56, 118, 478, 202] };
+// The owner's words (the card's, Figma 3171:1425, 12-19).
+const SUB_TEXT = 'This ain\u2019t another app that promises less work but requires hours of setup and filling out forms. Easy setup and let Bolt cook.';
 const SUB_COLOR = 'rgb(112, 112, 112)', SUB_GRAY = [112, 112, 112];
 // AFMBP-2833: the leaning phone's body as drawn reaches this fraction of its band (Hp) past it below (spin-phone.js).
 const PHONE_OVER_B = 0.0322;
@@ -120,13 +124,15 @@ const MUTATE = {
   cardunder: ['how-it-works.css', '  position: relative; z-index: 2; box-sizing: border-box;', '  position: relative; z-index: 0; box-sizing: border-box;'],
   // Computers: the card at Figma's own bottom on wide screens, where the page's section is shorter than the frame: over
   // the "One-tap replies" call-out.
-  cardfigma: ['how-it-works.css', 'bottom: min(109.48 * var(--u), 339px - 267.97 * var(--tu));', 'bottom: calc(109.48 * var(--u));'],
-  // Laptops: the card at Figma's own left, against the phone.
-  cardclose: ['how-it-works.css', 'left: calc(var(--ox) + min(58.944 * var(--u), var(--room) / 2));', 'left: calc(var(--ox) + 58.944 * var(--u));'],
+  cardfigma: ['how-it-works.css', 'bottom: min(135.46 * var(--u), 339px - 236 * var(--tu));', 'bottom: calc(230 * var(--u));'],
+  // AFMBP-2904: the card at the 1920 frame's own left (101), not under the nav logo's 'b'.
+  cardclose: ['how-it-works.css', 'position: absolute; left: var(--navl);', 'position: absolute; left: calc(101 * var(--u));'],
+  // AFMBP-2904: the card not kept off the phone where the nav stops growing (1920 and up).
+  cardwide: ['how-it-works.css', '--tu: min(var(--u), calc((50cqw', '--tu: max(var(--u), calc((50cqw'],
   // No WebGL: the card keeps its place over a stage that isn't there (on computers the section has no height).
   flatgone: ['how-it-works.css', '.howitworks--flat .howitworks__head { position: relative; left: auto; bottom: auto;', '.howitworks--flat .howitworks__none { position: relative; left: auto; bottom: auto;'],
   // Wider than 1920 the card scales on with the page (into the call-outs at 2560).
-  scaleon: ['how-it-works.css', ' --u: calc(min(100cqw, 1920px) / 1919); --ox: max(0px, (100cqw - 1920px) / 2); }', ' --ox: 0px; }'],
+  scaleon: [['how-it-works.css', '--u: calc(min(100cqw, 1920px) / 1919);', '--u: calc(100cqw / 1919);'], ['how-it-works.css', '--tu: min(var(--u), calc((50cqw', '--tu: max(var(--u), calc((50cqw']],
   // Phones: the card edge to edge.
   cardbleed: ['how-it-works.css', '  .howitworks { --cm: 8px;', '  .howitworks { --cm: 0px;'],
   // Phones: the card's bottom padding pushes the phone down (the owner's halved space under the line lost).
@@ -137,23 +143,23 @@ const MUTATE = {
   titlewhite: ['how-it-works.css', '  .howitworks__sub { text-align: center; }\n', '  .howitworks__sub { text-align: center; }\n  .howitworks__title { color: #ffffff; }\n  .howitworks__logo { filter: brightness(0) invert(1); }\n  .howitworks__head { background: #7361a9; }\n'],
   // A soft protector behind the title again.
   titleprot: ['how-it-works.css', '.howitworks__how { font-size: calc(52.691 * var(--tu));', '.howitworks__title::before { content: ""; position: absolute; z-index: -1; inset: -8px; background: rgba(255, 255, 255, 0.95); filter: blur(5px); }\n.howitworks__how { font-size: calc(52.691 * var(--tu));'],
-  // Computers: "How" and "works" back at 52.691 and 53 (not Figma's 40).
-  words52: ['how-it-works.css', '  .howitworks__how, .howitworks__works { font-size: calc(40 * var(--tu)); }\n', ''],
+  // Computers: "How" and "works" at their 12-14 size (40, not Figma's 25).
+  words52: ['how-it-works.css', '.howitworks__works { font-size: calc(25 * var(--tt));', '.howitworks__works { font-size: calc(40 * var(--tt));'],
   // Computers: the words' baseline where the 12-10 frame had it (6.93 above the logo's bottom).
-  wordslow: ['how-it-works.css', 'vertical-align: calc(-14.38 * var(--tu));', 'vertical-align: calc(-6.93 * var(--tu));'],
+  wordslow: ['how-it-works.css', 'vertical-align: calc(-9.9 * var(--tt));', 'vertical-align: calc(-2 * var(--tt));'],
   // No stroke under the title; the stroke not tilted; 10 Figma px too low; narrower: at the computers' length (short of the s).
   brushgone: ['how-it-works.css', '  background: url("assets/brush/how-it-works-title.svg?v=1") no-repeat 0 0 / 100% 100%;\n', ''],
   brushlevel: ['how-it-works.css', 'transform: rotate(-0.66deg); transform-origin: 50% 38.24%;', ''],
-  brushlow: [['how-it-works.css', '--bk: 1; left: 0; top: calc(72.53 * var(--tu));', '--bk: 1; left: 0; top: calc(82.53 * var(--tu));']],
+  brushlow: ['how-it-works.css', 'left: 0; top: calc(42.42 * var(--tt));', 'left: 0; top: calc(52.42 * var(--tt));'],
   brushshort: ['how-it-works.css', 'pointer-events: none; --bk: 1.1667;', 'pointer-events: none; --bk: 1;'],
-  // The line missing; its 12-11 words; double quotes; in the hero line's gray (too light on white); smaller than the hero line.
-  subgone: ['index.html', '      <p class="howitworks__sub rv">This ain&rsquo;t another app that promises a &lsquo;better way&rsquo; but requires hours of setup and filling out forms.</p>\n', ''],
-  subold: ['index.html', 'promises a &lsquo;better way&rsquo; but requires hours of setup and filling out forms.</p>', 'promises a &ldquo;better way&rdquo; but requires a ton of additional work and hours of filling out forms. Easy setup and let Bolt cook.</p>'],
-  subquotes: ['index.html', '&lsquo;better way&rsquo;', '&ldquo;better way&rdquo;'],
+  // The line missing; its 12-14 words; without its last sentence; in the hero line's gray (too light on white); smaller than the hero line.
+  subgone: ['index.html', '      <p class="howitworks__sub rv">This ain&rsquo;t another app that promises less work but requires hours of setup and filling out forms. Easy setup and let Bolt cook.</p>\n', ''],
+  subold: ['index.html', 'promises less work but requires hours of setup and filling out forms. Easy setup and let Bolt cook.</p>', 'promises a &lsquo;better way&rsquo; but requires hours of setup and filling out forms.</p>'],
+  subcut: ['index.html', ' Easy setup and let Bolt cook.</p>', '</p>'],
   subgray: ['how-it-works.css', 'line-height: 1.48; color: #707070;', 'line-height: 1.48; color: var(--gray);'],
   subsize: ['how-it-works.css', 'font-weight: 400; font-size: clamp(18px, 1.55vw, 27px); line-height: 1.48;', 'font-weight: 400; font-size: 16px; line-height: 1.48;'],
   // Computers: the line's box 40 Figma px narrower: it breaks differently, in four lines.
-  subnarrow: ['how-it-works.css', 'calc(24 * var(--tu)) calc(31.97 * var(--tu)) calc(55.064 * var(--tu));', 'calc(64 * var(--tu)) calc(31.97 * var(--tu)) calc(55.064 * var(--tu));'],
+  subnarrow: ['how-it-works.css', 'padding: calc(37 * var(--tu)) calc(37 * var(--tu))', 'padding: calc(37 * var(--tu)) calc(97 * var(--tu))'],
   // Narrower: the line tight under the logo (the stroke through its place).
   subgap: ['how-it-works.css', '  margin: 31px 0 0;\n', '  margin: 16px 0 0;\n'],
   // AFMBP-2835: phones: the line left-aligned, and to the 'b''s mirror on the right (not the Menu button).
@@ -346,7 +352,11 @@ try {
   const ev = async (expr) => { const r = await send('Runtime.evaluate', { expression: expr, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw new Error(`page: ${r.exceptionDetails.exception?.description || r.exceptionDetails.text}`); return r.result.value; };
   const frames = () => ev('new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))');
   await send('Page.enable'); await send('Runtime.enable'); await send('Fetch.enable', { patterns: [{ urlPattern: '*' }] });
-  const shot = async (clip) => decodePng(Buffer.from((await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false, clip: { ...clip, scale: 1 } })).data, 'base64'));
+  // AFMBP-2904: a shot counts once two in a row are the same picture (at most 6). On a held page the first one after a change
+  // can come back without a whole layer (the card, on a fast Mac: 0 of 8 runs clean, on the design before this one too); the
+  // next one has it, and the frames Chrome presents to a visitor never lost it (over 600 in a row).
+  const grab = async (clip) => (await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false, clip: { ...clip, scale: 1 } })).data;
+  const shot = async (clip) => { let a = await grab(clip); for (let i = 0; i < 5; i++) { const b = await grab(clip); if (b === a) break; a = b; } return decodePng(Buffer.from(a, 'base64')); };
   const load = async (W, H, path = '/?bolt_qa=1') => {
     await send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 1, mobile: W < 769 });
     await send('Page.navigate', { url: `http://127.0.0.1:${PORT}${path}` });
@@ -361,6 +371,8 @@ try {
 
   ok(logoSha === LOGO_SHA, `${LOGO} is Figma's logo image (sha256 ${logoSha.slice(0, 12)}…, want ${LOGO_SHA.slice(0, 12)}…)`);
   ok(brushSha === BRUSH_SHA, `${BRUSH} is Figma's stroke, unchanged (sha256 ${brushSha.slice(0, 12)}…, want ${BRUSH_SHA.slice(0, 12)}…)`);
+  const brushWSha = createHash('sha256').update(readFileSync(join(ROOT, BRUSH_W))).digest('hex');
+  ok(brushWSha === BRUSH_W_SHA, `${BRUSH_W} is Figma's stroke for the computers' title, unchanged (sha256 ${brushWSha.slice(0, 12)}…)`);
   ok(webps.length === 9 && webps.every((x) => x.riff && x.w === 804 && x.h === 1748 && x.bytes <= 100 * 1024) && webps.reduce((s, x) => s + x.bytes, 0) <= 600 * 1024,
     `the spin phone's 9 screen images are WebP at 2x (804x1748), at most 100 KB each and 600 KB together (${webps.map((x) => `${x.f.split('/').pop()} ${x.w}x${x.h} ${Math.round(x.bytes / 1024)}KB`).join(', ')})`);
 
@@ -507,14 +519,17 @@ try {
 
     // AFMBP-2824: 1 Figma px = the section's width / 1919, at most 1920 / 1919: wider, the card keeps its 1920 size and
     // place beside the stage (--ox: the room either side of the 1920 the stage stops at).
-    const u = Math.min(M.vw, 1920) / 1919, ox = wide ? Math.max(0, (M.vw - 1920) / 2) : 0, phone = W <= 630;
+    const u = Math.min(M.vw, 1920) / 1919, phone = W <= 630;
     // AFMBP-2802: phones and tablets: "How" 35px, the H's left edge on the nav logo's 'b' (its stem 23/357 of the logo's
     // height in), as much room at the right; smaller only to fit. AFMBP-2823 (owner, 12-10): phones (630px and
     // narrower): 85% of that at every width ("How" 29.75px), still on the 'b'.
     const navx = M.navLogo.x + M.navLogo.h * 23 / 357;
     // AFMBP-2824: computers: "How" and "works" Figma's 40 (the logo the same); narrower: the earlier 52.691 and 53.
-    const T = wide ? TITLE_W : TITLE_N, IK = wide ? INK_W : INK_N, howU = wide ? 40 : 52.691, worksU = wide ? 40 : 53;
-    const tu = M.howFont.fs / howU, wantTu = wide ? Math.max(u, 28 / 52.691) : (phone ? 0.85 : 1) * Math.min(35 / 52.691, (M.vw - 2 * navx) / 444);
+    const T = wide ? TITLE_W : TITLE_N, IK = wide ? INK_W : INK_N, howU = wide ? 25 : 52.691, worksU = wide ? 25 : 53;
+    // AFMBP-2904: computers: the card's unit (cu): the page's, less where the card would come within 24px of the phone's drawn
+    // left side (25.65% of the stage's height from its middle); the type's (tu) the same, at least 0.75.
+    const phoneL = M.vw / 2 - 0.2565 * clamp(Math.min(M.vw - 32, 1920) * 0.6, 560, 820), cu = Math.min(u, (phoneL - navx - 24) / CARD.w), small = wide && W < 1200;
+    const tu = M.howFont.fs / howU, wantTu = wide ? Math.max(cu, 0.75) : (phone ? 0.85 : 1) * Math.min(35 / 52.691, (M.vw - 2 * navx) / 444);
     ok(near(tu, wantTu, 0.002) && near(M.worksFont.fs, worksU * tu, 0.05), `${key}: "How" ${f1(M.howFont.fs)}px (want ${f1(howU * wantTu)}), "works" ${f1(M.worksFont.fs)}px (Figma's ${worksU} to ${howU})`);
 
     // AFMBP-2857: the white card the title and the line stand in: its look, then its place.
@@ -522,14 +537,14 @@ try {
     ok(C0 && M.cardHas && K.bg === 'rgb(255, 255, 255)' && K.img === 'none' && K.r === '10px' && K.shadow === CARD.shadow && K.filter === 'none' && K.z === '2' && M.prots.every((c) => c === 'none' || c === 'normal'),
       `${key}: the title and the line in one white card (#fff, corners 10, the trust cards' shadow, over the stage), no protector on either (${JSON.stringify(K)}, holds both ${M.cardHas}, ::before ${M.prots.join(' / ')})`);
     // (the stage's height on computers: 60% of its width, 560 to 820; the phone's drawn left side is 25.65% of it from the middle)
-    const stH = clamp(Math.min(M.vw - 32, 1920) * 0.6, 560, 820), room = M.vw / 2 - 0.2565 * stH - CARD.w * tu;
     const capY = clamp(0.02 * M.vw, 8, 16), cgap = phone ? (capY - 3.63 + 0.0076 * clamp((M.vw - 32) * 1.12, 360, 600)) / 2 : capY;
     if (wide) {
-      const wantL = ox + Math.min(CARD.x * u, room / 2), wantB = Math.min(CARD.bottom * u, 339 - CARD.h * tu);
-      ok(K.pos === 'absolute' && near(C0.x - M.sec.x, wantL, 0.6) && near(M.sec.b - C0.b, wantB, 0.6) && near(C0.w, CARD.w * tu, 0.6) && near(C0.h, CARD.h * tu, 1),
-        `${key}: the card ${f1(C0.w)}x${f1(C0.h)}, ${f1(C0.x - M.sec.x)} in, its bottom ${f1(M.sec.b - C0.b)} above the section's (want ${f1(CARD.w * tu)}x${f1(CARD.h * tu)}, ${f1(wantL)}, ${f1(wantB)}: Figma's, in the middle of the room left of the phone on laptops, 481px down on wide screens)`);
-      ok(near(M.h2.x - C0.x, T.x * tu, 0.6) && near(M.h2.y - C0.y, T.y * tu, 0.6) && near(M.h2.h, T.h * tu, 0.6) && M.h2pt === 0,
-        `${key}: the title at Figma's place in the card: ${f1(M.h2.x - C0.x)} in, ${f1(M.h2.y - C0.y)} down, ${f1(M.h2.h)} tall (want ${f1(T.x * tu)}, ${f1(T.y * tu)}, ${f1(T.h * tu)})`);
+      const wantB = small ? 28 : Math.min(CARD.bottom * u, 339 - CARD.h * cu), padT = small ? 20 : T.y * cu, padL = small ? 18 : T.x * cu, padB = small ? 18 : 30 * cu;
+      const wantH = padT + (T.h + 31 + SUB.lh * M.subLines) * tu + padB;
+      ok(K.pos === 'absolute' && near(C0.x, navx, 0.6) && near(M.sec.b - C0.b, wantB, 0.6) && near(C0.w, CARD.w * cu, 0.6) && near(C0.h, wantH, 1) && C0.r <= phoneL - 23,
+        `${key}: the card ${f1(C0.w)}x${f1(C0.h)}, ${f1(C0.x - M.sec.x)} in, its bottom ${f1(M.sec.b - C0.b)} above the section's (want ${f1(CARD.w * cu)}x${f1(wantH)}, ${f1(navx)}, ${f1(wantB)}: under the nav logo's 'b', Figma's size, 24px or more from the phone)`);
+      ok(near(M.h2.x - C0.x, padL, 0.6) && near(M.h2.y - C0.y, padT, 0.6) && near(M.h2.h, T.h * tu, 0.6) && M.h2pt === 0,
+        `${key}: the title at Figma's place in the card: ${f1(M.h2.x - C0.x)} in, ${f1(M.h2.y - C0.y)} down, ${f1(M.h2.h)} tall (want ${f1(padL)}, ${f1(padT)}, ${f1(T.h * tu)})`);
     } else {
       const cm = phone ? 8 : Math.max(12, navx - 28), top = phone ? 24 : 28, pt = phone ? 22 : 28, pb = phone ? 20 : 24;
       ok(K.pos === 'relative' && near(C0.x, cm, 0.6) && near(C0.r, M.vw - cm, 0.6) && near(C0.y - M.sec.y, top, 0.6) && near(M.h2.y - C0.y, pt, 0.6) && !!M.sub && near(C0.b - M.sub.b, pb, 0.6),
@@ -560,7 +575,7 @@ try {
       }
       // AFMBP-2857: the stroke under the title.
       const bc = { x: 0, y: Math.floor(M.h2.y), width: M.vw, height: Math.ceil((M.sub ? M.sub.b : M.h2.b) - M.h2.y) }, si = await strokeInk(bc), B = M.brush;
-      ok(B && B.content === '""' && B.pos === 'absolute' && B.pe === 'none' && /\/assets\/brush\/how-it-works-title\.svg/.test(B.img) && near(B.w / B.h, 379.182 / 15.308, 0.05) && near(B.tilt, -0.66, 0.02) && si && offBy3(si.px, [252, 189, 17]) <= 12,
+      ok(B && B.content === '""' && B.pos === 'absolute' && B.pe === 'none' && (wide ? /\/assets\/brush\/how-it-works-title-wide\.svg/ : /\/assets\/brush\/how-it-works-title\.svg/).test(B.img) && near(B.w / B.h, wide ? 247.337 / 15.575 : 379.182 / 15.308, 0.05) && near(B.tilt, -0.66, 0.02) && si && offBy3(si.px, [252, 189, 17]) <= 12,
         `${key}: the stroke under the title: Figma's vector at its own proportions, tilted -0.66deg, in the brand's yellow (${JSON.stringify(B && { img: (B.img || '').split('/').pop(), w: f1(B.w), h: f1(B.h), tilt: B.tilt.toFixed(2) })}, drawn ${si ? hex(si.px) : 'nowhere'})`);
       if (si) {
         const b = si.box, logoB = ink.logo[3];
@@ -585,11 +600,12 @@ try {
         ok(g.n === 0 && cr >= 4.5, `${key}: the ground under the line is the card's #fff, whatever is behind it (${g.n} px off${g.n ? `, ${hex(g.at)}` : ''}): the gray at ${cr.toFixed(2)}:1 (want 4.5:1 or more)`);
         ok(titleBottom != null && q[1] - titleBottom >= 8, `${key}: the line's letters start ${titleBottom == null ? '-' : f1(q[1] - titleBottom)}px under the title's stroke (want 8 or more)`);
         if (wide) {
-          const fig = [(q[0] - C0.x) / tu, (q[1] - C0.y) / tu, (q[2] - C0.x) / tu, (q[3] - C0.y) / tu], d = fig.map((v, j) => v - SUB.ink[j]);
+          // (from the title's box; where the type stopped shrinking, below 1440, the line breaks in more lines: only its start is Figma's)
+          const full = M.subLines === SUB.lines, fig = [(q[0] - M.h2.x) / tu + T.x, (q[1] - M.h2.y) / tu + T.y, (q[2] - M.h2.x) / tu + T.x, (q[3] - M.h2.y) / tu + T.y], d = fig.map((v, j) => (j < 2 || full ? v - SUB.ink[j] : 0));
           // (a 499-Figma-px line: Chrome's Inter runs up to about 1% wider than Figma's)
           const t1 = Math.max(3.5, 2 / tu), tol2 = [t1, t1, Math.max(7, 2 / tu), t1];
-          ok(near(M.subFont.fs, SUB.fs * tu, 0.05) && near(M.subFont.lh, SUB.lh * tu, 0.05) && M.subLines === SUB.lines && d.every((v, j) => Math.abs(v) <= tol2[j]),
-            `${key}: the line ${f1(M.subFont.fs)}/${f1(M.subFont.lh)}px in ${M.subLines} lines (want ${f1(SUB.fs * tu)}/${f1(SUB.lh * tu)}, ${SUB.lines}), its ink placed as in Figma's card: ${box(fig)} (want ${box(SUB.ink)}; off ${box(d)})`);
+          ok(near(M.subFont.fs, SUB.fs * tu, 0.05) && near(M.subFont.lh, SUB.lh * tu, 0.05) && (M.vw >= 1440 ? full : M.subLines <= 5) && d.every((v, j) => Math.abs(v) <= tol2[j]),
+            `${key}: the line ${f1(M.subFont.fs)}/${f1(M.subFont.lh)}px in ${M.subLines} lines (want ${f1(SUB.fs * tu)}/${f1(SUB.lh * tu)}, ${SUB.lines} from 1440 up, at most 5 narrower), its ink placed as in Figma's card: ${box(fig)} (want ${box(SUB.ink)}; off ${box(d)})`);
         }
       } else ok(false, `${key}: the line under the title drawn`);
       if (!wide) {
