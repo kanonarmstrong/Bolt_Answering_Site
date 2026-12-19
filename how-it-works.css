@@ -59,9 +59,12 @@
   white-space: nowrap; font-size: 0; line-height: 0; font-weight: 500; color: var(--navy);
 }
 .howitworks__how { font-size: calc(52.691 * var(--tu)); letter-spacing: calc(-0.6586 * var(--tu)); }
+/* AFMBP-2905: the whole picture, never cropped (no object-fit: cover): Chrome shrinks a cropped picture without smoothing
+   it, so on an ordinary screen 1366, 1440, 1600 or 1680 wide the logo's edges were hard steps. Its box is the picture's
+   own shape within half a pixel. */
 .howitworks__logo {
   display: inline-block; width: calc(160.227 * var(--tu)); height: calc(66.833 * var(--tu)); max-width: none;
-  object-fit: cover; vertical-align: calc(-7.43 * var(--tu));
+  vertical-align: calc(-7.43 * var(--tu));
   margin: 0 calc(var(--hiw-mr) * var(--tu)) 0 calc(var(--hiw-ml) * var(--tu));
 }
 .howitworks__works { font-size: calc(53 * var(--tu)); letter-spacing: calc(-0.6586 * var(--tu)); }
