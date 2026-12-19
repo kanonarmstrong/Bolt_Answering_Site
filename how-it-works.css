@@ -20,8 +20,9 @@
    the two had: the blurred white ones, and on phones the purple block and the white title.
    The title keeps Figma's three parts, matched to its ink: "How" (Inter 500, -0.6586 letter-spacing), the logo
    (Figma's FILL of its image) and "works", in the navy, over the owner's yellow paint-brush stroke (3171:1429).
-   Computers: the card at Figma's bottom-left place (58.9 Figma px in, its bottom 109.5 above the section's; 592 x 268;
-   1 Figma px = the section's width / 1919), clear of the phone and of every call-out. Narrower: above the stage, page-wide.
+   Computers (AFMBP-2904): the card at the bottom left, its left edge under the nav logo's 'b' (532 x 236 Figma px, its
+   bottom 135.5 above the section's; 1 Figma px = the section's width / 1919), clear of the phone and of every call-out.
+   Narrower: above the stage, page-wide.
    AFMBP-2802 (owner, 12-10): narrower than 1000px "How" is 35px (smaller only to fit) and the title starts where the
    nav's Bolt logo starts: the left edge of "How"'s H on the left edge of the logo's 'b' (--navx: the nav's padding,
    var(--pad), plus the 'b' stem's place in assets/logo-wordmark.png, 23 of its 357 rows' height in; the nav's logo is
@@ -65,8 +66,9 @@
 }
 .howitworks__works { font-size: calc(53 * var(--tu)); letter-spacing: calc(-0.6586 * var(--tu)); }
 /* AFMBP-2857: the paint-brush stroke under the whole title: Figma's vector 3171:1429, 379.182 x 15.308, turned
-   -0.66deg, its top 6.1 under the logo. --bk: 1 on computers; narrower the words are larger beside the logo (the title's
-   ink 441 wide, 378 on computers), so the stroke is drawn that much larger, to run from the H to the last s there too. */
+   -0.66deg, its top 6.1 under the logo. --bk: narrower than 1000px the words are larger beside the logo than in that frame
+   (the title's ink 441 wide, not 378), so the stroke is drawn that much larger, to run from the H to the last s. Computers
+   have their own stroke (AFMBP-2904, below). */
 .howitworks__title::after {
   content: ""; position: absolute; pointer-events: none; --bk: 1.1667;
   left: calc(0.5 * var(--tu)); top: calc(72.9 * var(--tu)); width: calc(379.182 * var(--bk) * var(--tu)); height: calc(15.308 * var(--bk) * var(--tu));

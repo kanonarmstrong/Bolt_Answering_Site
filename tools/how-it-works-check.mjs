@@ -9,19 +9,21 @@
 //     a white card: solid #fff, corners 10, the trust cards' shadow, over the stage (z 2). Whatever is behind it (the
 //     section painted a test color here), the ground under every letter and under the stroke is #fff. No protector, no
 //     purple block, no white title is left on any size. It fades in with the title; the line comes after;
-//   - the card's place: computers, Figma's bottom-left (58.944 in, its bottom 109.48 above the section's, 592.128 x
-//     267.97, in Figma px of the page's width, at most 1920), except that up to about 1500px it stands in the middle of
-//     the room left of the phone, and from about 1730px its top is 481px down, under the "One-tap replies" call-out;
-//     on every screen the card is clear of the phone and of every call-out's words. Narrower: page-wide, 8px from the
+//   - the card's place (AFMBP-2904, owner, 12-19, Figma 3061:1452): computers, its left edge on the nav logo's 'b', Figma's
+//     532 x 236 with its bottom 135.46 above the section's (in Figma px of the page's width, at most 1920), smaller only
+//     to stay 24px from the phone; from about 1730px its top is 481px down, under the "One-tap replies" call-out; below
+//     1440 its type stops at 0.75 of Figma's and the line takes more lines (4 or 5), below 1200 it stands 28px above the
+//     section's end; on every screen the card is clear of the phone and of every call-out's words. Narrower: page-wide, 8px from the
 //     screen's edges on phones, 12px or more on tablets, 24-28px under the band, above the phone and its call-outs;
 //   - its heading reads "How Bolt works" (the logo's alt between the words), "How" and "works" Inter 500 navy, the logo
-//     Figma's image in navy, the three parts' ink placed as in Figma's title (computers: "How" and "works" 40, the words'
-//     baseline 14.38 above the logo's bottom); narrower the title starts on the nav logo's 'b', "How" 35px, on phones 85%
+//     Figma's image in navy, the three parts' ink placed as in Figma's title (computers: "How" and "works" 25, the logo
+//     101 x 42); narrower the title starts on the nav logo's 'b', "How" 35px, on phones 85%
 //     of that (AFMBP-2802, AFMBP-2823), smaller only to fit;
-//   - the stroke under the title: Figma's vector (the committed file's sha), computers: its ink where Figma draws it;
+//   - the stroke under the title: Figma's vector (the committed files' shas; computers have their own, AFMBP-2904),
+//     computers: its ink where Figma draws it;
 //     narrower: from the H to the last s; at every size under the logo and over the line;
 //   - AFMBP-2824/2835/2857: the line under the title reads the owner's words (Figma 3171:1425), Inter 400 in Figma's
-//     #707070 (4.5:1 or more on the card); computers 27/32 in three lines, its ink as in Figma's; narrower the hero
+//     #707070 (4.5:1 or more on the card); computers 21/32, three lines from 1440 up, its ink as in Figma's; narrower the hero
 //     line's size, 31px under the logo; on phones it runs from the nav logo's 'b' to the Menu button's right edge, centered;
 //   - AFMBP-2832/2833 (owner, 12-11): on phones the space from the line's last text line to the top of the phone as
 //     drawn (its rounded corner's tip, at rest), and from the phone's bottom to the pricing section, are half what
@@ -130,7 +132,7 @@ const MUTATE = {
   // No WebGL: the card keeps its place over a stage that isn't there (on computers the section has no height).
   flatgone: ['how-it-works.css', '.howitworks--flat .howitworks__head { position: relative; left: auto; bottom: auto;', '.howitworks--flat .howitworks__none { position: relative; left: auto; bottom: auto;'],
   // Wider than 1920 the card scales on with the page (into the call-outs at 2560).
-  scaleon: ['how-it-works.css', '--u: calc(min(100cqw, 1920px) / 1919);', '--u: calc(100cqw / 1919);'],
+  scaleon: [['how-it-works.css', '--u: calc(min(100cqw, 1920px) / 1919);', '--u: calc(100cqw / 1919);'], ['how-it-works.css', '--tu: min(var(--u), calc((50cqw', '--tu: max(var(--u), calc((50cqw']],
   // Phones: the card edge to edge.
   cardbleed: ['how-it-works.css', '  .howitworks { --cm: 8px;', '  .howitworks { --cm: 0px;'],
   // Phones: the card's bottom padding pushes the phone down (the owner's halved space under the line lost).
@@ -350,7 +352,11 @@ try {
   const ev = async (expr) => { const r = await send('Runtime.evaluate', { expression: expr, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw new Error(`page: ${r.exceptionDetails.exception?.description || r.exceptionDetails.text}`); return r.result.value; };
   const frames = () => ev('new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))');
   await send('Page.enable'); await send('Runtime.enable'); await send('Fetch.enable', { patterns: [{ urlPattern: '*' }] });
-  const shot = async (clip) => decodePng(Buffer.from((await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false, clip: { ...clip, scale: 1 } })).data, 'base64'));
+  // AFMBP-2904: a shot counts once two in a row are the same picture (at most 6). On a held page the first one after a change
+  // can come back without a whole layer (the card, on a fast Mac: 0 of 8 runs clean, on the design before this one too); the
+  // next one has it, and the frames Chrome presents to a visitor never lost it (over 600 in a row).
+  const grab = async (clip) => (await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false, clip: { ...clip, scale: 1 } })).data;
+  const shot = async (clip) => { let a = await grab(clip); for (let i = 0; i < 5; i++) { const b = await grab(clip); if (b === a) break; a = b; } return decodePng(Buffer.from(a, 'base64')); };
   const load = async (W, H, path = '/?bolt_qa=1') => {
     await send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 1, mobile: W < 769 });
     await send('Page.navigate', { url: `http://127.0.0.1:${PORT}${path}` });

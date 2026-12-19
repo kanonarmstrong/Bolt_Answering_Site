@@ -137,17 +137,18 @@
   font-size: calc(40 * var(--tt)); line-height: calc(33.8 * var(--tt)); font-weight: 500;
   letter-spacing: calc(-0.5 * var(--tt)); color: var(--navy); white-space: nowrap;
 }
-/* "Pros": Permanent Marker at 54 of the title's 40, in its own letters (a capital and small capitals, not the shared
-   .marker class's capitals), black; it doesn't change the line's height. Its brush (styles.css .brush): Figma's
-   vector 3171:1477, 134.6 wide, turned -4.94deg. */
-.testimonials__pros { font-family: var(--marker); font-weight: 400; font-size: 1.35em; line-height: 0; color: #000; }
-/* AFMBP-2904 (owner, 12-19: "pros" matches and never exceeds "independent" and the trust switcher's other words): the
-   switcher's words are Permanent Marker at 55.2 of its image's 640px, drawn as wide as its slot (styles.css .th-slot:
-   clamp(350px, 34vw, 540px)), so 0.0862 of that; 0.0855 here: 30px on tablets, 42px at 1440, 46px from 1589px up.
-   Phones keep 1.35em: at most 35px there, under their switcher's 36. */
-@media (min-width: 631px) {
-  .testimonials__pros { font-size: calc(clamp(350px, 34vw, 540px) * 0.0855); }
+/* "Pros": Permanent Marker, Figma's 54 of the title's 40 (1.35em), but never larger than the words of the trust section's
+   switcher (AFMBP-2904, owner, 12-19: "should match and never exceed the size of 'independent' or the other words"), in
+   its own letters (a capital and small capitals, not the shared .marker class's capitals), black; it doesn't change the
+   line's height. The switcher's words are all Permanent Marker at 55.2 of its image's 640px: 0.0862 of the width the image
+   is drawn at (--sw: styles.css .th-slot, on phones .switcher-video). 0.0855 here, a hair under: 46px from 1589px wide up,
+   42px at 1440, 30px on tablets, at most 36px on phones. Its brush (styles.css .brush): Figma's vector 3171:1477, 134.6
+   wide, turned -4.94deg; it follows the word's size. */
+.testimonials { --sw: clamp(350px, 34vw, 540px); }
+@media (max-width: 630px) {
+  .testimonials { --sw: min(420px, calc((100vw - 2 * var(--pad) - 8px) * 640 / 453)); }
 }
+.testimonials__pros { font-family: var(--marker); font-weight: 400; font-size: min(1.35em, calc(var(--sw) * 0.0855)); line-height: 0; color: #000; }
 .brush--pros::after {
   left: -0.1893em; top: 1.1564em; width: 2.4921em; height: 0.4817em;
   background-image: url("assets/brush/testimonials-pros.svg?v=1"); transform: rotate(-4.94deg); transform-origin: 50% 42.05%;
