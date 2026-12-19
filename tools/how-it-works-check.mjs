@@ -82,7 +82,7 @@ const BRUSH = 'assets/brush/how-it-works-title.svg', BRUSH_SHA = '94043ddffdd09d
 const BRUSH_W = 'assets/brush/how-it-works-title-wide.svg', BRUSH_W_SHA = '4911ed5ddfd3870f689ac93b331ba5f4ba155ca24f942df9390b576481ad970e';
 const SUB = { x: 55, y: 110, fs: 21, lh: 32, lines: 3, ink: [56, 118, 478, 202] };
 // The owner's words (the card's, Figma 3171:1425, 12-19).
-const SUB_TEXT = 'This ain\u2019t another app that promises a less work but requires hours of setup and filling out forms. Easy setup and let Bolt cook.';
+const SUB_TEXT = 'This ain\u2019t another app that promises less work but requires hours of setup and filling out forms. Easy setup and let Bolt cook.';
 const SUB_COLOR = 'rgb(112, 112, 112)', SUB_GRAY = [112, 112, 112];
 // AFMBP-2833: the leaning phone's body as drawn reaches this fraction of its band (Hp) past it below (spin-phone.js).
 const PHONE_OVER_B = 0.0322;
@@ -151,8 +151,8 @@ const MUTATE = {
   brushlow: ['how-it-works.css', 'left: 0; top: calc(42.42 * var(--tt));', 'left: 0; top: calc(52.42 * var(--tt));'],
   brushshort: ['how-it-works.css', 'pointer-events: none; --bk: 1.1667;', 'pointer-events: none; --bk: 1;'],
   // The line missing; its 12-14 words; without its last sentence; in the hero line's gray (too light on white); smaller than the hero line.
-  subgone: ['index.html', '      <p class="howitworks__sub rv">This ain&rsquo;t another app that promises a less work but requires hours of setup and filling out forms. Easy setup and let Bolt cook.</p>\n', ''],
-  subold: ['index.html', 'promises a less work but requires hours of setup and filling out forms. Easy setup and let Bolt cook.</p>', 'promises a &lsquo;better way&rsquo; but requires hours of setup and filling out forms.</p>'],
+  subgone: ['index.html', '      <p class="howitworks__sub rv">This ain&rsquo;t another app that promises less work but requires hours of setup and filling out forms. Easy setup and let Bolt cook.</p>\n', ''],
+  subold: ['index.html', 'promises less work but requires hours of setup and filling out forms. Easy setup and let Bolt cook.</p>', 'promises a &lsquo;better way&rsquo; but requires hours of setup and filling out forms.</p>'],
   subcut: ['index.html', ' Easy setup and let Bolt cook.</p>', '</p>'],
   subgray: ['how-it-works.css', 'line-height: 1.48; color: #707070;', 'line-height: 1.48; color: var(--gray);'],
   subsize: ['how-it-works.css', 'font-weight: 400; font-size: clamp(18px, 1.55vw, 27px); line-height: 1.48;', 'font-weight: 400; font-size: 16px; line-height: 1.48;'],
