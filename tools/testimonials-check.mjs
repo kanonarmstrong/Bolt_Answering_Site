@@ -254,6 +254,9 @@ const MUTATE = {
   bigtitle: ['testimonials.css', '    --tt: min(calc(28px / 40), calc((100vw - var(--pad) - var(--tx)) / 536));\n', '    --tt: calc(28px / 40);\n'],
   // AFMBP-2855: phones: the title at the cards' own unit (17px type at 390), not as large as fits.
   smalltitle: ['testimonials.css', '    --tt: min(calc(28px / 40), calc((100vw - var(--pad) - var(--tx)) / 536));\n', ''],
+  // AFMBP-2904: computers: the title growing with the cards again (53px at 2560); "Pros" at 54 of the title's 40 again.
+  titlegrows: ['testimonials.css', '  .testimonials { --tt: calc(clamp(28px, 3.1vw, 40px) / 40); }\n', ''],
+  prosbig: ['testimonials.css', '  .testimonials__pros { font-size: calc(clamp(350px, 34vw, 540px) * 0.0855); }\n', ''],
   // The title 10% smaller than Figma's 40.
   titlefont: ['testimonials.css', '  font-size: calc(40 * var(--tt)); line-height: calc(33.8 * var(--tt)); font-weight: 500;', '  font-size: calc(36 * var(--tt)); line-height: calc(33.8 * var(--tt)); font-weight: 500;'],
   // The title at the page's left edge, not the cards'.
@@ -564,7 +567,10 @@ try {
     // The title's unit: 1 px of the band frame (the card's width / 811.79); AFMBP-2855: on phones as large as fits on one
     // line from the nav logo's 'b' to the nav's padding at the right (the line is 536 units), at most 28px type (28 / 40).
     const navPad = Math.min(80, Math.max(20, 0.05 * W));
-    const tu = cw / 811.79, phone = W <= 630, tt = phone ? Math.min(28 / 40, (W - 2 * navPad - 36 * 23 / 357) / 536) : tu, tr = 108 * tt;
+    const tu = cw / 811.79, phone = W <= 630, // AFMBP-2904 (owner, 12-19): on computers the title is the trust heading's size; above phones "Pros" is the trust switcher's
+      // own type size (55.2 of its image's 640px, drawn as wide as its slot), a hair under it.
+      tt = phone ? Math.min(28 / 40, (W - 2 * navPad - 36 * 23 / 357) / 536) : W > 1024 ? Math.max(28, Math.min(0.031 * W, 40)) / 40 : tu,
+      swFs = (phone ? Math.min(420, (W - 2 * navPad - 8) * 640 / 453) : Math.max(350, Math.min(0.34 * W, 540))) * 55.2 / 640, pf = phone ? 54 * tt : swFs / 55.2 * 640 * 0.0855, pk = pf / tt / 54, tr = 108 * tt;
     const spaceAbove = c0.y - g.band.y, spaceBelow = g.band.y + g.band.h - (c0.y + c0.h), wantPad = desk ? 142 : Math.round((phone ? 32 : 11) + tr);
     // AFMBP-2814 (owner): on phones the space under the cards is half the space above them (it was the same, AFMBP-2765).
     const wantPadB = phone ? Math.round(wantPad / 2) : wantPad;
@@ -595,10 +601,12 @@ try {
       ok(/^Inter\b/.test(bt.family) && bt.fw === '500' && near(bt.fs, 40 * tt, 0.05) && near(bt.lh, 33.8 * tt, 0.05) && near(bt.ls, -0.5 * tt, 0.02) && bt.color === 'rgb(24, 10, 83)',
         `${key}: title type Inter ${bt.fw} ${f1(bt.fs)}/${f1(bt.lh)}px, letter-spacing ${bt.ls.toFixed(2)}, ${bt.color}; want Figma's Inter 500 40/33.8 -0.5 navy at ${tt.toFixed(3)}${phone ? ' (AFMBP-2855: as large as fits on one line, at most 28px)' : ''}`);
       const P = bt.pros, K = bt.stroke;
-      ok(P && P.family === 'Permanent Marker' && P.fw === '400' && near(P.fs, 54 * tt, 0.06) && P.color === 'rgb(0, 0, 0)' && P.tt === 'none' && near(P.ls, -0.5 * tt, 0.02),
-        `${key}: "Pros" ${JSON.stringify(P)}, want Permanent Marker ${f1(54 * tt)}px (54 to the title's 40), black, in its own letters`);
-      ok(K && K.content === '""' && K.img === 'testimonials-pros.svg' && K.pe === 'none' && near(K.w, 134.575 * tt, 0.5) && near(K.h, 26.012 * tt, 0.3) && near(K.tilt, -4.94, 0.02),
-        `${key}: the stroke under "Pros" ${JSON.stringify(K && { img: K.img, w: f1(K.w), h: f1(K.h), tilt: K.tilt.toFixed(2) })}, want Figma's vector, ${f1(134.575 * tt)}x${f1(26.012 * tt)}, tilted -4.94deg`);
+      ok(P && P.family === 'Permanent Marker' && P.fw === '400' && near(P.fs, pf, 0.06) && P.fs <= swFs && P.color === 'rgb(0, 0, 0)' && P.tt === 'none' && near(P.ls, -0.5 * tt, 0.02),
+        `${key}: "Pros" ${JSON.stringify(P)}, want Permanent Marker ${f1(pf)}px, no larger than the trust switcher's words (${f1(swFs)}px), black, in its own letters`);
+      const trFs = await ev(`parseFloat(getComputedStyle(document.querySelector('.trust__heading')).fontSize)`);
+      ok(W > 1024 ? near(bt.fs, trFs, 0.05) : bt.fs <= trFs + 0.05, `${key}: the title ${f1(bt.fs)}px beside the trust heading's ${f1(trFs)}px, want ${W > 1024 ? 'the same' : 'no larger'} (AFMBP-2904)`);
+      ok(K && K.content === '""' && K.img === 'testimonials-pros.svg' && K.pe === 'none' && near(K.w, 134.575 * tt * pk, 0.5) && near(K.h, 26.012 * tt * pk, 0.3) && near(K.tilt, -4.94, 0.02),
+        `${key}: the stroke under "Pros" ${JSON.stringify(K && { img: K.img, w: f1(K.w), h: f1(K.h), tilt: K.tilt.toFixed(2) })}, want Figma's vector, ${f1(134.575 * tt * pk)}x${f1(26.012 * tt * pk)}, tilted -4.94deg`);
       // AFMBP-2803: on tablets and phones too the title's box starts under the nav logo's 'b' (on a computer the cards do).
       ok(near(bt.box.x, desk ? c0.x : bx, 0.5) && near(bt.box.y, c0.y - tr, 0.5) && near(bt.box.h, 41 * tt, 0.5) && near(bt.pt, 11.4 * tt, 0.05) && bt.ws === 'nowrap' && bt.lines === 1 && bt.box.x + bt.box.w <= W - 11 && bt.z === '3' && bt.pos === 'absolute',
         `${key}: the title's box at (${f1(bt.box.x)}, ${f1(bt.box.y)}), ${f1(bt.box.w)}x${f1(bt.box.h)}, ${bt.lines} line(s), z ${bt.z}; want ${desk ? `at the cards' left edge ${f1(c0.x)}` : `under the nav logo's 'b' at ${f1(bx)}`}, ${f1(tr)}px above them (108 of its units), one line, on screen, over the video`);
@@ -612,7 +620,8 @@ try {
       await ev(`document.getElementById('__ink').remove()`);
       // Figma's, in its px from the title's left and the first card's top: the letters (W's left, the P's top, the last dot, the
       // descenders of "saying") and the stroke.
-      const FIG_INK = [1, -105, 531, -59], FIG_STROKE = [170, -62, 303, -34], rel = (q) => q && [(q[0] - bt.box.x) / tt, (q[1] - c0.y) / tt, (q[2] - bt.box.x) / tt, (q[3] - c0.y) / tt];
+      // AFMBP-2904: "Pros" and its stroke at pk of Figma's 54, from the same baseline (66.1 above the cards) and start (180.2).
+      const FIG_INK = [1, Math.min(-95, -66.1 - 38.9 * pk), 531 - 122.6 * (1 - pk), -59], FIG_STROKE = [180.2 - 10.2 * pk, -66.1 + 4.1 * pk, 180.2 + 122.8 * pk, -66.1 + 32.1 * pk], rel = (q) => q && [(q[0] - bt.box.x) / tt, (q[1] - c0.y) / tt, (q[2] - bt.box.x) / tt, (q[3] - c0.y) / tt];
       const fu = rel(ink), su = rel(stroke.q), tol = Math.max(2.5, 1.6 / tt), tolR = Math.max(5, 2 / tt), tolS = Math.max(3.5, 2 / tt);   // (the stroke's dry ends thin out below a pixel at phone sizes)
       ok(fu && near(fu[0], FIG_INK[0], tol) && near(fu[1], FIG_INK[1], tol) && near(fu[2], FIG_INK[2], tolR) && near(fu[3], FIG_INK[3], tol),
         `${key}: the title's ink at [${fu ? fu.map(f1).join(', ') : 'none'}] of its units from the title's left and the first card's top, want Figma's [${FIG_INK.join(', ')}] within ${f1(tol)} (right edge ${f1(tolR)})`);
