@@ -12,17 +12,25 @@
 //   - AFMBP-2838 (owner, 12-11): every "Talk to your new assistant" button's words are bold (Inter 700), 22px from each
 //     of its edges (within 0.6px: the button widens with them); the trial buttons keep their weight (500; the floating
 //     one 700) and the Talk button's size;
-//   - AFMBP-2837 (owner, 12-11): on phones the floating one's right edge is the Menu button's (within 0.5px), resting
-//     under the header and dropped to the bottom, at 320, 390, 430, 630 and 768 wide;
+//   - AFMBP-2837 (owner, 12-11): on phones the floating one's right edge is the Menu button's (within 0.5px), at 320, 390,
+//     430, 630 and 768 wide;
+//   - AFMBP-2907 (owner, 12-20: "keep it floating at the bottom ... across all pages where the button is today, including the
+//     blog ... remain stationary / no longer slide up and down the screen"): on every page with it (the home page, the trade
+//     pages, About, the blog's home, a post) the floating one stands 51px above the bottom of the screen from the first frame
+//     it shows, and doesn't move by half a pixel in any frame while the page scrolls down and back up. The same holds under the
+//     iPhone rule (drawn here by making its @supports true), which hangs it from the page's top edge at the height the screen
+//     has with Safari's bar at its full size (svh): the bar shrinks and grows as the page scrolls, and what hangs from the
+//     bottom edge rides along;
 //   - on phones the floating one hides (can't be seen or tapped) while the pricing section's trial button
 //     is on screen, even just its top edge, and is back once the page scrolls away from it (AFMBP-2348).
 // Run: node tools/type-buttons-check.mjs [siteRoot]
 //      NC=oldtrial | NC=nominwidth | NC=bandsub | NC=navysub | NC=nohide | NC=stuck | NC=oldlabel | NC=samefont | NC=widened |
-//      NC=talkthin | NC=talkpad | NC=floatold — negative controls on
+//      NC=talkthin | NC=talkpad | NC=floatold | NC=floattop | NC=floatslide | NC=floatscroll | NC=floatiphone |
+//      NC=floatblog — negative controls on
 //      the SERVED copy; each must FAIL.
 // Nothing leaves the machine: Chrome resolves no host but 127.0.0.1; every other request is answered locally.
 import { spawn } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { extname, join, normalize } from 'node:path';
@@ -53,6 +61,13 @@ const MUTATE = {
   talkpad: ['styles.css', 'font-size:clamp(15px,1.4vw,16px);font-weight:700;\n  padding:0 22px;height:49px;', 'font-size:clamp(15px,1.4vw,16px);font-weight:700;\n  padding:0 22px;height:49px;width:220px;'],
   // AFMBP-2837: the floating button back 16px from the screen's right edge.
   floatold: ['styles.css', 'position:fixed;right:var(--pad);z-index:200;', 'position:fixed;right:16px;z-index:200;'],
+  // AFMBP-2907: the floating button under the header again; climbing there at the top of a page (its old slide, by its
+  // scroll position); left behind as the page scrolls; on iPhones riding Safari's bar (dvh); the blog with a rule of its own.
+  floattop: ['styles.css', '    bottom:51px;\n', '    top:86px;\n'],
+  floatslide: ['script.js', "  var cta = document.querySelector('.floating-cta');\n  var priced", "  var cta = document.querySelector('.floating-cta');\n  if (cta) { var go = function () { cta.style.transition = 'bottom .5s'; cta.style.bottom = scrollY > 24 ? '51px' : 'calc(100vh - 135px)'; }; go(); addEventListener('scroll', go); }\n  var priced"],
+  floatscroll: ['styles.css', 'position:fixed;right:var(--pad);z-index:200;', 'position:absolute;right:var(--pad);z-index:200;'],
+  floatiphone: ['styles.css', 'top:calc(100svh - 100px)', 'top:calc(100dvh - 100px)'],
+  floatblog: ['blog/assets/css/blog.css', '/* Skip link sits before the site header', '@media (max-width: 768px) { body.blog-page .floating-cta { top: calc(100dvh - 100px); } }\n/* Skip link sits before the site header'],
   // The floating button no longer hides at the pricing section (before AFMBP-2348).
   nohide: ['script.js', "cta.classList.toggle('cta-hide', es[es.length - 1].isIntersecting);", 'void es;'],
   // The floating button hides and never comes back.
@@ -65,6 +80,10 @@ if (NC) {
   if (!readFileSync(join(ROOT, MUTATE[NC][0]), 'utf8').includes(MUTATE[NC][1])) throw new Error(`NC ${NC}: its text is no longer in ${MUTATE[NC][0]}`);
 }
 
+// AFMBP-2907: the iPhone rule's condition, true in no Chrome; asIphone serves styles.css with it true.
+const IPHONE = '(-webkit-touch-callout:none)';
+let asIphone = false;
+
 const PORT = 20000 + Math.floor(Math.random() * 10000), DBG = 30000 + Math.floor(Math.random() * 10000);
 const srv = createServer((req, res) => {
   let f, body;
@@ -75,6 +94,7 @@ const srv = createServer((req, res) => {
     body = readFileSync(f);
   } catch { res.writeHead(404); res.end(); return; }
   if (NC && f.endsWith(MUTATE[NC][0])) body = Buffer.from(body.toString('utf8').replace(MUTATE[NC][1], MUTATE[NC][2]));
+  if (asIphone && f === join(ROOT, 'styles.css')) body = Buffer.from(body.toString('utf8').split(IPHONE).join('(display:block)'));
   res.writeHead(200, { 'content-type': TYPES[extname(f)] || 'application/octet-stream', 'cache-control': 'no-store' });
   res.end(body);
 }).listen(PORT, '127.0.0.1');
@@ -175,19 +195,32 @@ try {
     }
     console.log(`${page}: ${SIZES.map(([w]) => w).join(', ')} checked`);
   }
-  // AFMBP-2837: on the home page at more phone widths, resting under the header and dropped to the bottom (cta-down),
-  // the floating button's right edge is the Menu button's.
-  for (const w of [320, 390, 430, 630, 768]) {
-    await send('Emulation.setDeviceMetricsOverride', { width: w, height: 844, deviceScaleFactor: 1, mobile: true });
-    await send('Page.navigate', { url: `http://127.0.0.1:${PORT}/?bolt_qa=1` });
+  // AFMBP-2837, AFMBP-2907: on every page with the floating button, and on the home page at more phone widths: its place from the
+  // first frame it shows, its right edge on the Menu button's, and the same place in every frame of a scroll down and back.
+  const post = readdirSync(join(ROOT, 'blog')).sort().find((d) => !['assets', 'page', 'search'].includes(d) && existsSync(join(ROOT, 'blog', d, 'index.html')));
+  const FLOATS = [...PAGES.filter((p) => p !== '/support/'), '/about/', '/blog/', `/blog/${post}/`];
+  const served = (f) => { const t = readFileSync(join(ROOT, f), 'utf8'); return (NC && MUTATE[NC][0] === f ? t.replace(MUTATE[NC][1], MUTATE[NC][2]) : t).replace(/\/\*[\s\S]*?\*\//g, ''); };
+  ok(/@supports \(-webkit-touch-callout:none\) and \(height:100svh\)\{\s*\.floating-cta\{bottom:auto;top:calc\(100svh - 100px\)\}\s*\}/.test(served('styles.css')), 'on iPhones the floating button hangs from the top edge at calc(100svh - 100px), which Safari\'s bar doesn\'t move');
+  ok(!/\.floating-cta[^{}]*\{/.test(served('blog/assets/css/blog.css')), 'the blog has no rule of its own for the floating button (it would win over the iPhone one)');
+  await send('Page.addScriptToEvaluateOnNewDocument', { source: `(() => { window.__cta = []; const f = () => { const e = document.querySelector('.floating-cta'); if (e) { const b = e.getBoundingClientRect(); if (b.width) window.__cta.push([b.top, b.bottom, b.right, scrollY]); } requestAnimationFrame(f); }; requestAnimationFrame(f); })()` });
+  const still = async (page, w, h, phone) => {
+    asIphone = phone;
+    await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: true });
+    await send('Page.navigate', { url: `http://127.0.0.1:${PORT}${page}?bolt_qa=1` });
     for (let i = 0; i < 100; i++) { if ((await ev("document.readyState === 'complete'")) === true) break; await sleep(100); }
-    await ev('document.fonts.ready.then(() => true)');
-    const EDGE = `(() => { const f = document.querySelector('.floating-cta').getBoundingClientRect(), m = document.querySelector('.nav__toggle').getBoundingClientRect(); return { f: f.right, m: m.right, top: f.top, down: document.querySelector('.floating-cta').classList.contains('cta-down') }; })()`;
-    const rest = await ev(EDGE);
-    await ev('(() => { scrollTo(0, 600); return true; })()'); await sleep(900);
-    const drop = await ev(EDGE);
-    ok(near(rest.f, rest.m, 0.5) && near(drop.f, drop.m, 0.5) && drop.down, `/ ${w}: the floating trial button's right edge ${rest.f.toFixed(1)} resting, ${drop.f.toFixed(1)} dropped (${drop.down ? 'cta-down' : 'not dropped'}), want the Menu button's ${rest.m.toFixed(1)}`);
-  }
+    await ev('document.fonts.ready.then(() => true)'); await sleep(200);
+    // down about two screens and back to the top in steps, a frame each, then the half second the old slide took
+    const R = await ev(`(async () => { const tick = () => new Promise((r) => requestAnimationFrame(r)); document.documentElement.style.scrollBehavior = 'auto'; const far = Math.min(1600, document.documentElement.scrollHeight - innerHeight); for (let i = 1; i <= 25; i++) { scrollTo(0, far * i / 25); await tick(); } await new Promise((r) => setTimeout(r, 300)); for (let i = 24; i >= 0; i--) { scrollTo(0, far * i / 25); await tick(); } await new Promise((r) => setTimeout(r, 700));
+      const q = window.__cta, f = (j) => [Math.min(...q.map((v) => v[j])), Math.max(...q.map((v) => v[j]))]; return { n: q.length, top: f(0), bottom: f(1), right: f(2), y: f(3), h: innerHeight, far, menu: document.querySelector('.nav__toggle').getBoundingClientRect().right }; })()`);
+    const where = `${page} ${w}x${h}${phone ? ', the iPhone rule' : ''}`;
+    ok(R.n > 40 && R.far > 200 && near(R.y[1], R.far, 1.5) && [R.bottom[0], R.bottom[1]].every((v) => near(v, R.h - 51, 0.5)) && R.top[1] - R.top[0] <= 0.5 && R.right.every((v) => near(v, R.menu, 0.5)),
+      `${where}: in ${R.n} frames, from the first, scrolled down ${Math.round(R.y[1])}px and back, the floating trial button's bottom edge stays ${(R.h - R.bottom[1]).toFixed(1)}-${(R.h - R.bottom[0]).toFixed(1)}px above the screen's (want 51 throughout) and its right edge at ${R.right[0].toFixed(1)}-${R.right[1].toFixed(1)} (want the Menu button's ${R.menu.toFixed(1)})`);
+  };
+  for (const page of FLOATS) await still(page, 390, 664, false);
+  for (const w of [320, 430, 630, 768]) await still('/', w, 844, false);
+  for (const page of ['/', FLOATS[FLOATS.length - 1]]) await still(page, 390, 664, true);
+  asIphone = false;
+  console.log(`the floating button: ${FLOATS.length} pages checked while scrolling`);
   console.log(bad ? `FAIL ${bad} of ${good + bad}` : `PASS ${good} checks`);
   ws.close();
 } finally {

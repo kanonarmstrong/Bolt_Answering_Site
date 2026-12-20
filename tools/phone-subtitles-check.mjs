@@ -5,6 +5,8 @@
 // Bolt works and pricing lines; the trade pages' feature line and pricing line) proves that:
 //   - its text box runs from the nav logo's 'b' (the logo's left edge plus the stem's place, 23 of its 357 rows' height
 //     in) to the Menu button's right edge, within 0.5px;
+//     (the How Bolt works line stands in its card, AFMBP-2906, owner, 12-20, which is as wide as the trust section's: its
+//     text box runs between the trust cards' own text edges, a little further in);
 //   - its text is centered: each of its lines' text as far from the one edge as from the other, within 1px;
 //   - and the page shows the ones expected (5 on the home page, 2 on a trade page: their hero and capabilities copy are
 //     images on phones; on handyman's the feature section is one too, so 1).
@@ -36,9 +38,11 @@ const MUTATE = {
   // The hero's and the sections' lines from the nav's padding, not the 'b'.
   fromnav: ['styles.css', '  .hero__lead,.section__sub{margin-left:calc(36px * 23 / 357);', '  .hero__lead,.section__sub{margin-left:0;'],
   // The How Bolt works line left-aligned again.
-  hbwleft: ['how-it-works.css', '  .howitworks__sub { text-align: center; }\n', ''],
-  // The How Bolt works line ending at the 'b''s mirror, not the Menu button.
-  hbwright: ['how-it-works.css', '  .howitworks__head { margin-top: 24px; padding-right: calc(var(--pad) - var(--cm)); }\n', '  .howitworks__head { margin-top: 24px; }\n'],
+  hbwleft: ['how-it-works.css', '  .howitworks__sub { text-align: center; color: var(--gray); }\n', '  .howitworks__sub { color: var(--gray); }\n'],
+  // The How Bolt works line nearer its card's right edge than the trust cards' words are to theirs; its card 8px from the
+  // screen's edges again (before AFMBP-2906).
+  hbwright: ['how-it-works.css', 'padding-left: 22.4px; padding-right: 22.4px;', 'padding-left: 22.4px; padding-right: 12px;'],
+  hbwwide: ['how-it-works.css', '  .howitworks { --cm: var(--pad);', '  .howitworks { --cm: 8px;'],
   // The trade pages' feature line back inside its copy's padding.
   featin: ['styles.css', '  .tpfeat__sub{margin-left:calc(36px * 23 / 357 - var(--pad));margin-right:calc(-1 * var(--pad));max-width:none;text-align:center}\n', ''],
   // The rule on tablets too.
@@ -106,7 +110,8 @@ try {
           const rows = new Map(); for (const q of g.getClientRects()) { if (!q.width) continue; const k = Math.round(q.top); const r = rows.get(k); rows.set(k, r ? [Math.min(r[0], q.left), Math.max(r[1], q.right)] : [q.left, q.right]); }
           return { cls: e.className.split(' ')[0], sec: (e.closest('section') || e).className.split(' ')[0], l: b.left + parseFloat(cs.paddingLeft), r: b.right - parseFloat(cs.paddingRight), ta: cs.textAlign, lines: [...rows.values()], text: e.textContent.trim().slice(0, 30) };
         });
-        return { b: lb.left + lb.height * 23 / 357, menuR: mb ? mb.right : null, menuShown: !!mb && mb.width > 0, subs };
+        const tc = document.querySelector('.trust__cards .card'), tb = tc && tc.getBoundingClientRect(), ts = tc && getComputedStyle(tc);
+        return { card: tc && [tb.left + parseFloat(ts.paddingLeft), tb.right - parseFloat(ts.paddingRight)], b: lb.left + lb.height * 23 / 357, menuR: mb ? mb.right : null, menuShown: !!mb && mb.width > 0, subs };
       })()`);
       if (W > PHONE) {
         const band = M.subs.find((s) => s.cls === 'band__sub');
@@ -117,9 +122,10 @@ try {
       const want = WANT_N[page] ?? 2;
       ok(M.menuShown && M.subs.length === want, `${key}: the Menu button shows and ${M.subs.length} subtitles show (want ${want}: ${M.subs.map((s) => s.cls).join(', ')})`);
       for (const s of M.subs) {
-        const off = Math.max(0, ...s.lines.map(([l, r]) => Math.abs((l - M.b) - (M.menuR - r))));
-        ok(near(s.l, M.b, 0.5) && near(s.r, M.menuR, 0.5) && s.ta === 'center' && off <= 1,
-          `${key}: ${s.cls} [${s.sec}] "${s.text}...": its text box ${f1(s.l)}-${f1(s.r)} (want the nav logo's 'b' ${f1(M.b)} to the Menu button's right edge ${f1(M.menuR)}), ${s.ta} (want center), its lines centered between them: off by ${f1(off)} (want 1 or less)`);
+        const inCard = s.cls === 'howitworks__sub', [eL, eR] = inCard ? M.card || [NaN, NaN] : [M.b, M.menuR];
+        const off = Math.max(0, ...s.lines.map(([l, r]) => Math.abs((l - eL) - (eR - r))));
+        ok(near(s.l, eL, 0.5) && near(s.r, eR, 0.5) && s.ta === 'center' && off <= 1,
+          `${key}: ${s.cls} [${s.sec}] "${s.text}...": its text box ${f1(s.l)}-${f1(s.r)} (want ${inCard ? `the trust cards' text edges, ${f1(eL)} to ${f1(eR)}` : `the nav logo's 'b' ${f1(eL)} to the Menu button's right edge ${f1(eR)}`}), ${s.ta} (want center), its lines centered between them: off by ${f1(off)} (want 1 or less)`);
       }
     }
   }

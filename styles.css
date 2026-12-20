@@ -317,6 +317,10 @@ ul,ol{list-style:none}
   background:#f9fbff;border-radius:10px;box-shadow:0 3px 8px rgba(0,0,0,.24);
   padding:clamp(19.6px,2.1vw,33.6px) clamp(22.4px,2.4vw,38.4px);
 }
+/* AFMBP-2906 (owner, 12-20: "make the container 12% transparent (... Do this to the containers in the Trust section too)"):
+   on phones (630px and narrower) the cards' ground lets 12% of the section's video through, like the How Bolt works card's
+   (how-it-works.css); the words, the strokes and the shadow stay solid. */
+@media (max-width:630px){.card{background:rgba(249,251,255,.88)}}
 .card__title{
   color:var(--navy);font-weight:500;font-size:clamp(19px,1.5vw,22px);
   line-height:1.25;margin-bottom:16.8px;
@@ -656,23 +660,30 @@ ul,ol{list-style:none}
   .floating-cta{
     display:inline-flex;
     position:fixed;right:var(--pad);z-index:200;  /* AFMBP-2837 (owner, 12-11): its right edge on the Menu button's (the nav's padding in) */
-    top:calc(76px + 10px);                       /* start: 10px below the header bar */
+    /* AFMBP-2907 (owner, 12-20: "keep it floating at the bottom ... remain stationary / no longer slide up and down the
+       screen"): 51px above the bottom of the screen on every page, from the moment it opens (it started under the header
+       bar and dropped here on scroll). */
+    bottom:51px;
     font-weight:700;                              /* bolder than the other trial buttons; the */
     /* size of every one (AFMBP-2327: as the Talk button; the bold label fits its width) */
-    transition:top .5s cubic-bezier(.34,.01,.2,1),opacity .2s,visibility .2s;
+    transition:opacity .2s,visibility .2s;
     box-shadow:0 8px 22px rgba(12,12,13,.28);
     animation:cta-glow 2.6s ease-out infinite;
   }
   /* AFMBP-2348: out of the way while the pricing section's trial button is on screen (script.js) */
   .floating-cta.cta-hide{opacity:0;visibility:hidden;pointer-events:none}
-  .floating-cta.cta-down{                        /* on scroll: fall to bottom-right */
-    top:calc(100vh - 100px);
-    top:calc(100dvh - 100px);
+  /* AFMBP-2907: iPhones: Safari's bar at the bottom shrinks as the page scrolls down and grows back on the way up, and what
+     hangs from the bottom edge rides along (40px on iOS 27). The page's top edge stays put, so there the button hangs
+     from it, at the same place: 100svh is the screen with the bar at its full height, less the 51px and the button's
+     own 49. (Only iPhones and iPads know -webkit-touch-callout. Elsewhere, as in Chrome on Android, the bar is at the
+     top and the bottom edge is the one that stays put.) */
+  @supports (-webkit-touch-callout:none) and (height:100svh){
+    .floating-cta{bottom:auto;top:calc(100svh - 100px)}
   }
   .nav__cta{display:none}   /* remove the copy stuck in the hamburger */
 }
 @media (prefers-reduced-motion:reduce){
-  .floating-cta{animation:none;transition:top .5s cubic-bezier(.34,.01,.2,1)}  /* no fade when it hides */
+  .floating-cta{animation:none;transition:none}  /* no fade when it hides */
 }
 
 @media (max-width:768px){
@@ -1143,7 +1154,7 @@ ul,ol{list-style:none}
    "Talk to your new assistant" button (49px tall, 16px label). */
 .btn.about__talk{width:calc(309 * var(--u));min-width:calc(12em + 44px);height:49px;padding:0;font-size:max(16px,calc(22 * var(--u)));font-weight:400}
 @media (max-width:768px){
-  .about__inner{padding:calc(clamp(30px,4vw,56px) + 40px) var(--pad) 40px}   /* room for the floating CTA, as on the home page */
+  .about__inner{padding:calc(clamp(30px,4vw,56px) + 40px) var(--pad) 40px}   /* the 40px: as on the home page, once room for the floating button's old start under the header (AFMBP-2907) */
   /* Owner's phone sizes (11-13): title 20px, headings 18px, copy 16px. The marker words in a heading
      match the title (as at 1920, where they are 40px against the title's 42px). Spacing is the node's,
      scaled to the phone's 24px line (16px x 1.5) instead of 30px. */
