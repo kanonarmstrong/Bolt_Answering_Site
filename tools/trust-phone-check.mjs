@@ -1,5 +1,5 @@
 // AFMBP-2804 + AFMBP-2805 (owner, 12-10): the trust section's heading switcher on phones and the trust cards' spacing.
-// AFMBP-2856 (owner, 12-14): the trust cards' marker words and their strokes.
+// AFMBP-2856 (owner, 12-14): the trust cards' marker words and their strokes. AFMBP-2906 (owner, 12-20): the cards see-through.
 //
 //   - AFMBP-2804: on phones (630px and narrower, where the heading takes three lines: "Why", the switcher, "Pros trust
 //     Bolt") the switcher's words are 20% bigger: the animation (assets/switcher.webp, 640x360) drawn 420px wide
@@ -17,6 +17,10 @@
 //     yellow paint-brush stroke: Figma's three vectors (the committed files' shas), at their tilts; each stroke's ink,
 //     drawn alone, where Figma draws it against its word's ink (within 2.5px of a 26px word, 4 at the dry right end), at
 //     every size, and clear of the text under the title.
+//   - AFMBP-2906 ("make the container 12% transparent (... Do this to the containers in the Trust section too)", for the
+//     mobile site): on phones (630px and narrower) 12% of what is behind a card shows through its ground (the section
+//     painted a test color here), no more, no less, and only through its ground: the card and its words stay at full
+//     strength. Wider the cards are solid #f9fbff, as before.
 //
 // Run: node tools/trust-phone-check.mjs [siteRoot]    NC=<name> mutates the SERVED copy only (see MUTATE); each must FAIL.
 // Nothing leaves the machine: Chrome resolves no host but 127.0.0.1, and every other request is answered here (204).
@@ -55,6 +59,12 @@ const MUTATE = {
   nocap: ['styles.css', 'width:min(420px,(100vw - 2 * var(--pad) - 8px) * 640 / 453)', 'width:420px'],
   // The cards' old padding.
   cardpad: ['styles.css', 'padding:clamp(19.6px,2.1vw,33.6px) clamp(22.4px,2.4vw,38.4px);', 'padding:clamp(28px,3vw,48px);'],
+  // AFMBP-2906: phones: the cards solid again; 20% see-through, not 12; their words see-through with them. The see-through
+  // ground on tablets and computers too.
+  cardsolid: ['styles.css', '@media (max-width:630px){.card{background:rgba(249,251,255,.88)}}\n', ''],
+  cardthin: ['styles.css', '.card{background:rgba(249,251,255,.88)}', '.card{background:rgba(249,251,255,.8)}'],
+  cardfade: ['styles.css', '.card{background:rgba(249,251,255,.88)}', '.card{background:rgba(249,251,255,.88)}.card__body{opacity:.88}'],
+  cardall: ['styles.css', '@media (max-width:630px){.card{background:rgba(249,251,255,.88)}}', '.card{background:rgba(249,251,255,.88)}'],
   // The old gap under the cards' titles.
   cardgap: ['styles.css', 'line-height:1.25;margin-bottom:16.8px;', 'line-height:1.25;margin-bottom:24px;'],
 };
@@ -193,6 +203,17 @@ try {
         let q = null; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const o = (y * w + x) * 4; if (765 - d[o] - d[o + 1] - d[o + 2] >= 220) q = q ? [Math.min(q[0], x), Math.min(q[1], y), Math.max(q[2], x + 1), Math.max(q[3], y + 1)] : [x, y, x + 1, y + 1]; }
         return q && [q[0] + x0, q[1] + y0, q[2] + x0, q[3] + y0]; })()`);
     };
+    // ---- AFMBP-2906: each card's ground over a section painted a test color, 8px inside its left edge, half way down; nothing
+    // of the card but its ground lets the paint through (its own opacity, and its words', stays 1).
+    const PAINT = [200, 0, 200], a = W <= 630 ? 0.88 : 1, want = [249, 251, 255].map((v, j) => Math.round(v * a + PAINT[j] * (1 - a)));
+    for (let i = 0; i < 3; i++) {
+      await ev(`(() => { document.getElementById('__only').textContent = '.trust { background: rgb(${PAINT}) !important; }'; document.querySelectorAll('.trust__cards .card')[${i}].scrollIntoView({ block: 'center', behavior: 'instant' }); return new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); })()`); await sleep(120);
+      const png = (await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false })).data;
+      const g = await ev(`(async () => { const im = new Image(); im.src = 'data:image/png;base64,${png}'; await im.decode(); const c = new OffscreenCanvas(im.width, im.height), x = c.getContext('2d'); x.drawImage(im, 0, 0);
+        const e = document.querySelectorAll('.trust__cards .card')[${i}], b = e.getBoundingClientRect(); let o = 1; for (const n of [e, ...e.querySelectorAll('*')]) o = Math.min(o, +getComputedStyle(n).opacity);
+        return { px: [...x.getImageData(Math.round(b.left + 8), Math.round(b.top + b.height / 2), 1, 1).data].slice(0, 3), bg: getComputedStyle(e).backgroundColor, o }; })()`);
+      ok(g.px.every((v, j) => Math.abs(v - want[j]) <= 2) && g.o === 1, `${key}: card ${i + 1}'s ground over rgb(${PAINT}) is rgb(${g.px}) (${g.bg}), its parts at opacity ${g.o}; want rgb(${want}), ${a === 1 ? 'solid' : '12% see-through'}, and 1`);
+    }
     for (const [i, q] of STROKES.entries()) {
       await ev(`document.getElementById('__only').textContent = ''; document.querySelectorAll('.trust__cards .card__title')[${i}].scrollIntoView({ block: 'center', behavior: 'instant' })`); await sleep(120);
       const m = await ev(`(() => { const t = document.querySelectorAll('.trust__cards .card__title')[${i}], w = t.querySelector('.marker'), s = getComputedStyle(w), b = getComputedStyle(w, '::after'), body = t.parentElement.querySelector('.card__body').getBoundingClientRect();

@@ -191,12 +191,6 @@
 .bchy .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .bchy a:focus-visible, .bchy button:focus-visible, .bchy input:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
 
-/* Phones: the site's floating "Get started now" button starts just under the header, which on
-   the blog is the masthead wordmark. Start it at its bottom-right resting spot instead. */
-@media (max-width: 768px) {
-  body.blog-page .floating-cta { top: calc(100vh - 100px); top: calc(100dvh - 100px); }
-}
-
 /* Skip link sits before the site header, outside .bchy. */
 .skip-link { position: absolute; left: -9999px; top: 0; z-index: 200; background: #180a53; color: #fff; padding: 10px 16px; font-size: 14px; }
 .skip-link:focus { left: 10px; top: 10px; }
