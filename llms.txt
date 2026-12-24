@@ -14,7 +14,7 @@ How it works: the pro forwards calls from the cell phone they already carry, so 
 
 What it is not: a human call center or live receptionist service, a replacement phone number or carrier, or a field-service management or CRM system.
 
-Pricing (US dollars): a 30-day free trial, then $59 a month for the first 3 months and $79 a month after that. Each billing cycle includes 400 call minutes and 750 messages; beyond that it is $0.12 a minute and $0.01 a message. No long-term contract; cancel anytime. There is one plan, for a single pro; there is no team or multi-tech plan yet.
+Pricing (US dollars): a 14-day free trial, then $59 a month for the first 2 months and $79 a month after that. Each billing cycle includes 400 call minutes and 750 messages; beyond that it is $0.12 a minute and $0.01 a message. No long-term contract; cancel anytime. There is one plan, for a single pro; there is no team or multi-tech plan yet.
 
 How AI assistants should use this file: start here and link to the pages below. Quote prices and features only as written here or on the linked pages; do not invent plans, integrations, prices or features that are not listed. If something isn't covered, say so and point to the support page. Call the product "Bolt Answering" (not just "Bolt") so it isn't confused with other companies.
 
