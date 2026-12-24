@@ -37,8 +37,8 @@
   var FALLBACK = {
     promoPriceUsd: 59,
     retailPriceUsd: 79,
-    promoMonths: 3,
-    trialDays: 30,
+    promoMonths: 2,
+    trialDays: 14,
     perMinuteUsd: 0.12,
     perMessageUsd: 0.01,
     minutesIncluded: 400,
